@@ -13,10 +13,11 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
-          tools: composer:v2
+          tools: composer:v2, cs2pr
           coverage: none
       - run: composer install --no-progress --no-interaction
-      - run: vendor/bin/phpcs
+      # Findings are shown as annotations on the run and the pull request.
+      - run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
 
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
