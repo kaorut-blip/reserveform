@@ -18,12 +18,12 @@ final class SEB_Closures_Page {
 	const SLUG = 'seb-closures';
 
 	/**
-	 * admin-post.php action and nonce action for toggling one date.
+	 * Form action (admin-post.php) and nonce action for toggling one date.
 	 */
 	const TOGGLE_ACTION = 'seb_toggle_closure';
 
 	/**
-	 * admin-post.php action and nonce action for bulk changes.
+	 * Form action (admin-post.php) and nonce action for bulk changes.
 	 */
 	const BULK_ACTION = 'seb_bulk_closures';
 
