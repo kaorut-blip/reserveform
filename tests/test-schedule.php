@@ -218,7 +218,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	 * @param string $time Y-m-d H:i:s.
 	 * @return DateTimeImmutable
 	 */
-	private function at( string $time ): DateTimeImmutable {
+	private function local_time( string $time ): DateTimeImmutable {
 		return new DateTimeImmutable( $time, wp_timezone() );
 	}
 
@@ -230,7 +230,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function sessions( string $date, ?DateTimeImmutable $now = null ): array {
-		$all = SEB_Schedule::get_sessions( $this->event_id, $date, $date, $now ?? $this->at( '2026-12-01 09:00:00' ) );
+		$all = SEB_Schedule::get_sessions( $this->event_id, $date, $date, $now ?? $this->local_time( '2026-12-01 09:00:00' ) );
 
 		return $all[ $date ] ?? array();
 	}
@@ -499,14 +499,14 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 				'11:00' => 'available',
 				'14:00' => 'available',
 			),
-			$this->statuses( '2027-01-10', $this->at( '2027-01-07 23:59:59' ) )
+			$this->statuses( '2027-01-10', $this->local_time( '2027-01-07 23:59:59' ) )
 		);
 		$this->assertSame(
 			array(
 				'11:00' => 'deadline',
 				'14:00' => 'deadline',
 			),
-			$this->statuses( '2027-01-10', $this->at( '2027-01-08 00:00:00' ) )
+			$this->statuses( '2027-01-10', $this->local_time( '2027-01-08 00:00:00' ) )
 		);
 	}
 
@@ -535,16 +535,16 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 				'11:00' => 'available',
 				'14:00' => 'available',
 			),
-			$this->statuses( '2027-01-10', $this->at( '2027-01-10 10:59:59' ) )
+			$this->statuses( '2027-01-10', $this->local_time( '2027-01-10 10:59:59' ) )
 		);
 		$this->assertSame(
 			array(
 				'11:00' => 'deadline',
 				'14:00' => 'available',
 			),
-			$this->statuses( '2027-01-10', $this->at( '2027-01-10 11:00:00' ) )
+			$this->statuses( '2027-01-10', $this->local_time( '2027-01-10 11:00:00' ) )
 		);
-		$this->assertSame( 'deadline', $this->statuses( '2027-01-10', $this->at( '2027-01-11 00:00:00' ) )['14:00'] );
+		$this->assertSame( 'deadline', $this->statuses( '2027-01-10', $this->local_time( '2027-01-11 00:00:00' ) )['14:00'] );
 	}
 
 	/**
@@ -602,7 +602,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	public function test_status_priority() {
 		$this->add_standard_rules();
 		$this->add_booking( '2027-01-09', '11:00', 8, 8, 'approved' );
-		$after_deadline = $this->at( '2027-01-08 00:00:00' );
+		$after_deadline = $this->local_time( '2027-01-08 00:00:00' );
 
 		$this->assertSame( 'deadline', $this->statuses( '2027-01-09', $after_deadline )['11:00'] );
 
@@ -664,7 +664,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	public function test_get_month() {
 		$this->add_rule( '6,7', array( '11:00' ) );
 
-		$month = SEB_Schedule::get_month( $this->event_id, 2027, 2, $this->at( '2026-12-01 09:00:00' ) );
+		$month = SEB_Schedule::get_month( $this->event_id, 2027, 2, $this->local_time( '2026-12-01 09:00:00' ) );
 
 		$this->assertCount( 28, $month );
 		$this->assertSame( '2027-02-01', array_key_first( $month ) );
@@ -678,7 +678,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	 */
 	public function test_get_session() {
 		$this->add_standard_rules();
-		$now = $this->at( '2026-12-01 09:00:00' );
+		$now = $this->local_time( '2026-12-01 09:00:00' );
 
 		$this->assertSame( '14:00', SEB_Schedule::get_session( $this->event_id, '2027-01-09', '14:00:00', $now )['time'] );
 		$this->assertNull( SEB_Schedule::get_session( $this->event_id, '2027-01-09', '12:00', $now ) );
