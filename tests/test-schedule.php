@@ -611,7 +611,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * count_booked() matches the calculation used for the calendar.
+	 * The booked count matches the calculation used for the calendar.
 	 */
 	public function test_count_booked() {
 		$this->add_booking( '2027-01-09', '11:00', 3, 5, 'pending' );
@@ -674,7 +674,7 @@ class SEB_Schedule_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * get_session() finds one session by date and time.
+	 * A single session is found by date and time.
 	 */
 	public function test_get_session() {
 		$this->add_standard_rules();
