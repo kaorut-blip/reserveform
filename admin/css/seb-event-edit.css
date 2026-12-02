@@ -1,0 +1,20 @@
+/* Event edit screen: booking settings meta box. */
+
+.seb-event-settings .seb-categories {
+	max-width: 40em;
+}
+
+.seb-event-settings .seb-categories input[type="text"] {
+	width: 100%;
+}
+
+.seb-event-settings .seb-categories td,
+.seb-event-settings .seb-categories th {
+	vertical-align: middle;
+}
+
+.seb-event-settings input[type="color"] {
+	width: 4em;
+	height: 2em;
+	padding: 0;
+}

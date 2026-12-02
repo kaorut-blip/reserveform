@@ -21,8 +21,13 @@ define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
+
+SEB_Event_Type::init();
+SEB_Event_Meta_Box::init();
 
 add_action( 'init', 'seb_load_textdomain', 1 );
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
