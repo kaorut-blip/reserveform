@@ -89,6 +89,7 @@ flowchart LR
 ```
 simple-event-booking.php   … 起動・有効化時のテーブル作成
 includes/
+  class-install.php        … テーブル作成・更新、権限と役割の登録
   class-event-type.php     … カスタム投稿タイプ
   class-schedule.php       … 空き枠計算
   class-booking.php        … 予約処理・状態管理
@@ -100,9 +101,16 @@ public/                    … ショートコード・JS・CSS
 templates/                 … テーマで上書き可能な表示テンプレート
 languages/                 … 翻訳ファイル
 tests/                     … PHPUnit
+bin/install-wp-tests.sh    … テスト用 WordPress とテストライブラリの取得
+.github/workflows/ci.yml   … GitHub Actions（PHPCS・PHPUnit）
+composer.json              … 開発用パッケージ（PHPUnit・PHPCS/WPCS）
+phpcs.xml.dist             … PHPCS 設定（WordPress ルールセット）
+phpunit.xml.dist           … PHPUnit 設定
 docs/                      … 設計書
 uninstall.php              … アンインストール時のデータ削除（設定で選択）
 ```
+
+- テストと PHPCS は GitHub Actions でプッシュごとに自動実行する（PHP 8.1＋WP 6.4、PHP 8.3＋WP 最新）
 
 ## 5. データ設計
 
@@ -131,6 +139,40 @@ uninstall.php              … アンインストール時のデータ削除（�
 | `seb_bookings` | 予約番号, event_id, 日付, 開始時刻, 区分別人数, 合計人数, 定員対象人数, 氏名, フリガナ, メール, 電話, 備考, 状態, 確認用トークン, 受付日時, 承認者, 承認日時 | 予約本体。(event_id, 日付, 開始時刻) に索引 |
 | `seb_mail_log` | booking_id, 種別, 宛先, 送信結果, 日時 | 送信履歴。失敗時は再送ボタン |
 | `seb_holidays` | 日付, 名称 | 祝日判定用。内閣府の祝日CSVを管理画面から取込 |
+
+#### 列定義（実装）
+
+テーブル名には WordPress の接頭辞が付く（例：`wp_seb_bookings`）。作成は `includes/class-install.php`（`dbDelta()`）。スキーマの版はオプション `seb_db_version` に保存し、版が変わると自動で更新する。
+
+| テーブル | 列 | 型・値 |
+| --- | --- | --- |
+| `seb_rules` | `id`, `event_id` | 整数 |
+| | `start_date`, `end_date` | DATE。NULL は期限なし |
+| | `weekdays` | 曜日番号のカンマ区切り。1=月 … 7=日、8=祝日（例：平日 `1,2,3,4,5`、土日祝 `6,7,8`） |
+| | `start_times` | 開始時刻の JSON 配列（例：`["11:00","14:00"]`） |
+| | `capacity` | 定員。NULL はイベントの「標準定員」を使う |
+| `seb_overrides` | `event_id`, `event_date`, `start_time` | その日のその回 |
+| | `capacity` | NULL はルール（なければ標準定員）の定員を使う |
+| | `status` | `add`（回を追加）／`stop`（回を停止） |
+| `seb_closures` | `closure_date`, `event_id`, `reason` | `event_id` が NULL なら全イベント共通の休日 |
+| `seb_bookings` | `booking_number` | 予約番号（一意） |
+| | `event_id`, `event_date`, `start_time` | 予約した回。この3列に索引 |
+| | `quantities` | 区分別人数の JSON（例：`{"adult":2,"child":1}`。キーは人数区分の識別子） |
+| | `total_people`, `counted_people` | 合計人数、定員対象人数（「定員に数える」区分のみの合計） |
+| | `name`, `name_kana`, `email`, `phone`, `note` | お客様の入力 |
+| | `status` | `pending`（初期値）／`approved`／`declined`／`cancelled` |
+| | `token` | 確認用トークン |
+| | `created_at`, `approved_by`, `approved_at` | 受付日時、承認者のユーザーID、承認日時 |
+| `seb_mail_log` | `booking_id`, `mail_type`, `recipient` | 予約、メールの種類、宛先 |
+| | `result`, `error_message`, `sent_at` | `sent`／`failed`、失敗理由、送信日時 |
+| `seb_holidays` | `holiday_date`（主キー）, `name` | 祝日 |
+
+- 日時の列（`created_at` `approved_at` `sent_at`）は、サイトのタイムゾーン（`wp_timezone()`）の時刻で保存する
+
+#### 権限と役割
+
+- 権限 `seb_manage_bookings`：管理者（administrator）と「予約スタッフ」に付与
+- 役割「予約スタッフ」（スラッグ `seb_staff`）：`read` と `seb_manage_bookings` のみ
 
 ### 枠（スロット）の決め方
 
