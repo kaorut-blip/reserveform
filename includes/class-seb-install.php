@@ -28,9 +28,41 @@ final class SEB_Install {
 	const STAFF_ROLE = 'seb_staff';
 
 	/**
+	 * Display name stored for the staff role. It is saved in English and translated when shown.
+	 */
+	const STAFF_ROLE_NAME = 'Booking Staff';
+
+	/**
 	 * Table keys (without the `{$wpdb->prefix}seb_` part).
 	 */
 	const TABLES = array( 'rules', 'overrides', 'closures', 'bookings', 'mail_log', 'holidays' );
+
+	/**
+	 * Registers hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_filter( 'gettext_with_context_default', array( __CLASS__, 'translate_role_name' ), 10, 3 );
+	}
+
+	/**
+	 * Translates the staff role name where WordPress shows role names (translate_user_role()).
+	 *
+	 * The name is stored in English, so this also covers a role created before the
+	 * translation was installed or while the site used another language.
+	 *
+	 * @param string $translation Translated text.
+	 * @param string $text        Original text.
+	 * @param string $context     Context.
+	 * @return string
+	 */
+	public static function translate_role_name( $translation, $text, $context ) {
+		if ( 'User role' === $context && self::STAFF_ROLE_NAME === $text ) {
+			return _x( 'Booking Staff', 'User role', 'simple-event-booking' );
+		}
+		return $translation;
+	}
 
 	/**
 	 * Runs on plugin activation.
@@ -198,7 +230,7 @@ final class SEB_Install {
 		if ( ! get_role( self::STAFF_ROLE ) ) {
 			add_role(
 				self::STAFF_ROLE,
-				_x( 'Booking Staff', 'User role', 'simple-event-booking' ),
+				self::STAFF_ROLE_NAME,
 				array(
 					'read'                    => true,
 					self::CAP_MANAGE_BOOKINGS => true,
