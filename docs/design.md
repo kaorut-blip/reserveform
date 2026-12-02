@@ -89,20 +89,28 @@ flowchart LR
 ```
 simple-event-booking.php   … 起動・有効化時のテーブル作成
 includes/
-  class-event-type.php     … カスタム投稿タイプ
-  class-schedule.php       … 空き枠計算
-  class-booking.php        … 予約処理・状態管理
-  class-mailer.php         … テンプレート差込・送信履歴
-  class-rest.php           … REST API
-  class-cron.php           … 定期処理
+  class-seb-install.php    … テーブル作成・更新、権限と役割の登録
+  class-seb-event-type.php … カスタム投稿タイプ
+  class-seb-schedule.php   … 空き枠計算
+  class-seb-booking.php    … 予約処理・状態管理
+  class-seb-mailer.php     … テンプレート差込・送信履歴
+  class-seb-rest.php       … REST API
+  class-seb-cron.php       … 定期処理
 admin/                     … 管理画面（一覧・休日設定・設定）
 public/                    … ショートコード・JS・CSS
 templates/                 … テーマで上書き可能な表示テンプレート
 languages/                 … 翻訳ファイル
 tests/                     … PHPUnit
+bin/install-wp-tests.sh    … テスト用 WordPress とテストライブラリの取得
+.github/workflows/ci.yml   … GitHub Actions（PHPCS・PHPUnit）
+composer.json              … 開発用パッケージ（PHPUnit・PHPCS/WPCS）
+phpcs.xml.dist             … PHPCS 設定（WordPress ルールセット）
+phpunit.xml.dist           … PHPUnit 設定
 docs/                      … 設計書
 uninstall.php              … アンインストール時のデータ削除（設定で選択）
 ```
+
+- テストと PHPCS は GitHub Actions でプッシュごとに自動実行する（PHP 8.1＋WP 6.4、PHP 8.3＋WP 最新）
 
 ## 5. データ設計
 
@@ -121,6 +129,28 @@ uninstall.php              … アンインストール時のデータ削除（�
 | 問い合わせ先URL | — | 上限超過時の誘導先 |
 | 承認方式 | 承認制／即時確定 | 将来用。初期値は承認制 |
 
+#### イベントの実装メモ
+
+- 管理画面専用の投稿タイプ（`public` = false）。イベント単体の公開ページは作らず、説明・アイキャッチは予約画面で使う。編集画面はクラシックエディター
+- 追加・編集・削除は `manage_options` を持つ人（管理者）のみ。編集者・予約スタッフは不可
+- 設定はメタ情報に保存する。読み出しは `SEB_Event_Type::get_settings( $post_id )` を使う
+
+| 項目 | メタキー | 値 |
+| --- | --- | --- |
+| 表示色 | `_seb_color` | `#rrggbb`。不正な値は既定色 |
+| 標準定員 | `_seb_capacity` | 1以上の整数。未設定は 0 |
+| 予約締切 | `_seb_deadline_days` | 開催日の何日前か（0以上の整数。0は当日まで） |
+| 1予約の最大人数 | `_seb_max_per_booking` | 1以上の整数。未設定は 0 |
+| 人数区分と料金 | `_seb_categories` | 配列。各行 `key`（識別子。名称を変えても変わらない）、`label`（名称）、`price`（整数）、`counts`（定員に数えるか） |
+| 所要時間 | `_seb_duration` | 文字列 |
+| 注意事項 | `_seb_notes` | 文字列（改行可） |
+| 問い合わせ先URL | `_seb_inquiry_url` | http／https のURL |
+| 承認方式 | `_seb_approval_mode` | `approval`（初期値）／`instant`（将来用。画面では選べない） |
+
+- 未設定（0・空）のイベントは予約を受け付けない
+- 保存時に不正な値（定員0、名称のある区分がない等）があれば、その項目は前の値のまま残し、画面上部に理由を表示する
+- 数値は「2,000」や全角数字の入力も受け付ける
+
 ### 独自テーブル
 
 | テーブル | 主な列 | 役割 |
@@ -132,6 +162,40 @@ uninstall.php              … アンインストール時のデータ削除（�
 | `seb_mail_log` | booking_id, 種別, 宛先, 送信結果, 日時 | 送信履歴。失敗時は再送ボタン |
 | `seb_holidays` | 日付, 名称 | 祝日判定用。内閣府の祝日CSVを管理画面から取込 |
 
+#### 列定義（実装）
+
+テーブル名には WordPress の接頭辞が付く（例：`wp_seb_bookings`）。作成は `includes/class-seb-install.php`（`dbDelta()`）。スキーマの版はオプション `seb_db_version` に保存し、版が変わると自動で更新する。
+
+| テーブル | 列 | 型・値 |
+| --- | --- | --- |
+| `seb_rules` | `id`, `event_id` | 整数 |
+| | `start_date`, `end_date` | DATE。NULL は期限なし |
+| | `weekdays` | 曜日番号のカンマ区切り。1=月 … 7=日、8=祝日（例：平日 `1,2,3,4,5`、土日祝 `6,7,8`） |
+| | `start_times` | 開始時刻の JSON 配列（例：`["11:00","14:00"]`） |
+| | `capacity` | 定員。NULL はイベントの「標準定員」を使う |
+| `seb_overrides` | `event_id`, `event_date`, `start_time` | その日のその回 |
+| | `capacity` | NULL はルール（なければ標準定員）の定員を使う |
+| | `status` | `add`（回を追加）／`stop`（回を停止） |
+| `seb_closures` | `closure_date`, `event_id`, `reason` | `event_id` が NULL なら全イベント共通の休日 |
+| `seb_bookings` | `booking_number` | 予約番号（一意） |
+| | `event_id`, `event_date`, `start_time` | 予約した回。この3列に索引 |
+| | `quantities` | 区分別人数の JSON（例：`{"adult":2,"child":1}`。キーは人数区分の識別子） |
+| | `total_people`, `counted_people` | 合計人数、定員対象人数（「定員に数える」区分のみの合計） |
+| | `name`, `name_kana`, `email`, `phone`, `note` | お客様の入力 |
+| | `status` | `pending`（初期値）／`approved`／`declined`／`cancelled` |
+| | `token` | 確認用トークン |
+| | `created_at`, `approved_by`, `approved_at` | 受付日時、承認者のユーザーID、承認日時 |
+| `seb_mail_log` | `booking_id`, `mail_type`, `recipient` | 予約、メールの種類、宛先 |
+| | `result`, `error_message`, `sent_at` | `sent`／`failed`、失敗理由、送信日時 |
+| `seb_holidays` | `holiday_date`（主キー）, `name` | 祝日 |
+
+- 日時の列（`created_at` `approved_at` `sent_at`）は、サイトのタイムゾーン（`wp_timezone()`）の時刻で保存する
+
+#### 権限と役割
+
+- 権限 `seb_manage_bookings`：管理者（administrator）と「予約スタッフ」に付与
+- 役割「予約スタッフ」（スラッグ `seb_staff`）：`read` と `seb_manage_bookings` のみ
+
 ### 枠（スロット）の決め方
 
 枠は保存せず、その都度計算する。
@@ -141,6 +205,19 @@ uninstall.php              … アンインストール時のデータ削除（�
 3. `seb_closures` に該当すれば予約不可
 4. 締切（開催日のN日前）を過ぎていれば予約不可
 5. 残席 = 定員 −（状態が「仮予約」「確定」の予約の**定員対象人数**の合計）
+
+#### 判定の細かい決まり（2026-12-02 決定）
+
+- **締切**：開催日の **N日前の日の終わり（23:59:59）まで受付**。例：1月10日開催・3日前締切なら、1月7日 23:59:59 まで受付、1月8日 0:00 から締切。N=0 なら当日まで
+- 締切前でも、**開始時刻を過ぎた回は予約不可**
+- **曜日**：祝日（`seb_holidays` にある日）は本来の曜日ではなく「祝日」（8）として扱う。土曜の祝日も「祝日」
+- **ルールが重なったとき**：その日に当てはまるルール（期間内かつ曜日が一致）が2つ以上あれば、**期間の短いルールを1つだけ使う**（開始時刻・定員ともそのルールのもの）。期間の片方または両方が未設定のルールは「期間が最長」とみなす。期間の長さが同じなら、適用開始日の遅いもの、それも同じなら後から登録したものを使う
+- **定員**：個別上書きの定員 → ルールの定員 → イベントの標準定員 の順に、最初に設定されているものを使う
+- **個別上書き**：`stop` はその時刻の回を止める。`add` はその時刻の回を追加する（同じ時刻の回がすでにあれば、定員だけ変える）。同じ日・同じ時刻に複数あれば後から登録したものが優先
+- **休日**：全イベント共通（`event_id` が NULL）または そのイベントの休日なら、その日の回はすべて予約不可（上書きで追加した回も含む）
+- **イベント自体**：公開状態でない、または定員・1予約の最大人数・人数区分のどれかが未設定のイベントには回を出さない
+- 状態の優先順：休日 ＞ 締切 ＞ 満席 ＞ 受付中
+- 計算は `SEB_Schedule`（`includes/class-seb-schedule.php`）。回は `date`・`time`（`H:i`）・`capacity`・`booked`・`remaining`・`status`（`available`／`full`／`closed`／`deadline`）を持つ
 
 ### 予約の状態
 

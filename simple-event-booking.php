@@ -1,0 +1,43 @@
+<?php
+/**
+ * Plugin Name:       Simple Event Booking
+ * Description:       Event booking calendar with multiple start times, closures and staff approval.
+ * Version:           0.1.0
+ * Requires at least: 6.4
+ * Requires PHP:      8.1
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       simple-event-booking
+ * Domain Path:       /languages
+ *
+ * @package Simple_Event_Booking
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'SEB_VERSION', '0.1.0' );
+define( 'SEB_DB_VERSION', '1.0.0' );
+define( 'SEB_PLUGIN_FILE', __FILE__ );
+define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-schedule.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
+
+register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
+
+SEB_Event_Type::init();
+SEB_Event_Meta_Box::init();
+
+add_action( 'init', 'seb_load_textdomain', 1 );
+add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
+
+/**
+ * Loads the plugin translations.
+ *
+ * @return void
+ */
+function seb_load_textdomain() {
+	load_plugin_textdomain( 'simple-event-booking', false, dirname( plugin_basename( SEB_PLUGIN_FILE ) ) . '/languages' );
+}
