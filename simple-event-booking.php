@@ -20,7 +20,7 @@ define( 'SEB_DB_VERSION', '1.0.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
-require_once SEB_PLUGIN_DIR . 'includes/class-install.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 

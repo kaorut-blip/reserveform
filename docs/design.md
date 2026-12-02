@@ -89,13 +89,13 @@ flowchart LR
 ```
 simple-event-booking.php   … 起動・有効化時のテーブル作成
 includes/
-  class-install.php        … テーブル作成・更新、権限と役割の登録
-  class-event-type.php     … カスタム投稿タイプ
-  class-schedule.php       … 空き枠計算
-  class-booking.php        … 予約処理・状態管理
-  class-mailer.php         … テンプレート差込・送信履歴
-  class-rest.php           … REST API
-  class-cron.php           … 定期処理
+  class-seb-install.php    … テーブル作成・更新、権限と役割の登録
+  class-seb-event-type.php … カスタム投稿タイプ
+  class-seb-schedule.php   … 空き枠計算
+  class-seb-booking.php    … 予約処理・状態管理
+  class-seb-mailer.php     … テンプレート差込・送信履歴
+  class-seb-rest.php       … REST API
+  class-seb-cron.php       … 定期処理
 admin/                     … 管理画面（一覧・休日設定・設定）
 public/                    … ショートコード・JS・CSS
 templates/                 … テーマで上書き可能な表示テンプレート
@@ -142,7 +142,7 @@ uninstall.php              … アンインストール時のデータ削除（�
 
 #### 列定義（実装）
 
-テーブル名には WordPress の接頭辞が付く（例：`wp_seb_bookings`）。作成は `includes/class-install.php`（`dbDelta()`）。スキーマの版はオプション `seb_db_version` に保存し、版が変わると自動で更新する。
+テーブル名には WordPress の接頭辞が付く（例：`wp_seb_bookings`）。作成は `includes/class-seb-install.php`（`dbDelta()`）。スキーマの版はオプション `seb_db_version` に保存し、版が変わると自動で更新する。
 
 | テーブル | 列 | 型・値 |
 | --- | --- | --- |
