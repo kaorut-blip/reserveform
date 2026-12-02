@@ -33,6 +33,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-holidays-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 
+SEB_Install::init();
 SEB_Event_Type::init();
 SEB_Event_Meta_Box::init();
 SEB_Rules::init();

@@ -102,10 +102,11 @@ includes/
 admin/                     … 管理画面（一覧・休日設定・設定）
 public/                    … ショートコード・JS・CSS
 templates/                 … テーマで上書き可能な表示テンプレート
-languages/                 … 翻訳ファイル
+languages/                 … 翻訳ファイル（.pot・日本語の .po/.mo）
 tests/                     … PHPUnit
 bin/install-wp-tests.sh    … テスト用 WordPress とテストライブラリの取得
-.github/workflows/ci.yml   … GitHub Actions（PHPCS・PHPUnit）
+bin/i18n.mjs               … 翻訳ファイルの作成・更新・確認（Node.js 18以上、追加パッケージなし）
+.github/workflows/ci.yml   … GitHub Actions（PHPCS・PHPUnit・翻訳の確認）
 composer.json              … 開発用パッケージ（PHPUnit・PHPCS/WPCS）
 phpcs.xml.dist             … PHPCS 設定（WordPress ルールセット）
 phpunit.xml.dist           … PHPUnit 設定
@@ -198,6 +199,7 @@ uninstall.php              … アンインストール時のデータ削除（�
 
 - 権限 `seb_manage_bookings`：管理者（administrator）と「予約スタッフ」に付与
 - 役割「予約スタッフ」（スラッグ `seb_staff`）：`read` と `seb_manage_bookings` のみ
+- 役割名はデータベースには英語（`Booking Staff`）で保存し、表示するときに翻訳する。作成時のサイト言語に関係なく、翻訳があれば「予約スタッフ」と表示される
 
 ### 枠（スロット）の決め方
 
@@ -325,6 +327,17 @@ flowchart TD
 
 - 権限：独自の権限 `seb_manage_bookings` と「予約スタッフ」役割を作る。イベント設定・メール文面・設定は管理者（`manage_options`）のみ
 - 設置：固定ページにショートコード `[seb_calendar events="12,15"]` と `[seb_booking_form]`
+
+#### 翻訳（日本語化）
+
+- コード中の文字列は英語で書き、翻訳関数（テキストドメイン `simple-event-booking`）を通す。日本語は `languages/simple-event-booking-ja.po` に書き、`.mo` に変換して同梱する
+- 文字列を追加・変更したら、次の手順で翻訳ファイルを更新する
+  1. `node bin/i18n.mjs pot` と `node bin/i18n.mjs update` で、`.pot` を作り直して `-ja.po` に新しい文字列を追加する（既存の訳は残る）
+  2. `-ja.po` の空の `msgstr` に日本語を書く（Poedit などの翻訳ツールで編集してもよい）
+  3. `node bin/i18n.mjs mo` で `.mo` を作る（`node bin/i18n.mjs` だけで 1〜3 の作成をまとめて行う）
+- CI の「Translations」で `node bin/i18n.mjs check` を実行し、`.pot` が古い・未翻訳がある・`.mo` が古い場合は失敗にする
+- WP-CLI が使える環境では `wp i18n make-pot` / `wp i18n make-mo` を使ってもよい（同じ形式）
+- 訳語の決まり：Closures＝休日設定、Holidays＝祝日、曜日の Holiday＝祝、Booking Staff＝予約スタッフ。月の見出しは「Y年n月」
 
 ## 8. セキュリティ・運用
 

@@ -19,6 +19,14 @@ jobs:
       # Findings are shown as annotations on the run and the pull request.
       - run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
 
+  i18n:
+    name: Translations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Uses the Node.js preinstalled on the runner; the script has no dependencies.
+      - run: node bin/i18n.mjs check
+
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
     runs-on: ubuntu-latest
