@@ -134,7 +134,7 @@ final class SEB_Event_Meta_Box {
 								<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'simple-event-booking' ); ?></span></th>
 							</tr>
 						</thead>
-						<tbody data-seb-categories>
+						<tbody data-seb-rows="category">
 							<?php
 							foreach ( array_values( $categories ) as $index => $category ) {
 								self::render_category_row( (string) $index, $category );
@@ -143,7 +143,7 @@ final class SEB_Event_Meta_Box {
 						</tbody>
 					</table>
 					<p>
-						<button type="button" class="button" data-seb-add-category><?php esc_html_e( 'Add category', 'simple-event-booking' ); ?></button>
+						<button type="button" class="button" data-seb-add-row="category"><?php esc_html_e( 'Add category', 'simple-event-booking' ); ?></button>
 					</p>
 					<p class="description"><?php esc_html_e( 'Uncheck "Counts toward capacity" for categories such as small children that do not use a seat.', 'simple-event-booking' ); ?></p>
 					<template id="seb-category-template">
@@ -220,7 +220,7 @@ final class SEB_Event_Meta_Box {
 				<input type="checkbox" value="1" name="<?php echo esc_attr( $name . '[counts]' ); ?>" <?php checked( ! empty( $category['counts'] ) ); ?> aria-label="<?php esc_attr_e( 'Counts toward capacity', 'simple-event-booking' ); ?>">
 			</td>
 			<td>
-				<button type="button" class="button-link button-link-delete" data-seb-remove-category><?php esc_html_e( 'Remove', 'simple-event-booking' ); ?></button>
+				<button type="button" class="button-link button-link-delete" data-seb-remove-row><?php esc_html_e( 'Remove', 'simple-event-booking' ); ?></button>
 			</td>
 		</tr>
 		<?php

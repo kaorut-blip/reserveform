@@ -13,6 +13,22 @@
 	vertical-align: middle;
 }
 
+.seb-schedule .seb-rules td,
+.seb-schedule .seb-overrides td {
+	vertical-align: middle;
+}
+
+.seb-schedule .seb-weekdays label {
+	display: inline-block;
+	margin-right: 0.6em;
+	white-space: nowrap;
+}
+
+.seb-schedule .seb-rules input[type="text"] {
+	width: 100%;
+	min-width: 8em;
+}
+
 .seb-event-settings input[type="color"] {
 	width: 4em;
 	height: 2em;
