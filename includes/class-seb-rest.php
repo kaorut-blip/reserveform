@@ -130,7 +130,7 @@ final class SEB_Rest {
 
 		register_rest_route(
 			self::API_NAMESPACE,
-			'/bookings/(?P<id>d+)/(?P<operation>approve|decline|cancel)',
+			'/bookings/(?P<id>\d+)/(?P<operation>approve|decline|cancel)',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'change_booking_status' ),

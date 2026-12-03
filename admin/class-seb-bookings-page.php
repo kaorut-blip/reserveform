@@ -65,9 +65,11 @@ final class SEB_Bookings_Page {
 	public static function add_menu() {
 		$title = __( 'Bookings', 'simple-event-booking' );
 
+		$hook = false;
 		if ( self::in_events_menu() ) {
 			$hook = add_submenu_page( SEB_Event_Type::MENU_SLUG, $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ) );
-		} else {
+		} elseif ( current_user_can( self::CAPABILITY ) ) {
+			// add_menu_page() does not check the capability itself.
 			$hook = add_menu_page( $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-list-view', 26 );
 		}
 
