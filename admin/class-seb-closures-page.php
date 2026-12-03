@@ -47,7 +47,7 @@ final class SEB_Closures_Page {
 	public static function add_menu() {
 		add_menu_page(
 			__( 'Closures', 'simple-event-booking' ),
-			__( 'Event Booking', 'simple-event-booking' ),
+			__( 'Closures', 'simple-event-booking' ),
 			SEB_Install::CAP_MANAGE_BOOKINGS,
 			self::SLUG,
 			array( __CLASS__, 'render' ),

@@ -16,12 +16,8 @@ msgstr ""
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:49 admin/class-seb-closures-page.php:59 admin/class-seb-closures-page.php:60 admin/class-seb-closures-page.php:105
+#: admin/class-seb-closures-page.php:49 admin/class-seb-closures-page.php:50 admin/class-seb-closures-page.php:59 admin/class-seb-closures-page.php:60 admin/class-seb-closures-page.php:105
 msgid "Closures"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:50
-msgid "Event Booking"
 msgstr ""
 
 #: admin/class-seb-closures-page.php:111 admin/class-seb-closures-page.php:293

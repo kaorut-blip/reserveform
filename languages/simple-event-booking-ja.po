@@ -18,13 +18,9 @@ msgstr "Simple Event Booking"
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr "複数の開始時間・休日設定・スタッフ承認に対応したイベント予約カレンダーです。"
 
-#: admin/class-seb-closures-page.php:49 admin/class-seb-closures-page.php:59 admin/class-seb-closures-page.php:60 admin/class-seb-closures-page.php:105
+#: admin/class-seb-closures-page.php:49 admin/class-seb-closures-page.php:50 admin/class-seb-closures-page.php:59 admin/class-seb-closures-page.php:60 admin/class-seb-closures-page.php:105
 msgid "Closures"
 msgstr "休日設定"
-
-#: admin/class-seb-closures-page.php:50
-msgid "Event Booking"
-msgstr "イベント予約"
 
 #: admin/class-seb-closures-page.php:111 admin/class-seb-closures-page.php:293
 msgid "Target"
