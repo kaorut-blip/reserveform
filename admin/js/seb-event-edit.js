@@ -1,9 +1,10 @@
 /**
- * Event edit screen: add and remove rows in repeatable tables
- * (people categories, schedule rules, date changes).
+ * Add, remove and move rows in repeatable tables
+ * (people categories, schedule rules, date changes, booking form fields).
  *
  * Markup: <tbody data-seb-rows="NAME">, <template id="seb-NAME-template"> with __INDEX__
  * placeholders, <button data-seb-add-row="NAME">, and <button data-seb-remove-row> in each row.
+ * Optional: <button data-seb-move-row="up|down"> in each row. Rows are saved in the order shown.
  *
  * @package Simple_Event_Booking
  */
@@ -39,6 +40,17 @@
 			if ( button ) {
 				button.closest( 'tr' ).remove();
 				addButton.focus();
+			}
+
+			const move = event.target.closest( '[data-seb-move-row]' );
+			if ( move ) {
+				const row = move.closest( 'tr' );
+				if ( 'up' === move.dataset.sebMoveRow && row.previousElementSibling ) {
+					row.previousElementSibling.before( row );
+				} else if ( 'down' === move.dataset.sebMoveRow && row.nextElementSibling ) {
+					row.nextElementSibling.after( row );
+				}
+				move.focus();
 			}
 		} );
 	}

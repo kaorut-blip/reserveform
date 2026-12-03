@@ -30,7 +30,7 @@ msgstr "対象"
 msgid "Month"
 msgstr "月"
 
-#: admin/class-seb-closures-page.php:112 admin/class-seb-holidays-page.php:138
+#: admin/class-seb-closures-page.php:112 admin/class-seb-form-fields-page.php:98 admin/class-seb-form-fields-page.php:170 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr "表示"
 
@@ -211,7 +211,7 @@ msgstr "料金"
 msgid "Counts toward capacity"
 msgstr "定員に数える"
 
-#: admin/class-seb-event-meta-box.php:134 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
+#: admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:100 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
 msgid "Actions"
 msgstr "操作"
 
@@ -255,7 +255,7 @@ msgstr "スタッフが予約ごとに承認する"
 msgid "Confirm instantly (not available yet)"
 msgstr "即時確定（準備中）"
 
-#: admin/class-seb-event-meta-box.php:223 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
+#: admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:174 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
 msgid "Remove"
 msgstr "削除"
 
@@ -278,6 +278,107 @@ msgstr "1予約の最大人数は1以上の整数で入力してください。"
 #: admin/class-seb-event-meta-box.php:301
 msgid "Add at least one people category with a name."
 msgstr "名称のある人数区分を1つ以上登録してください。"
+
+#: admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:84
+msgid "Booking Form"
+msgstr "予約フォーム"
+
+#: admin/class-seb-form-fields-page.php:86
+msgid "Choose what customers fill in on the booking form. The number of people is set for each event."
+msgstr "お客様が予約フォームで入力する項目を設定します。人数の区分はイベントごとに設定します。"
+
+#: admin/class-seb-form-fields-page.php:94
+msgid "Order"
+msgstr "並び順"
+
+#: admin/class-seb-form-fields-page.php:95 admin/class-seb-form-fields-page.php:155
+msgid "Field name"
+msgstr "項目名"
+
+#: admin/class-seb-form-fields-page.php:96 admin/class-seb-form-fields-page.php:162
+msgid "Type"
+msgstr "種類"
+
+#: admin/class-seb-form-fields-page.php:97 admin/class-seb-form-fields-page.php:168
+msgid "Choices (one per line)"
+msgstr "選択肢（1行に1つ）"
+
+#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171
+msgid "Required"
+msgstr "必須"
+
+#: admin/class-seb-form-fields-page.php:111
+msgid "Add field"
+msgstr "項目を追加"
+
+#: admin/class-seb-form-fields-page.php:112
+msgid "The name and email address are always shown and required, because confirmation emails need them."
+msgstr "氏名とメールアドレスは確定メールに必要なため、常に表示・必須になります。"
+
+#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182
+msgid "Save"
+msgstr "保存"
+
+#: admin/class-seb-form-fields-page.php:150
+msgid "Move up"
+msgstr "上へ移動"
+
+#: admin/class-seb-form-fields-page.php:151
+msgid "Move down"
+msgstr "下へ移動"
+
+#: admin/class-seb-form-fields-page.php:188
+msgid "One line of text"
+msgstr "1行の文字入力"
+
+#: admin/class-seb-form-fields-page.php:189
+msgid "Several lines of text"
+msgstr "複数行の文字入力"
+
+#: admin/class-seb-form-fields-page.php:190
+msgid "List of choices"
+msgstr "選択リスト"
+
+#: admin/class-seb-form-fields-page.php:191
+msgid "Checkbox"
+msgstr "チェックボックス"
+
+#: admin/class-seb-form-fields-page.php:192 includes/class-seb-form-fields.php:47
+msgid "Email address"
+msgstr "メールアドレス"
+
+#: admin/class-seb-form-fields-page.php:193 includes/class-seb-form-fields.php:48
+msgid "Phone number"
+msgstr "電話番号"
+
+#: admin/class-seb-form-fields-page.php:209
+msgid "The booking form was saved."
+msgstr "予約フォームを保存しました。"
+
+#: admin/class-seb-form-fields-page.php:214
+msgid "Some rows were not saved. Existing fields kept their previous settings."
+msgstr "一部の行を保存できませんでした。既存の項目は前の設定のままです。"
+
+#: admin/class-seb-form-fields-page.php:230
+msgid "Enter a field name."
+msgstr "項目名を入力してください。"
+
+#: admin/class-seb-form-fields-page.php:231
+msgid "Enter at least one choice."
+msgstr "選択肢を1つ以上入力してください。"
+
+#: admin/class-seb-form-fields-page.php:232
+msgid "No more fields can be added."
+msgstr "これ以上、項目を追加できません。"
+
+#. translators: 1: row number, 2: reason.
+#: admin/class-seb-form-fields-page.php:240
+msgid "Row %1$d: %2$s"
+msgstr "%1$d行目：%2$s"
+
+#: admin/class-seb-form-fields-page.php:267
+msgid "Sorry, you are not allowed to change the booking form."
+msgstr "予約フォームを変更する権限がありません。"
 
 #: admin/class-seb-holidays-page.php:66 admin/class-seb-holidays-page.php:67 admin/class-seb-holidays-page.php:108
 msgid "Holidays"
@@ -330,10 +431,6 @@ msgstr "削除"
 #: admin/class-seb-holidays-page.php:173
 msgid "Add or rename a holiday"
 msgstr "祝日の追加・名称変更"
-
-#: admin/class-seb-holidays-page.php:182
-msgid "Save"
-msgstr "保存"
 
 #. translators: 1: number of holidays, 2: first year, 3: last year
 #: admin/class-seb-holidays-page.php:222
@@ -554,6 +651,22 @@ msgstr "イベントが見つかりません。"
 #: includes/class-seb-event-type.php:71
 msgid "No events found in Trash."
 msgstr "ゴミ箱にイベントはありません。"
+
+#: includes/class-seb-form-fields.php:45
+msgid "Full name"
+msgstr "氏名"
+
+#: includes/class-seb-form-fields.php:46
+msgid "Name (furigana)"
+msgstr "フリガナ"
+
+#: includes/class-seb-form-fields.php:49
+msgid "Remarks"
+msgstr "備考"
+
+#: includes/class-seb-form-fields.php:50
+msgid "I agree to the notes and the privacy policy."
+msgstr "注意事項とプライバシーポリシーに同意する"
 
 #: includes/class-seb-install.php:62
 msgctxt "User role"

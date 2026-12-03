@@ -34,3 +34,13 @@
 	height: 2em;
 	padding: 0;
 }
+
+.seb-form-fields .seb-move {
+	white-space: nowrap;
+}
+
+.seb-form-fields td input[type="text"],
+.seb-form-fields td textarea {
+	min-width: 10em;
+	width: 100%;
+}
