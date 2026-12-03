@@ -36,7 +36,7 @@ msgstr ""
 msgid "Add or remove closures in bulk"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:153
+#: admin/class-seb-closures-page.php:153 templates/calendar.php:16
 msgid "&laquo; Previous month"
 msgstr ""
 
@@ -45,7 +45,7 @@ msgctxt "closures calendar month"
 msgid "F Y"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:155
+#: admin/class-seb-closures-page.php:155 templates/calendar.php:18
 msgid "Next month &raquo;"
 msgstr ""
 
@@ -64,7 +64,7 @@ msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:243
+#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:76
 msgid "Closed"
 msgstr ""
 
@@ -561,4 +561,54 @@ msgstr ""
 #: includes/class-seb-install.php:62
 msgctxt "User role"
 msgid "Booking Staff"
+msgstr ""
+
+#: includes/class-seb-rest.php:92
+msgid "This month cannot be shown."
+msgstr ""
+
+#: includes/class-seb-rest.php:154
+msgctxt "booking calendar day"
+msgid "D, M j"
+msgstr ""
+
+#: includes/class-seb-rest.php:162
+msgctxt "booking calendar month"
+msgid "F Y"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:58
+msgid "There are no events to book at the moment."
+msgstr ""
+
+#: public/class-seb-shortcodes.php:73 templates/calendar.php:34
+msgid "Available"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:74 templates/calendar.php:35
+msgid "Few seats left"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:75 templates/calendar.php:36
+msgid "Full"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:77
+msgid "Booking closed"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:78
+msgid "There are no sessions this month."
+msgstr ""
+
+#: public/class-seb-shortcodes.php:79
+msgid "The calendar could not be loaded. Please reload the page."
+msgstr ""
+
+#: templates/calendar.php:31
+msgid "Please turn on JavaScript to see the booking calendar."
+msgstr ""
+
+#: templates/calendar.php:37
+msgid "Closed or past the booking deadline"
 msgstr ""
