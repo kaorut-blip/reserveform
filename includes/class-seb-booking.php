@@ -55,7 +55,8 @@ final class SEB_Booking {
 	 * Saves a booking as pending.
 	 *
 	 * The seats are counted again while the session is locked, so two customers
-	 * cannot both get the last seat.
+	 * cannot both get the last seat. After saving, the action `seb_booking_created`
+	 * runs with the booking ID (emails are sent there).
 	 *
 	 * @param array<string, mixed>   $input Input (see class description).
 	 * @param DateTimeImmutable|null $now   Current time (for tests).
@@ -77,11 +78,92 @@ final class SEB_Booking {
 		}
 
 		try {
-			return self::check_session( $booking, $now ) ?? self::insert( $booking, $now );
+			$saved = self::check_session( $booking, $now ) ?? self::insert( $booking, $now );
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 		}
+
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+
+		/**
+		 * Runs after a booking is saved, outside the lock.
+		 *
+		 * @param int $booking_id Booking ID.
+		 */
+		do_action( 'seb_booking_created', $saved['id'] );
+
+		return $saved['number'];
+	}
+
+	/**
+	 * Loads a saved booking.
+	 *
+	 * Returns the table row with `id`, `event_id`, `total_people` and `counted_people` as integers,
+	 * `quantities` (people keyed by category key), `extra_fields` (list of `key`, `label`, `value`)
+	 * and `start_time` as H:i.
+	 *
+	 * @param int $id Booking ID.
+	 * @return array<string, mixed>|null Null if there is no such booking.
+	 */
+	public static function get( int $id ): ?array {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'bookings' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+
+		foreach ( array( 'id', 'event_id', 'total_people', 'counted_people' ) as $column ) {
+			$row[ $column ] = (int) $row[ $column ];
+		}
+		foreach ( array( 'quantities', 'extra_fields' ) as $column ) {
+			$value          = json_decode( (string) $row[ $column ], true );
+			$row[ $column ] = is_array( $value ) ? $value : array();
+		}
+		$row['start_time'] = substr( (string) $row['start_time'], 0, 5 );
+
+		return $row;
+	}
+
+	/**
+	 * People per category, such as "Adult: 2 / Child: 1".
+	 *
+	 * @param int               $event_id   Event post ID.
+	 * @param array<string,int> $quantities People keyed by category key.
+	 * @return string
+	 */
+	public static function format_people( int $event_id, array $quantities ): string {
+		$people = array();
+		foreach ( SEB_Event_Type::get_settings( $event_id )['categories'] as $category ) {
+			$quantity = (int) ( $quantities[ $category['key'] ] ?? 0 );
+			if ( $quantity > 0 ) {
+				/* translators: 1: category such as "Adult", 2: number of people. */
+				$people[] = sprintf( __( '%1$s: %2$d', 'simple-event-booking' ), $category['label'], $quantity );
+			}
+		}
+
+		return implode( ' / ', $people );
+	}
+
+	/**
+	 * Total price, using the current prices of the event.
+	 *
+	 * @param int               $event_id   Event post ID.
+	 * @param array<string,int> $quantities People keyed by category key.
+	 * @return int
+	 */
+	public static function total_price( int $event_id, array $quantities ): int {
+		$price = 0;
+		foreach ( SEB_Event_Type::get_settings( $event_id )['categories'] as $category ) {
+			$price += (int) ( $quantities[ $category['key'] ] ?? 0 ) * (int) $category['price'];
+		}
+
+		return $price;
 	}
 
 	/**
@@ -104,24 +186,11 @@ final class SEB_Booking {
 	 * @return array<int, array{label: string, value: string}>
 	 */
 	public static function summary( array $booking ): array {
-		$settings = SEB_Event_Type::get_settings( $booking['event_id'] );
-		$people   = array();
-		$price    = 0;
-
-		foreach ( $settings['categories'] as $category ) {
-			$quantity = $booking['quantities'][ $category['key'] ];
-			$price   += $quantity * $category['price'];
-			if ( $quantity > 0 ) {
-				/* translators: 1: category such as "Adult", 2: number of people. */
-				$people[] = sprintf( __( '%1$s: %2$d', 'simple-event-booking' ), $category['label'], $quantity );
-			}
-		}
-
 		$rows = array(
 			array( __( 'Event', 'simple-event-booking' ), SEB_Rest::plain_title( $booking['event_id'] ) ),
 			array( __( 'Date and time', 'simple-event-booking' ), self::format_datetime( $booking['event_date'], $booking['start_time'] ) ),
-			array( __( 'Number of people', 'simple-event-booking' ), implode( ' / ', $people ) ),
-			array( __( 'Price', 'simple-event-booking' ), self::format_price( $price ) ),
+			array( __( 'Number of people', 'simple-event-booking' ), self::format_people( $booking['event_id'], $booking['quantities'] ) ),
+			array( __( 'Price', 'simple-event-booking' ), self::format_price( self::total_price( $booking['event_id'], $booking['quantities'] ) ) ),
 		);
 		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
 			$value = $booking['answers'][ $key ];
@@ -172,9 +241,21 @@ final class SEB_Booking {
 	 * @return string
 	 */
 	public static function format_datetime( string $date, string $time ): string {
+		$day = self::format_date( $date );
+
+		return '' !== $day ? $day . ' ' . $time : '';
+	}
+
+	/**
+	 * Formats a date with the day of the week.
+	 *
+	 * @param string $date Date, Y-m-d.
+	 * @return string
+	 */
+	public static function format_date( string $date ): string {
 		$day = SEB_Schedule::parse_date( $date );
 
-		return $day ? wp_date( get_option( 'date_format' ) . ' (D)', $day->getTimestamp() ) . ' ' . $time : '';
+		return $day ? wp_date( get_option( 'date_format' ) . ' (D)', $day->getTimestamp() ) : '';
 	}
 
 	/**
@@ -302,7 +383,7 @@ final class SEB_Booking {
 	 *
 	 * @param array<string, mixed>   $booking Validated booking.
 	 * @param DateTimeImmutable|null $now     Current time.
-	 * @return string|WP_Error Booking number.
+	 * @return array{id: int, number: string}|WP_Error
 	 */
 	private static function insert( array $booking, ?DateTimeImmutable $now ) {
 		global $wpdb;
@@ -347,7 +428,10 @@ final class SEB_Booking {
 			return self::error( 'not_saved', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), 500 );
 		}
 
-		return $number;
+		return array(
+			'id'     => (int) $wpdb->insert_id,
+			'number' => $number,
+		);
 	}
 
 	/**

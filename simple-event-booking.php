@@ -28,6 +28,8 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-closures.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-holidays.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-form-fields.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
 require_once SEB_PLUGIN_DIR . 'public/class-seb-shortcodes.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
@@ -35,6 +37,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-schedule-meta-box.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-closures-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-holidays-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-form-fields-page.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-settings-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 
@@ -43,11 +46,13 @@ SEB_Event_Type::init();
 SEB_Event_Meta_Box::init();
 SEB_Rules::init();
 SEB_Rest::init();
+SEB_Mailer::init();
 SEB_Shortcodes::init();
 SEB_Schedule_Meta_Box::init();
 SEB_Closures_Page::init();
 SEB_Holidays_Page::init();
 SEB_Form_Fields_Page::init();
+SEB_Settings_Page::init();
 
 add_action( 'init', 'seb_load_textdomain', 1 );
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
