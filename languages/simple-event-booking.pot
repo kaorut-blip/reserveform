@@ -561,43 +561,43 @@ msgstr ""
 msgid "Sorry, you are not allowed to change closures."
 msgstr ""
 
-#: admin/class-seb-event-list.php:57 admin/class-seb-event-list.php:61
-msgid "Shortcode"
+#: admin/class-seb-event-list.php:43
+msgid "Main booking calendar"
 msgstr ""
 
-#: admin/class-seb-event-list.php:81
+#: admin/class-seb-event-list.php:44
 msgid "Click to select, then copy it into a page."
 msgstr ""
 
-#: admin/class-seb-event-list.php:114
-msgid "Calendar of one event. The \"Shortcode\" column shows it for each event."
+#: admin/class-seb-event-list.php:46
+msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
 msgstr ""
 
-#: admin/class-seb-event-list.php:115
-msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
-msgstr ""
-
-#: admin/class-seb-event-list.php:116
+#: admin/class-seb-event-list.php:80
 msgid "Calendar of every published event that can take bookings."
 msgstr ""
 
-#: admin/class-seb-event-list.php:117
+#: admin/class-seb-event-list.php:81
+msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
+msgstr ""
+
+#: admin/class-seb-event-list.php:82
 msgid "Booking form. Put it on the same page as the calendar, or on its own page."
 msgstr ""
 
-#: admin/class-seb-event-list.php:118
+#: admin/class-seb-event-list.php:83
 msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:121
+#: admin/class-seb-event-list.php:86
 msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
 msgstr ""
 
-#: admin/class-seb-event-list.php:125
+#: admin/class-seb-event-list.php:90
 msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:130
+#: admin/class-seb-event-list.php:95
 msgid "Shortcodes"
 msgstr ""
 
