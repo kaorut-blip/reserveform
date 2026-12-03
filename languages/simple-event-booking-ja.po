@@ -488,6 +488,46 @@ msgstr "選んだイベントが見つかりません。"
 msgid "Sorry, you are not allowed to change closures."
 msgstr "休日を変更する権限がありません。"
 
+#: admin/class-seb-event-list.php:57 admin/class-seb-event-list.php:61
+msgid "Shortcode"
+msgstr "ショートコード"
+
+#: admin/class-seb-event-list.php:81
+msgid "Click to select, then copy it into a page."
+msgstr "クリックすると全体を選択します。コピーしてページに貼り付けてください。"
+
+#: admin/class-seb-event-list.php:114
+msgid "Calendar of one event. The \"Shortcode\" column shows it for each event."
+msgstr "1つのイベントのカレンダー。イベントごとのショートコードは一覧の「ショートコード」列に表示しています。"
+
+#: admin/class-seb-event-list.php:115
+msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
+msgstr "複数のイベントを1つのカレンダーに表示します（イベントごとに色分け）。イベントIDをカンマで区切ってください。"
+
+#: admin/class-seb-event-list.php:116
+msgid "Calendar of every published event that can take bookings."
+msgstr "予約を受け付けられる公開中のイベントすべてのカレンダー。"
+
+#: admin/class-seb-event-list.php:117
+msgid "Booking form. Put it on the same page as the calendar, or on its own page."
+msgstr "予約フォーム。カレンダーと同じページにも、別のページにも置けます。"
+
+#: admin/class-seb-event-list.php:118
+msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
+msgstr "予約フォームを別のページに置くときは、そのページのIDを「form」に指定します。省略すると、カレンダーと同じページに予約フォームがあるものとして動きます。"
+
+#: admin/class-seb-event-list.php:121
+msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
+msgstr "次のショートコードを固定ページ（「ショートコード」ブロックなど）に貼り付けると、カレンダーと予約フォームが表示されます。"
+
+#: admin/class-seb-event-list.php:125
+msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
+msgstr "公開されていないイベントや、標準定員・1予約の最大人数・人数区分がまだ設定されていないイベントは、カレンダーに表示されません。"
+
+#: admin/class-seb-event-list.php:130
+msgid "Shortcodes"
+msgstr "ショートコード"
+
 #: admin/class-seb-event-meta-box.php:45
 msgid "Booking settings"
 msgstr "予約設定"
