@@ -64,7 +64,7 @@ msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:76
+#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:145
 msgid "Closed"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217
+#: admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:124
 msgid "Price"
 msgstr ""
 
@@ -224,11 +224,11 @@ msgstr ""
 msgid "Uncheck \"Counts toward capacity\" for categories such as small children that do not use a seat."
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:165
+#: admin/class-seb-event-meta-box.php:165 templates/booking-form.php:36
 msgid "Duration"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:169
+#: admin/class-seb-event-meta-box.php:169 templates/booking-form.php:40
 msgid "Notes"
 msgstr ""
 
@@ -304,7 +304,7 @@ msgstr ""
 msgid "Choices (one per line)"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171
+#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171 templates/booking-form.php:46 templates/booking-form.php:65
 msgid "Required"
 msgstr ""
 
@@ -607,6 +607,81 @@ msgstr ""
 msgid "Date change row %1$d: %2$s"
 msgstr ""
 
+#: includes/class-seb-booking.php:76
+msgid "The site is busy. Please try again in a moment."
+msgstr ""
+
+#. translators: 1: category such as "Adult", 2: number of people.
+#: includes/class-seb-booking.php:116
+msgid "%1$s: %2$d"
+msgstr ""
+
+#: includes/class-seb-booking.php:121
+msgid "Event"
+msgstr ""
+
+#: includes/class-seb-booking.php:122
+msgid "Date and time"
+msgstr ""
+
+#: includes/class-seb-booking.php:123 templates/booking-form.php:46
+msgid "Number of people"
+msgstr ""
+
+#: includes/class-seb-booking.php:129
+msgid "No"
+msgstr ""
+
+#: includes/class-seb-booking.php:129
+msgid "Yes"
+msgstr ""
+
+#: includes/class-seb-booking.php:148
+msgid "Sorry, this session is now full. Please choose another date or time."
+msgstr ""
+
+#: includes/class-seb-booking.php:150
+msgid "Booking for this session has closed. Please choose another date or time."
+msgstr ""
+
+#: includes/class-seb-booking.php:152
+msgid "This session is not available. Please choose another date or time."
+msgstr ""
+
+#. translators: %s: amount in yen.
+#: includes/class-seb-booking.php:164
+msgid "%s yen"
+msgstr ""
+
+#: includes/class-seb-booking.php:204
+msgid "Please check the highlighted fields."
+msgstr ""
+
+#: includes/class-seb-booking.php:244
+msgid "Enter the number of people as a number."
+msgstr ""
+
+#. translators: %s: categories such as "Adult".
+#: includes/class-seb-booking.php:263
+msgid "Enter at least 1 person for: %s"
+msgstr ""
+
+#. translators: %d: number of people.
+#: includes/class-seb-booking.php:266
+msgid "Up to %d people can be booked here. Please contact us for larger groups."
+msgstr ""
+
+#. translators: %d: number of seats.
+#: includes/class-seb-booking.php:292
+msgid "Only %d seat is left for this session."
+msgid_plural "Only %d seats are left for this session."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-seb-booking.php:347 includes/class-seb-rest.php:150
+msgid "Your booking could not be saved. Please try again."
+msgstr ""
+
 #: includes/class-seb-event-type.php:61
 msgctxt "post type general name"
 msgid "Events"
@@ -671,51 +746,143 @@ msgstr ""
 msgid "I agree to the notes and the privacy policy."
 msgstr ""
 
+#: includes/class-seb-form-fields.php:255
+msgid "Please check this box."
+msgstr ""
+
+#: includes/class-seb-form-fields.php:255
+msgid "Please fill in this field."
+msgstr ""
+
+#. translators: %d: number of characters.
+#: includes/class-seb-form-fields.php:259
+msgid "Please use %d characters or fewer."
+msgstr ""
+
+#: includes/class-seb-form-fields.php:262
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: includes/class-seb-form-fields.php:265
+msgid "Please enter a valid phone number."
+msgstr ""
+
+#: includes/class-seb-form-fields.php:268
+msgid "Please choose from the list."
+msgstr ""
+
 #: includes/class-seb-install.php:62
 msgctxt "User role"
 msgid "Booking Staff"
 msgstr ""
 
-#: includes/class-seb-rest.php:92
+#: includes/class-seb-rest.php:164
+msgid "Too many bookings were sent. Please try again later."
+msgstr ""
+
+#: includes/class-seb-rest.php:188
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:154
+#: includes/class-seb-rest.php:250
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:162
+#: includes/class-seb-rest.php:258
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:58
+#: public/class-seb-shortcodes.php:70
+msgid "Please choose a date and time on the calendar."
+msgstr ""
+
+#: public/class-seb-shortcodes.php:96
+msgid "Contact us"
+msgstr ""
+
+#: public/class-seb-shortcodes.php:97
+msgid "This page has expired. Please reload it and try again."
+msgstr ""
+
+#: public/class-seb-shortcodes.php:98
+msgid "Your booking could not be sent. Please check your connection and try again."
+msgstr ""
+
+#: public/class-seb-shortcodes.php:127
 msgid "There are no events to book at the moment."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:73 templates/calendar.php:34
+#: public/class-seb-shortcodes.php:142 templates/calendar.php:34
 msgid "Available"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:74 templates/calendar.php:35
+#: public/class-seb-shortcodes.php:143 templates/calendar.php:35
 msgid "Few seats left"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:75 templates/calendar.php:36
+#: public/class-seb-shortcodes.php:144 templates/calendar.php:36
 msgid "Full"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:77
+#: public/class-seb-shortcodes.php:146
 msgid "Booking closed"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:78
+#: public/class-seb-shortcodes.php:147
 msgid "There are no sessions this month."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:79
+#: public/class-seb-shortcodes.php:148
 msgid "The calendar could not be loaded. Please reload the page."
+msgstr ""
+
+#. translators: %d: number of seats.
+#: templates/booking-form.php:27
+msgid "(%d seat left)"
+msgid_plural "(%d seats left)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/booking-form.php:72
+msgid "Please choose"
+msgstr ""
+
+#: templates/booking-form.php:90
+msgid "Leave this field empty"
+msgstr ""
+
+#: templates/booking-form.php:93
+msgid "Check your booking"
+msgstr ""
+
+#: templates/booking-form.php:94
+msgid "Please turn on JavaScript to book."
+msgstr ""
+
+#: templates/booking-form.php:98
+msgid "Please check your booking"
+msgstr ""
+
+#: templates/booking-form.php:101
+msgid "Go back and edit"
+msgstr ""
+
+#: templates/booking-form.php:102
+msgid "Send this booking"
+msgstr ""
+
+#: templates/booking-form.php:107
+msgid "We have received your provisional booking."
+msgstr ""
+
+#: templates/booking-form.php:108
+msgid "We will email you to confirm it."
+msgstr ""
+
+#: templates/booking-form.php:109
+msgid "Booking number"
 msgstr ""
 
 #: templates/calendar.php:31

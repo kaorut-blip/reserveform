@@ -1,0 +1,140 @@
+/* Booking form. */
+.seb-booking {
+	margin-block: 2em;
+	scroll-margin-top: 4em;
+}
+
+.seb-booking [hidden] {
+	display: none;
+}
+
+.seb-booking img {
+	height: auto;
+	max-width: 100%;
+}
+
+.seb-booking-datetime strong {
+	font-size: 1.15em;
+}
+
+.seb-booking-notes {
+	background: #f6f7f7;
+	color: #1e1e1e;
+	padding: 1em;
+}
+
+.seb-booking .seb-field {
+	border: 0;
+	margin: 1.25em 0;
+	min-width: 0;
+	padding: 0;
+}
+
+.seb-booking .seb-field > label,
+.seb-booking .seb-field > legend {
+	font-weight: 700;
+	padding: 0;
+}
+
+.seb-booking .seb-field input:not([type="checkbox"]),
+.seb-booking .seb-field select,
+.seb-booking .seb-field textarea {
+	border: 1px solid #767676;
+	border-radius: 4px;
+	box-sizing: border-box;
+	font: inherit;
+	font-size: max(1em, 16px);
+	margin-top: 0.25em;
+	min-height: 44px;
+	padding: 0.4em 0.6em;
+	width: 100%;
+}
+
+.seb-booking .seb-field [aria-invalid="true"] {
+	border-color: #b32d2e;
+	outline: 1px solid #b32d2e;
+}
+
+.seb-booking .seb-quantity {
+	align-items: center;
+	display: flex;
+	gap: 1em;
+	justify-content: space-between;
+	max-width: 24em;
+}
+
+.seb-booking .seb-field .seb-quantity input {
+	width: 6em;
+}
+
+.seb-required {
+	background: #b32d2e;
+	border-radius: 3px;
+	color: #fff;
+	font-size: 0.7em;
+	font-weight: 400;
+	padding: 0.15em 0.5em;
+	vertical-align: middle;
+}
+
+.seb-privacy {
+	display: block;
+	font-size: 0.875em;
+}
+
+.seb-booking .seb-field-error,
+.seb-booking-message {
+	color: #b32d2e;
+	margin: 0.25em 0 0;
+}
+
+.seb-booking-message {
+	border: 1px solid #b32d2e;
+	padding: 0.75em 1em;
+}
+
+.seb-website {
+	height: 1px;
+	left: -9999px;
+	overflow: hidden;
+	position: absolute;
+	width: 1px;
+}
+
+.seb-booking-button {
+	background: #1e1e1e;
+	border: 1px solid #1e1e1e;
+	border-radius: 4px;
+	color: #fff;
+	cursor: pointer;
+	font: inherit;
+	min-height: 48px;
+	padding: 0.5em 1.5em;
+}
+
+.seb-booking-button.is-secondary {
+	background: #fff;
+	color: #1e1e1e;
+}
+
+.seb-booking-button:disabled {
+	cursor: wait;
+	opacity: 0.5;
+}
+
+.seb-booking-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em;
+}
+
+.seb-booking-summary dt {
+	font-weight: 700;
+	margin-top: 0.75em;
+}
+
+.seb-booking-summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}

@@ -190,6 +190,7 @@ final class SEB_Install {
 				email varchar(100) NOT NULL DEFAULT '',
 				phone varchar(30) NOT NULL DEFAULT '',
 				note text NOT NULL,
+				extra_fields text NOT NULL,
 				status varchar(20) NOT NULL DEFAULT 'pending',
 				token varchar(64) NOT NULL DEFAULT '',
 				created_at datetime NOT NULL,

@@ -1,0 +1,365 @@
+<?php
+/**
+ * Booking processing: validation, seat check and saving.
+ *
+ * @package Simple_Event_Booking
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The only place where bookings are created.
+ *
+ * Input is an array with keys `event` (int), `date` (Y-m-d), `time` (H:i),
+ * `quantities` (people keyed by category key) and `fields` (answers keyed by field key).
+ */
+final class SEB_Booking {
+
+	/**
+	 * Seconds to wait while another booking for the same session is being saved.
+	 */
+	const LOCK_TIMEOUT = 5;
+
+	/**
+	 * Most people one category accepts.
+	 */
+	const MAX_QUANTITY = 99;
+
+	/**
+	 * Characters used in booking numbers (without look-alikes such as 0 and O).
+	 */
+	const NUMBER_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+	/**
+	 * Answers with their own column in the bookings table. Other answers are saved in `extra_fields`.
+	 */
+	const COLUMNS = array( 'name', 'name_kana', 'email', 'phone', 'note' );
+
+	/**
+	 * Checks whether a booking would be accepted, without saving it.
+	 *
+	 * @param array<string, mixed>   $input Input (see class description).
+	 * @param DateTimeImmutable|null $now   Current time (for tests).
+	 * @return array<string, mixed>|WP_Error Validated booking.
+	 */
+	public static function check( array $input, ?DateTimeImmutable $now = null ) {
+		$booking = self::validate( $input );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		return self::check_session( $booking, $now ) ?? $booking;
+	}
+
+	/**
+	 * Saves a booking as pending.
+	 *
+	 * The seats are counted again while the session is locked, so two customers
+	 * cannot both get the last seat.
+	 *
+	 * @param array<string, mixed>   $input Input (see class description).
+	 * @param DateTimeImmutable|null $now   Current time (for tests).
+	 * @return string|WP_Error Booking number.
+	 */
+	public static function create( array $input, ?DateTimeImmutable $now = null ) {
+		global $wpdb;
+
+		$booking = self::validate( $input );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		$lock = self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) );
+		if ( 1 !== (int) $locked ) {
+			return self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+		}
+
+		try {
+			return self::check_session( $booking, $now ) ?? self::insert( $booking, $now );
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	/**
+	 * Name of the database lock for a session.
+	 *
+	 * @param int    $event_id Event post ID.
+	 * @param string $date     Date, Y-m-d.
+	 * @param string $time     Start time, H:i.
+	 * @return string
+	 */
+	public static function lock_name( int $event_id, string $date, string $time ): string {
+		// Locks are shared by every site on the database server, so include this site's table name.
+		return 'seb_' . md5( DB_NAME . SEB_Install::table_name( 'bookings' ) . "|{$event_id}|{$date}|{$time}" );
+	}
+
+	/**
+	 * What the customer entered, for the confirmation step.
+	 *
+	 * @param array<string, mixed> $booking Booking from check().
+	 * @return array<int, array{label: string, value: string}>
+	 */
+	public static function summary( array $booking ): array {
+		$settings = SEB_Event_Type::get_settings( $booking['event_id'] );
+		$people   = array();
+		$price    = 0;
+
+		foreach ( $settings['categories'] as $category ) {
+			$quantity = $booking['quantities'][ $category['key'] ];
+			$price   += $quantity * $category['price'];
+			if ( $quantity > 0 ) {
+				/* translators: 1: category such as "Adult", 2: number of people. */
+				$people[] = sprintf( __( '%1$s: %2$d', 'simple-event-booking' ), $category['label'], $quantity );
+			}
+		}
+
+		$rows = array(
+			array( __( 'Event', 'simple-event-booking' ), SEB_Rest::plain_title( $booking['event_id'] ) ),
+			array( __( 'Date and time', 'simple-event-booking' ), self::format_datetime( $booking['event_date'], $booking['start_time'] ) ),
+			array( __( 'Number of people', 'simple-event-booking' ), implode( ' / ', $people ) ),
+			array( __( 'Price', 'simple-event-booking' ), self::format_price( $price ) ),
+		);
+		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
+			$value = $booking['answers'][ $key ];
+			if ( 'checkbox' === $field['type'] ) {
+				$value = '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
+			}
+			$rows[] = array( $field['label'], $value );
+		}
+
+		return array_map( static fn( $row ) => array_combine( array( 'label', 'value' ), $row ), $rows );
+	}
+
+	/**
+	 * Why a session cannot be booked.
+	 *
+	 * @param string|null $status Session status, or null if there is no such session.
+	 * @return string Empty if it can be booked.
+	 */
+	public static function status_message( ?string $status ): string {
+		switch ( $status ) {
+			case SEB_Schedule::STATUS_AVAILABLE:
+				return '';
+			case SEB_Schedule::STATUS_FULL:
+				return __( 'Sorry, this session is now full. Please choose another date or time.', 'simple-event-booking' );
+			case SEB_Schedule::STATUS_DEADLINE:
+				return __( 'Booking for this session has closed. Please choose another date or time.', 'simple-event-booking' );
+			default:
+				return __( 'This session is not available. Please choose another date or time.', 'simple-event-booking' );
+		}
+	}
+
+	/**
+	 * Formats a price.
+	 *
+	 * @param int $price Price.
+	 * @return string
+	 */
+	public static function format_price( int $price ): string {
+		/* translators: %s: amount in yen. */
+		return sprintf( __( '%s yen', 'simple-event-booking' ), number_format_i18n( $price ) );
+	}
+
+	/**
+	 * Formats the date and start time of a session.
+	 *
+	 * @param string $date Date, Y-m-d.
+	 * @param string $time Start time, H:i.
+	 * @return string
+	 */
+	public static function format_datetime( string $date, string $time ): string {
+		$day = SEB_Schedule::parse_date( $date );
+
+		return $day ? wp_date( get_option( 'date_format' ) . ' (D)', $day->getTimestamp() ) . ' ' . $time : '';
+	}
+
+	/**
+	 * Validates everything that does not depend on the remaining seats.
+	 *
+	 * @param array<string, mixed> $input Input (see class description).
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private static function validate( array $input ) {
+		$event_id = absint( $input['event'] ?? 0 );
+		$time     = SEB_Schedule::normalize_time( (string) ( $input['time'] ?? '' ) );
+		if ( null === $time || ! SEB_Schedule::is_bookable_event( $event_id ) ) {
+			return self::error( 'unavailable', self::status_message( null ), 409 );
+		}
+
+		$settings = SEB_Event_Type::get_settings( $event_id );
+		$answers  = SEB_Form_Fields::validate( (array) ( $input['fields'] ?? array() ) );
+		$people   = self::validate_people( (array) ( $input['quantities'] ?? array() ), $settings );
+		$errors   = $answers['errors'];
+		if ( '' !== $people['error'] ) {
+			$errors['quantities'] = $people['error'];
+		}
+
+		if ( array() !== $errors ) {
+			return self::error(
+				'invalid',
+				__( 'Please check the highlighted fields.', 'simple-event-booking' ),
+				400,
+				array(
+					'fields'  => $errors,
+					'inquiry' => $people['counted'] > $settings['max_per_booking'] ? $settings['inquiry_url'] : '',
+				)
+			);
+		}
+
+		return array(
+			'event_id'       => $event_id,
+			'event_date'     => (string) ( $input['date'] ?? '' ),
+			'start_time'     => $time,
+			'quantities'     => $people['quantities'],
+			'total_people'   => array_sum( $people['quantities'] ),
+			'counted_people' => $people['counted'],
+			'answers'        => $answers['values'],
+		);
+	}
+
+	/**
+	 * Validates the number of people.
+	 *
+	 * At least one person must use a seat (unless no category uses seats). People who do not count toward capacity
+	 * (such as small children) are not part of the limit per booking.
+	 *
+	 * @param array<mixed>         $raw      People keyed by category key.
+	 * @param array<string, mixed> $settings Event settings.
+	 * @return array{quantities: array<string, int>, counted: int, error: string}
+	 */
+	private static function validate_people( array $raw, array $settings ): array {
+		$quantities = array();
+		$counted    = 0;
+		$error      = '';
+		$labels     = array();
+
+		foreach ( $settings['categories'] as $category ) {
+			$value    = $raw[ $category['key'] ] ?? 0;
+			$quantity = '' === $value ? 0 : SEB_Event_Type::parse_int( $value );
+			if ( null === $quantity || $quantity < 0 || $quantity > self::MAX_QUANTITY ) {
+				$error    = __( 'Enter the number of people as a number.', 'simple-event-booking' );
+				$quantity = 0;
+			}
+
+			$quantities[ $category['key'] ] = $quantity;
+			if ( $category['counts'] ) {
+				$counted += $quantity;
+				$labels[] = $category['label'];
+			}
+		}
+
+		$needed = $counted;
+		if ( array() === $labels ) {
+			$needed = array_sum( $quantities );
+			$labels = array_column( $settings['categories'], 'label' );
+		}
+
+		if ( '' === $error && 0 === $needed ) {
+			/* translators: %s: categories such as "Adult". */
+			$error = sprintf( __( 'Enter at least 1 person for: %s', 'simple-event-booking' ), implode( ', ', $labels ) );
+		} elseif ( $counted > $settings['max_per_booking'] ) {
+			/* translators: %d: number of people. */
+			$error = sprintf( __( 'Up to %d people can be booked here. Please contact us for larger groups.', 'simple-event-booking' ), $settings['max_per_booking'] );
+		}
+
+		return array(
+			'quantities' => $quantities,
+			'counted'    => $counted,
+			'error'      => $error,
+		);
+	}
+
+	/**
+	 * Checks that the session exists, is open and has enough seats.
+	 *
+	 * @param array<string, mixed>   $booking Validated booking.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return WP_Error|null Null if it can be booked.
+	 */
+	private static function check_session( array $booking, ?DateTimeImmutable $now ): ?WP_Error {
+		$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+		$message = self::status_message( $session['status'] ?? null );
+		if ( '' !== $message ) {
+			return self::error( 'unavailable', $message, 409 );
+		}
+
+		if ( $session['remaining'] < $booking['counted_people'] ) {
+			/* translators: %d: number of seats. */
+			$message = sprintf( _n( 'Only %d seat is left for this session.', 'Only %d seats are left for this session.', $session['remaining'], 'simple-event-booking' ), $session['remaining'] );
+
+			return self::error( 'not_enough_seats', $message, 409 );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Inserts the booking. The session must be locked.
+	 *
+	 * @param array<string, mixed>   $booking Validated booking.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return string|WP_Error Booking number.
+	 */
+	private static function insert( array $booking, ?DateTimeImmutable $now ) {
+		global $wpdb;
+
+		$now    = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
+		$number = $now->format( 'ymd' ) . '-';
+		for ( $i = 0; $i < 5; $i++ ) {
+			$number .= self::NUMBER_CHARACTERS[ random_int( 0, strlen( self::NUMBER_CHARACTERS ) - 1 ) ];
+		}
+
+		$row = array(
+			'booking_number' => $number,
+			'event_id'       => $booking['event_id'],
+			'event_date'     => $booking['event_date'],
+			'start_time'     => $booking['start_time'] . ':00',
+			'quantities'     => wp_json_encode( $booking['quantities'] ),
+			'total_people'   => $booking['total_people'],
+			'counted_people' => $booking['counted_people'],
+			'status'         => 'pending',
+			'token'          => bin2hex( random_bytes( 16 ) ),
+			'created_at'     => $now->format( 'Y-m-d H:i:s' ),
+		);
+		foreach ( self::COLUMNS as $column ) {
+			$row[ $column ] = $booking['answers'][ $column ] ?? '';
+		}
+
+		$extra = array();
+		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
+			if ( ! in_array( $key, self::COLUMNS, true ) ) {
+				// Keep the label, so the answer stays readable after the form is changed.
+				$extra[] = array(
+					'key'   => $key,
+					'label' => $field['label'],
+					'value' => $booking['answers'][ $key ],
+				);
+			}
+		}
+		$row['extra_fields'] = wp_json_encode( $extra, JSON_UNESCAPED_UNICODE );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		if ( ! $wpdb->insert( SEB_Install::table_name( 'bookings' ), $row ) ) {
+			return self::error( 'not_saved', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), 500 );
+		}
+
+		return $number;
+	}
+
+	/**
+	 * An error for the REST API.
+	 *
+	 * @param string               $code    Code without prefix.
+	 * @param string               $message Message for the customer.
+	 * @param int                  $status  HTTP status.
+	 * @param array<string, mixed> $data    More data.
+	 * @return WP_Error
+	 */
+	private static function error( string $code, string $message, int $status, array $data = array() ): WP_Error {
+		return new WP_Error( 'seb_' . $code, $message, array( 'status' => $status ) + $data );
+	}
+}
