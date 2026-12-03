@@ -28,7 +28,7 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:112 admin/class-seb-holidays-page.php:138
+#: admin/class-seb-closures-page.php:112 admin/class-seb-form-fields-page.php:98 admin/class-seb-form-fields-page.php:170 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr ""
 
@@ -212,7 +212,7 @@ msgstr ""
 msgid "Counts toward capacity"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:134 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
+#: admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:100 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
 msgid "Actions"
 msgstr ""
 
@@ -256,7 +256,7 @@ msgstr ""
 msgid "Confirm instantly (not available yet)"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:223 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
+#: admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:174 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
 msgid "Remove"
 msgstr ""
 
@@ -278,6 +278,107 @@ msgstr ""
 
 #: admin/class-seb-event-meta-box.php:301
 msgid "Add at least one people category with a name."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:84
+msgid "Booking Form"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:86
+msgid "Choose what customers fill in on the booking form. The number of people is set for each event."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:94
+msgid "Order"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:95 admin/class-seb-form-fields-page.php:155
+msgid "Field name"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:96 admin/class-seb-form-fields-page.php:162
+msgid "Type"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:97 admin/class-seb-form-fields-page.php:168
+msgid "Choices (one per line)"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171
+msgid "Required"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:111
+msgid "Add field"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:112
+msgid "The name and email address are always shown and required, because confirmation emails need them."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182
+msgid "Save"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:150
+msgid "Move up"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:151
+msgid "Move down"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:188
+msgid "One line of text"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:189
+msgid "Several lines of text"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:190
+msgid "List of choices"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:191
+msgid "Checkbox"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:192 includes/class-seb-form-fields.php:47
+msgid "Email address"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:193 includes/class-seb-form-fields.php:48
+msgid "Phone number"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:209
+msgid "The booking form was saved."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:214
+msgid "Some rows were not saved. Existing fields kept their previous settings."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:230
+msgid "Enter a field name."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:231
+msgid "Enter at least one choice."
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:232
+msgid "No more fields can be added."
+msgstr ""
+
+#. translators: 1: row number, 2: reason.
+#: admin/class-seb-form-fields-page.php:240
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#: admin/class-seb-form-fields-page.php:267
+msgid "Sorry, you are not allowed to change the booking form."
 msgstr ""
 
 #: admin/class-seb-holidays-page.php:66 admin/class-seb-holidays-page.php:67 admin/class-seb-holidays-page.php:108
@@ -330,10 +431,6 @@ msgstr ""
 
 #: admin/class-seb-holidays-page.php:173
 msgid "Add or rename a holiday"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:182
-msgid "Save"
 msgstr ""
 
 #. translators: 1: number of holidays, 2: first year, 3: last year
@@ -556,6 +653,22 @@ msgstr ""
 
 #: includes/class-seb-event-type.php:71
 msgid "No events found in Trash."
+msgstr ""
+
+#: includes/class-seb-form-fields.php:45
+msgid "Full name"
+msgstr ""
+
+#: includes/class-seb-form-fields.php:46
+msgid "Name (furigana)"
+msgstr ""
+
+#: includes/class-seb-form-fields.php:49
+msgid "Remarks"
+msgstr ""
+
+#: includes/class-seb-form-fields.php:50
+msgid "I agree to the notes and the privacy policy."
 msgstr ""
 
 #: includes/class-seb-install.php:62
