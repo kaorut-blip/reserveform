@@ -431,6 +431,7 @@ class SEB_Booking_Test extends WP_UnitTestCase {
 			'turnstile_site_key'   => '1x00000000000000000000AA',
 			'turnstile_secret_key' => 'test-secret-key',
 		);
+
 		$turnstile_errors = static fn( array $result ) => array_values( array_intersect( $result['errors'], array_keys( $keys ) ) );
 
 		$result = SEB_Settings::sanitize( $keys );
