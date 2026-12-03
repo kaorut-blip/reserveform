@@ -135,6 +135,13 @@ final class SEB_Bookings_Page {
 			self::redirect( self::process_bulk( $ids ) + self::current_filter_args() );
 		}
 
+		if ( 'booking' === $view && $post && isset( $_POST['seb_resend'] ) ) {
+			$id     = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+			$log_id = absint( $_POST['seb_resend'] );
+			check_admin_referer( self::resend_nonce_action( $log_id ) );
+			self::redirect( self::process_resend( $log_id, $id ) );
+		}
+
 		if ( 'confirm' === $view && $post ) {
 			$id        = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 			$operation = isset( $_GET['operation'] ) ? sanitize_key( wp_unslash( $_GET['operation'] ) ) : '';
@@ -197,6 +204,38 @@ final class SEB_Bookings_Page {
 	 */
 	public static function nonce_action( int $id, string $operation ): string {
 		return 'seb_booking_' . $operation . '_' . $id;
+	}
+
+	/**
+	 * Nonce action of a resend button.
+	 *
+	 * @param int $log_id Row of the mail log.
+	 * @return string
+	 */
+	public static function resend_nonce_action( int $log_id ): string {
+		return 'seb_resend_' . $log_id;
+	}
+
+	/**
+	 * Sends a failed email again. Permission and nonce must already be checked.
+	 *
+	 * @param int $log_id Row of the mail log.
+	 * @param int $id     Booking ID.
+	 * @return array<string, string|int> Query arguments for the redirect.
+	 */
+	public static function process_resend( int $log_id, int $id ): array {
+		$result = SEB_Mailer::resend( $log_id, $id );
+		if ( is_wp_error( $result ) ) {
+			$resent = 'invalid';
+		} else {
+			$resent = $result ? 'sent' : 'failed';
+		}
+
+		return array(
+			'view'       => 'booking',
+			'id'         => $id,
+			'seb_resent' => $resent,
+		);
 	}
 
 	/**
@@ -388,6 +427,75 @@ final class SEB_Bookings_Page {
 			}
 		}
 		echo '</p>';
+
+		self::render_mail_log( $booking );
+	}
+
+	/**
+	 * Renders the emails sent about a booking, with a resend button for failed ones.
+	 *
+	 * @param array<string, mixed> $booking Booking from SEB_Booking::get().
+	 * @return void
+	 */
+	private static function render_mail_log( array $booking ) {
+		$log    = SEB_Mailer::get_log( (int) $booking['id'] );
+		$types  = SEB_Mailer::type_labels();
+		$action = self::url(
+			array(
+				'view' => 'booking',
+				'id'   => (int) $booking['id'],
+			)
+		);
+		?>
+		<h2><?php esc_html_e( 'Emails', 'simple-event-booking' ); ?></h2>
+		<?php if ( array() === $log ) : ?>
+			<p><?php esc_html_e( 'No emails have been sent for this booking.', 'simple-event-booking' ); ?></p>
+			<?php
+			return;
+		endif;
+		?>
+		<table class="widefat striped seb-mail-log">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Sent at', 'simple-event-booking' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Email', 'simple-event-booking' ); ?></th>
+					<th scope="col"><?php echo esc_html_x( 'To', 'email recipient', 'simple-event-booking' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Result', 'simple-event-booking' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $log as $row ) : ?>
+					<tr>
+						<td><?php echo esc_html( mysql2date( get_option( 'date_format' ) . ' H:i', (string) $row['sent_at'] ) ); ?></td>
+						<td>
+							<?php echo esc_html( $types[ $row['mail_type'] ] ?? $row['mail_type'] ); ?>
+							<?php if ( null !== $row['message'] ) : ?>
+								<br><span class="seb-log-message"><?php echo esc_html( __( 'Message:', 'simple-event-booking' ) . ' ' . wp_trim_words( (string) $row['message'], 20 ) ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td><?php echo esc_html( (string) $row['recipient'] ); ?></td>
+						<td>
+							<?php if ( 'sent' === $row['result'] ) : ?>
+								<span class="seb-log-sent"><?php esc_html_e( 'Sent', 'simple-event-booking' ); ?></span>
+							<?php else : ?>
+								<span class="seb-log-failed"><?php esc_html_e( 'Failed', 'simple-event-booking' ); ?></span>
+								<br><span class="seb-log-error"><?php echo esc_html( (string) $row['error_message'] ); ?></span>
+								<?php if ( $row['resent'] ) : ?>
+									<br><?php esc_html_e( 'Sent again later.', 'simple-event-booking' ); ?>
+								<?php else : ?>
+									<form method="post" action="<?php echo esc_url( $action ); ?>">
+										<?php wp_nonce_field( self::resend_nonce_action( $row['id'] ) ); ?>
+										<button type="submit" name="seb_resend" value="<?php echo esc_attr( (string) $row['id'] ); ?>" class="button button-small"><?php esc_html_e( 'Send again', 'simple-event-booking' ); ?></button>
+									</form>
+								<?php endif; ?>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<p class="description"><?php esc_html_e( 'An email sent again uses the current template and booking details.', 'simple-event-booking' ); ?></p>
+		<?php
 	}
 
 	/**
@@ -399,7 +507,17 @@ final class SEB_Bookings_Page {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only result parameters.
 		$result = isset( $_GET['seb_result'] ) ? sanitize_key( wp_unslash( $_GET['seb_result'] ) ) : '';
 		$mail   = isset( $_GET['seb_mail'] ) ? sanitize_key( wp_unslash( $_GET['seb_mail'] ) ) : '';
+		$resent = isset( $_GET['seb_resent'] ) ? sanitize_key( wp_unslash( $_GET['seb_resent'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$resent_texts = array(
+			'sent'    => array( 'notice-success is-dismissible', __( 'The email was sent again.', 'simple-event-booking' ) ),
+			'failed'  => array( 'notice-error', __( 'The email could not be sent again. Check the mail settings of the site, or contact the customer in another way.', 'simple-event-booking' ) ),
+			'invalid' => array( 'notice-error', __( 'This email cannot be sent again.', 'simple-event-booking' ) ),
+		);
+		if ( isset( $resent_texts[ $resent ] ) ) {
+			printf( '<div class="notice %1$s"><p>%2$s</p></div>', esc_attr( $resent_texts[ $resent ][0] ), esc_html( $resent_texts[ $resent ][1] ) );
+		}
 
 		$texts = array(
 			'approve'     => __( 'The booking was approved.', 'simple-event-booking' ),

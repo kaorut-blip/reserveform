@@ -194,6 +194,7 @@ uninstall.php              … アンインストール時のデータ削除（�
 | | `updated_by`, `updated_at` | 最後に状態を変えた人のユーザーID と日時（お断り・キャンセルの記録に使う） |
 | `seb_mail_log` | `booking_id`, `mail_type`, `recipient` | 予約、メールの種類、宛先 |
 | | `result`, `error_message`, `sent_at` | `sent`／`failed`、失敗理由、送信日時 |
+| | `message` | スタッフが書いた追記（再送で同じ追記を使うため。なければ NULL） |
 | `seb_holidays` | `holiday_date`（主キー）, `name` | 祝日 |
 
 - 日時の列（`created_at` `approved_at` `sent_at`）は、サイトのタイムゾーン（`wp_timezone()`）の時刻で保存する
@@ -363,6 +364,14 @@ flowchart TD
 - 承認は `approved_by` `approved_at`、すべての状態変更は `updated_by` `updated_at` に記録する
 - REST API の `/bookings/{id}/approve|decline|cancel` も同じ処理を使う（`message` に追記）
 - 予約状況カレンダー・CSV出力は別の作業で作る
+
+#### 送信履歴と再送（実装メモ）
+
+- 予約の詳細の下に「メール」の欄を設け、その予約のメールを古い順に表示する：送信日時、種類（追記があれば先頭20語）、宛先、結果（失敗なら理由）
+- 失敗したメールには「再送」ボタンを表示する。同じ宛先に、同じ追記で送り直す。文面は**再送した時点**の文面と予約内容で作る
+- 失敗したあと、同じ種類・同じ宛先に送信できていれば「あとで再送済み」と表示し、ボタンは出さない
+- 一覧では、再送されていない失敗メールがある予約の氏名の下に「送信できなかったメールがあります」と表示する
+- 再送はフォーム送信（ノンス付き）。権限は `seb_manage_bookings`
 
 #### 設定画面（実装メモ）
 
