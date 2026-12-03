@@ -23,6 +23,29 @@ final class SEB_Shortcodes {
 		add_action( 'template_redirect', array( __CLASS__, 'prevent_caching' ) );
 		add_shortcode( 'seb_calendar', array( __CLASS__, 'render_calendar' ) );
 		add_shortcode( 'seb_booking_form', array( __CLASS__, 'render_booking_form' ) );
+		// After wpautop (10) and before do_shortcode (11).
+		add_filter( 'the_content', array( __CLASS__, 'unwrap_code' ), 10 );
+	}
+
+	/**
+	 * Removes inline code formatting around the plugin's shortcodes.
+	 *
+	 * A shortcode copied from the admin screen can be pasted as inline code (`<code>`). The calendar and
+	 * the form would then be inside `<code>`, which some themes lay out in a row (for example Lightning
+	 * uses `display: inline-flex`), and the form is squeezed into narrow columns.
+	 *
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public static function unwrap_code( $content ) {
+		if ( ! is_string( $content ) || false === strpos( $content, '[seb_' ) ) {
+			return $content;
+		}
+
+		$shortcode = '(\[seb_(?:calendar|booking_form)\b[^\]]*\])';
+		$content   = (string) preg_replace( '#<p\b[^>]*>\s*<code\b[^>]*>\s*' . $shortcode . '\s*</code>\s*</p>#i', '$1', $content );
+
+		return (string) preg_replace( '#<code\b[^>]*>\s*' . $shortcode . '\s*</code>#i', '$1', $content );
 	}
 
 	/**

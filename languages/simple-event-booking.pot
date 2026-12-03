@@ -469,7 +469,7 @@ msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:163
+#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:186
 msgid "Closed"
 msgstr ""
 
@@ -1588,47 +1588,47 @@ msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:83
+#: public/class-seb-shortcodes.php:106
 msgid "Please choose a date and time on the calendar."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:114
+#: public/class-seb-shortcodes.php:137
 msgid "Contact us"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:115
+#: public/class-seb-shortcodes.php:138
 msgid "This page has expired. Please reload it and try again."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:116
+#: public/class-seb-shortcodes.php:139
 msgid "Your booking could not be sent. Please check your connection and try again."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:145
+#: public/class-seb-shortcodes.php:168
 msgid "There are no events to book at the moment."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:160 templates/calendar.php:34
+#: public/class-seb-shortcodes.php:183 templates/calendar.php:34
 msgid "Available"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:161 templates/calendar.php:35
+#: public/class-seb-shortcodes.php:184 templates/calendar.php:35
 msgid "Few seats left"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:162 templates/calendar.php:36
+#: public/class-seb-shortcodes.php:185 templates/calendar.php:36
 msgid "Full"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:164
+#: public/class-seb-shortcodes.php:187
 msgid "Booking closed"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:165
+#: public/class-seb-shortcodes.php:188
 msgid "There are no sessions this month."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:166
+#: public/class-seb-shortcodes.php:189
 msgid "The calendar could not be loaded. Please reload the page."
 msgstr ""
 
