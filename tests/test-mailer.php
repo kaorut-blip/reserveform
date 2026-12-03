@@ -413,6 +413,93 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Without a sender name, emails come from the shop name instead of "WordPress".
+	 */
+	public function test_sender_name_defaults_to_shop_name() {
+		SEB_Settings::save( SEB_Settings::sanitize( $this->get_settings_input( array( 'from_name' => '' ) ) )['values'] );
+		$this->book();
+
+		$this->assertSame( 'Test Shop', tests_retrieve_phpmailer_instance()->FromName );
+	}
+
+	/**
+	 * Emails use the site language, even when the staff member's own language is different.
+	 */
+	public function test_emails_use_the_site_language() {
+		// WordPress switches only to installed languages, so pretend Japanese is installed.
+		$installed = WP_LANG_DIR . '/ja.mo';
+		wp_mkdir_p( WP_LANG_DIR );
+		copy( SEB_PLUGIN_DIR . 'languages/simple-event-booking-ja.mo', $installed );
+		$switcher                      = $GLOBALS['wp_locale_switcher'];
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored below.
+		$GLOBALS['wp_locale_switcher']->init();
+		$site_locale = static fn() => 'ja';
+		add_filter( 'locale', $site_locale, 100 );
+
+		$user_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		update_user_meta( $user_id, 'locale', 'en_US' );
+		wp_set_current_user( $user_id );
+		set_current_screen( 'dashboard' );
+
+		try {
+			SEB_Settings::save( SEB_Settings::sanitize( $this->get_settings_input() )['values'] );
+			$booking = SEB_Booking::get( $this->book() );
+			$this->assertSame( 'en_US', determine_locale() );
+
+			$mail = SEB_Mailer::compose( $booking, 'approved', 'Message' );
+			$this->assertStringContainsString( 'Test User 様', $mail['body'] );
+			$this->assertStringContainsString( 'ご予約が確定しました', $mail['body'] );
+			$this->assertStringContainsString( '000-1111-2222', $mail['body'] );
+			$this->assertSame( 'Settings', __( 'Settings', 'simple-event-booking' ), 'The admin screen is in English again.' );
+		} finally {
+			set_current_screen( 'front' );
+			remove_filter( 'locale', $site_locale, 100 );
+			$GLOBALS['wp_locale_switcher'] = $switcher; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring the original.
+			unlink( $installed );
+			unload_textdomain( 'simple-event-booking' );
+		}
+	}
+
+	/**
+	 * After a failed save, the settings screen shows what was typed once.
+	 */
+	public function test_settings_page_keeps_typed_values() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		SEB_Settings::save( SEB_Settings::sanitize( $this->get_settings_input() )['values'] );
+
+		$args = SEB_Settings_Page::process_save(
+			array(
+				'seb_settings'  => $this->get_settings_input(
+					array(
+						'shop_name'  => 'New Shop',
+						'from_email' => 'not an address',
+					)
+				),
+				'seb_templates' => array(
+					'approved' => array(
+						'subject' => 'Confirmed',
+						'body'    => "A long text
+without the phone number",
+					),
+				),
+			)
+		);
+		$this->assertSame( 'from_email,approved-phone', $args['seb_errors'] );
+
+		$_GET['seb_errors'] = $args['seb_errors'];
+		$values             = SEB_Settings_Page::form_values();
+		$this->assertSame( 'New Shop', $values['settings']['shop_name'], 'Saved.' );
+		$this->assertSame( 'not an address', $values['settings']['from_email'], 'Shown again, not saved.' );
+		$this->assertSame( 'shop@example.com', SEB_Settings::get()['from_email'] );
+		$this->assertSame( "A long text
+without the phone number", $values['templates']['approved']['body'] );
+		$this->assertSame( SEB_Mailer::default_templates()['received'], $values['templates']['received'] );
+
+		$this->assertSame( 'shop@example.com', SEB_Settings_Page::form_values()['settings']['from_email'], 'Shown only once.' );
+		unset( $_GET['seb_errors'] );
+	}
+
+	/**
 	 * Only administrators may save the settings.
 	 */
 	public function test_settings_page_needs_administrator() {

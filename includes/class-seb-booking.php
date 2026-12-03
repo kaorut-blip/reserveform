@@ -212,6 +212,10 @@ final class SEB_Booking {
 		if ( ! self::can_change_status( (string) $booking['status'], $status ) ) {
 			return self::error( 'status', __( 'This operation is not available for the current status.', 'simple-event-booking' ), 409 );
 		}
+		if ( 'approved' === $status && ! SEB_Settings::has_shop_phone() ) {
+			// The confirmation email must tell customers whom to call to cancel.
+			return self::error( 'no_shop_phone', __( 'Bookings cannot be approved until the shop phone number is set in Settings.', 'simple-event-booking' ), 409 );
+		}
 
 		$time = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' );
 		$data = array(
