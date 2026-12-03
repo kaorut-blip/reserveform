@@ -314,32 +314,11 @@ final class SEB_Mailer {
 	 * @return string
 	 */
 	public static function details( array $booking ): string {
-		$fields = SEB_Form_Fields::get_fields();
-		$rows   = array(
-			array( __( 'Event', 'simple-event-booking' ), SEB_Rest::plain_title( $booking['event_id'] ) ),
-			array( __( 'Date and time', 'simple-event-booking' ), SEB_Booking::format_datetime( (string) $booking['event_date'], (string) $booking['start_time'] ) ),
-			array( __( 'Number of people', 'simple-event-booking' ), SEB_Booking::format_people( $booking['event_id'], $booking['quantities'] ) ),
-			array( __( 'Price', 'simple-event-booking' ), SEB_Booking::format_price( SEB_Booking::total_price( $booking['event_id'], $booking['quantities'] ) ) ),
-		);
-
-		foreach ( SEB_Booking::COLUMNS as $column ) {
-			$rows[] = array( $fields[ $column ]['label'] ?? $column, (string) $booking[ $column ] );
-		}
-		foreach ( $booking['extra_fields'] as $extra ) {
-			$value = (string) ( $extra['value'] ?? '' );
-			if ( 'checkbox' === ( $fields[ $extra['key'] ?? '' ]['type'] ?? '' ) ) {
-				$value = '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
-			}
-			$rows[] = array( (string) ( $extra['label'] ?? '' ), $value );
-		}
-
 		$lines = array();
-		foreach ( $rows as $row ) {
-			if ( '' !== $row[1] ) {
-				// Answers may have several lines; indent the following ones.
-				/* translators: 1: item such as "Full name", 2: answer. */
-				$lines[] = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $row[0], str_replace( "\n", "\n  ", $row[1] ) );
-			}
+		foreach ( SEB_Booking::detail_rows( $booking ) as $row ) {
+			// Answers may have several lines; indent the following ones.
+			/* translators: 1: item such as "Full name", 2: answer. */
+			$lines[] = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $row[0], str_replace( "\n", "\n  ", $row[1] ) );
 		}
 
 		return implode( "\n", $lines );

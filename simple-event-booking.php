@@ -16,7 +16,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'SEB_VERSION', '0.1.0' );
-define( 'SEB_DB_VERSION', '1.1.0' );
+define( 'SEB_DB_VERSION', '1.2.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -30,6 +30,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-form-fields.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-query.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
 require_once SEB_PLUGIN_DIR . 'public/class-seb-shortcodes.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
@@ -38,6 +39,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-closures-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-holidays-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-form-fields-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-settings-page.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 
@@ -53,6 +55,7 @@ SEB_Closures_Page::init();
 SEB_Holidays_Page::init();
 SEB_Form_Fields_Page::init();
 SEB_Settings_Page::init();
+SEB_Bookings_Page::init();
 
 add_action( 'init', 'seb_load_textdomain', 1 );
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
