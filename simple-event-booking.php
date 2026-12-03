@@ -32,6 +32,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-query.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-cron.php';
 require_once SEB_PLUGIN_DIR . 'public/class-seb-shortcodes.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-list.php';
@@ -44,6 +45,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-calendar-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'SEB_Cron', 'unschedule' ) );
 
 SEB_Install::init();
 SEB_Event_Type::init();
@@ -52,6 +54,7 @@ SEB_Event_List::init();
 SEB_Rules::init();
 SEB_Rest::init();
 SEB_Mailer::init();
+SEB_Cron::init();
 SEB_Shortcodes::init();
 SEB_Schedule_Meta_Box::init();
 SEB_Closures_Page::init();

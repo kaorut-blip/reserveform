@@ -30,7 +30,7 @@ final class SEB_Settings {
 	/**
 	 * Settings with their initial values.
 	 *
-	 * `notify_to` is a list of email addresses; the others are strings.
+	 * `notify_to` is a list of email addresses and `pending_notice` a boolean; the others are strings.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -41,6 +41,7 @@ final class SEB_Settings {
 			'from_name'            => '',
 			'from_email'           => '',
 			'notify_to'            => array(),
+			'pending_notice'       => true,
 			'turnstile_site_key'   => '',
 			'turnstile_secret_key' => '',
 		);
@@ -162,6 +163,11 @@ final class SEB_Settings {
 			$errors[] = 'notify_to';
 		} else {
 			$values['notify_to'] = array_values( array_unique( $notify ) );
+		}
+
+		// The form always sends it (a hidden "0" before the checkbox); missing means "keep".
+		if ( array_key_exists( 'pending_notice', $raw ) ) {
+			$values['pending_notice'] = '1' === (string) $raw['pending_notice'];
 		}
 
 		$few_seats = SEB_Event_Type::parse_int( $raw['few_seats'] ?? '' );
