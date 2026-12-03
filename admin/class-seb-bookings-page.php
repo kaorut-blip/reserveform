@@ -32,6 +32,11 @@ final class SEB_Bookings_Page {
 	const BULK_APPROVE = 'seb_approve';
 
 	/**
+	 * Action for admin-post.php that opens a booking (see open_url()).
+	 */
+	const OPEN_ACTION = 'seb_open_booking';
+
+	/**
 	 * Message typed on the confirmation view, kept for the preview.
 	 *
 	 * @var string
@@ -46,6 +51,56 @@ final class SEB_Bookings_Page {
 	public static function init() {
 		// Listed first among the plugin's screens.
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 5 );
+		add_action( 'admin_post_' . self::OPEN_ACTION, array( __CLASS__, 'handle_open' ) );
+		add_action( 'admin_post_nopriv_' . self::OPEN_ACTION, 'auth_redirect' );
+	}
+
+	/**
+	 * Link for emails to the shop. It works for administrators and booking staff, whose screens
+	 * have different URLs, and sends people who are not logged in to the login screen.
+	 *
+	 * @param int $id Booking ID.
+	 * @return string
+	 */
+	public static function open_url( int $id ): string {
+		return add_query_arg(
+			array(
+				'action' => self::OPEN_ACTION,
+				'id'     => $id,
+			),
+			admin_url( 'admin-post.php' )
+		);
+	}
+
+	/**
+	 * Opens the booking from open_url() on the current user's screen.
+	 *
+	 * @return void
+	 */
+	public static function handle_open() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to see bookings.', 'simple-event-booking' ), 403 );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only opens a screen.
+		$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		wp_safe_redirect( self::booking_url( $id ) );
+		exit;
+	}
+
+	/**
+	 * URL of a booking's details on the current user's screen.
+	 *
+	 * @param int $id Booking ID.
+	 * @return string
+	 */
+	public static function booking_url( int $id ): string {
+		return self::url(
+			array(
+				'view' => 'booking',
+				'id'   => $id,
+			)
+		);
 	}
 
 	/**

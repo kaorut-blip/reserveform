@@ -20,9 +20,15 @@ final class SEB_Mailer {
 	const OPTION = 'seb_mail_templates';
 
 	/**
-	 * Kinds of email. `notify` goes to the shop; the others go to the customer.
+	 * Kinds of email. SHOP_TYPES go to the shop; the others go to the customer.
 	 */
-	const TYPES = array( 'received', 'notify', 'approved', 'declined', 'cancelled' );
+	const TYPES = array( 'received', 'notify', 'pending', 'approved', 'declined', 'cancelled' );
+
+	/**
+	 * Kinds of email sent to the shop's notification addresses: the new booking, and the booking
+	 * still pending after a day (sent by SEB_Cron).
+	 */
+	const SHOP_TYPES = array( 'notify', 'pending' );
 
 	/**
 	 * Longest subject.
@@ -63,6 +69,7 @@ final class SEB_Mailer {
 		return array(
 			'received'  => __( 'Booking received (to the customer)', 'simple-event-booking' ),
 			'notify'    => __( 'New booking (to the shop)', 'simple-event-booking' ),
+			'pending'   => __( 'Booking still pending (to the shop)', 'simple-event-booking' ),
 			'approved'  => __( 'Booking confirmed (to the customer)', 'simple-event-booking' ),
 			'declined'  => __( 'Booking declined (to the customer)', 'simple-event-booking' ),
 			'cancelled' => __( 'Booking cancelled (to the customer)', 'simple-event-booking' ),
@@ -89,6 +96,7 @@ final class SEB_Mailer {
 			'details'    => _x( 'details', 'mail placeholder', 'simple-event-booking' ),
 			'duration'   => _x( 'duration', 'mail placeholder', 'simple-event-booking' ),
 			'notes'      => _x( 'notes', 'mail placeholder', 'simple-event-booking' ),
+			'admin_link' => _x( 'admin_link', 'mail placeholder', 'simple-event-booking' ),
 		);
 	}
 
@@ -112,6 +120,7 @@ final class SEB_Mailer {
 			'details'    => __( 'Everything the customer entered, one item per line', 'simple-event-booking' ),
 			'duration'   => __( 'Duration of the event', 'simple-event-booking' ),
 			'notes'      => __( 'Notes of the event', 'simple-event-booking' ),
+			'admin_link' => __( 'Link to the booking in the admin screen (for emails to the shop; staff must log in)', 'simple-event-booking' ),
 		);
 	}
 
@@ -139,6 +148,10 @@ final class SEB_Mailer {
 			'notify'    => array(
 				'subject' => __( 'New booking: {event} {date} {time} (No. {number})', 'simple-event-booking' ),
 				'body'    => __( "A new booking has been received.\nPlease approve or decline it in the admin screen.\n\nBooking number: {number}\n{details}", 'simple-event-booking' ),
+			),
+			'pending'   => array(
+				'subject' => __( 'Still pending after 24 hours: {event} {date} {time} (No. {number})', 'simple-event-booking' ),
+				'body'    => __( "This booking has been waiting for approval for more than 24 hours.\nPlease approve or decline it, so that the customer is not left waiting.\n\n{admin_link}\n\nBooking number: {number}\n{details}", 'simple-event-booking' ),
 			),
 			'approved'  => array(
 				'subject' => __( '[{shop}] Your booking is confirmed (No. {number})', 'simple-event-booking' ),
@@ -304,6 +317,7 @@ final class SEB_Mailer {
 			'details'    => self::details( $booking ),
 			'duration'   => (string) $event['duration'],
 			'notes'      => trim( (string) $event['notes'] ),
+			'admin_link' => SEB_Bookings_Page::open_url( (int) $booking['id'] ),
 		);
 	}
 
@@ -369,7 +383,7 @@ final class SEB_Mailer {
 		$values   = self::values( $booking, $message );
 		$headers  = array();
 
-		if ( 'notify' === $type ) {
+		if ( in_array( $type, self::SHOP_TYPES, true ) ) {
 			$to = SEB_Settings::notify_to();
 			if ( is_email( $booking['email'] ) ) {
 				$headers[] = 'Reply-To: ' . $booking['email'];

@@ -123,6 +123,17 @@ final class SEB_Settings_Page {
 							</p>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Pending bookings', 'simple-event-booking' ); ?></th>
+						<td>
+							<input type="hidden" name="seb_settings[pending_notice]" value="0">
+							<label>
+								<input type="checkbox" name="seb_settings[pending_notice]" value="1" <?php checked( '1', $settings['pending_notice'] ); ?>>
+								<?php esc_html_e( 'Notify again when a booking is still pending 24 hours after it was received', 'simple-event-booking' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Sent once per booking to the addresses above. WordPress checks every hour when someone visits the site, so on a quiet site the email can be late. To make it reliable, ask your server administrator to run wp-cron.php regularly.', 'simple-event-booking' ); ?></p>
+						</td>
+					</tr>
 				</table>
 
 				<h2><?php esc_html_e( 'Calendar', 'simple-event-booking' ); ?></h2>
@@ -226,6 +237,7 @@ final class SEB_Settings_Page {
 				'from_name'          => $saved['from_name'],
 				'from_email'         => $saved['from_email'],
 				'notify_to'          => implode( "\n", $saved['notify_to'] ),
+				'pending_notice'     => $saved['pending_notice'] ? '1' : '',
 				'few_seats'          => (string) SEB_Settings::few_seats(),
 				'turnstile_site_key' => $saved['turnstile_site_key'],
 			),
@@ -270,7 +282,8 @@ final class SEB_Settings_Page {
 		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'turnstile_site_key' ) as $key ) {
 			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
 		}
-		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
+		$draft['settings']['notify_to']      = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
+		$draft['settings']['pending_notice'] = '1' === (string) ( $settings['pending_notice'] ?? '' ) ? '1' : '';
 
 		foreach ( SEB_Mailer::TYPES as $type ) {
 			if ( is_array( $templates[ $type ] ?? null ) ) {

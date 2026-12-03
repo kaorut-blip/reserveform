@@ -322,6 +322,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 					'body'    => 'Hello {name}',
 				),
 				'notify'   => null,
+				'pending'  => null,
 			),
 			$result['templates']
 		);

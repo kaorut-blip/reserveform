@@ -1,0 +1,135 @@
+<?php
+/**
+ * Scheduled tasks (WP-Cron).
+ *
+ * @package Simple_Event_Booking
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Runs every hour. Currently sends the "still pending" notices to the shop.
+ */
+final class SEB_Cron {
+
+	/**
+	 * Hook run every hour.
+	 */
+	const HOOK = 'seb_hourly';
+
+	/**
+	 * Hours after which a pending booking is notified again.
+	 */
+	const PENDING_HOURS = 24;
+
+	/**
+	 * Most notices sent in one run.
+	 */
+	const BATCH = 20;
+
+	/**
+	 * Transient that stops two runs at the same time.
+	 */
+	const LOCK = 'seb_cron_lock';
+
+	/**
+	 * Hooks the task and keeps it scheduled.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( self::HOOK, array( __CLASS__, 'run' ) );
+		// Also after an update, which does not run the activation hook.
+		add_action( 'init', array( __CLASS__, 'schedule' ) );
+	}
+
+	/**
+	 * Schedules the hourly task if it is not scheduled yet.
+	 *
+	 * @return void
+	 */
+	public static function schedule() {
+		if ( ! wp_next_scheduled( self::HOOK ) ) {
+			wp_schedule_event( time(), 'hourly', self::HOOK );
+		}
+	}
+
+	/**
+	 * Removes the task. Used when the plugin is deactivated.
+	 *
+	 * @return void
+	 */
+	public static function unschedule() {
+		wp_clear_scheduled_hook( self::HOOK );
+	}
+
+	/**
+	 * Runs the hourly task.
+	 *
+	 * @return void
+	 */
+	public static function run() {
+		if ( get_transient( self::LOCK ) ) {
+			return;
+		}
+		set_transient( self::LOCK, 1, 10 * MINUTE_IN_SECONDS );
+
+		try {
+			self::send_pending_notices();
+		} finally {
+			delete_transient( self::LOCK );
+		}
+	}
+
+	/**
+	 * Sends the "still pending" notice for each booking that needs one, if the setting is on.
+	 *
+	 * @param DateTimeImmutable|null $now Current time (for tests).
+	 * @return int Number of bookings notified.
+	 */
+	public static function send_pending_notices( ?DateTimeImmutable $now = null ): int {
+		if ( ! SEB_Settings::get()['pending_notice'] ) {
+			return 0;
+		}
+
+		$ids = self::pending_to_notify( $now );
+		foreach ( $ids as $id ) {
+			SEB_Mailer::send( $id, 'pending' );
+		}
+
+		return count( $ids );
+	}
+
+	/**
+	 * Bookings that have been pending for PENDING_HOURS, whose date has not passed and that have
+	 * not had the notice yet (sent or failed), oldest first.
+	 *
+	 * @param DateTimeImmutable|null $now Current time (for tests).
+	 * @return int[] Booking IDs, at most BATCH.
+	 */
+	public static function pending_to_notify( ?DateTimeImmutable $now = null ): array {
+		global $wpdb;
+
+		$now = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom tables; the result changes every run.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT b.id FROM %i b
+				WHERE b.status = %s AND b.created_at <= %s AND b.event_date >= %s
+				AND NOT EXISTS ( SELECT 1 FROM %i l WHERE l.booking_id = b.id AND l.mail_type = %s )
+				ORDER BY b.created_at ASC, b.id ASC
+				LIMIT %d',
+				SEB_Install::table_name( 'bookings' ),
+				'pending',
+				$now->modify( '-' . self::PENDING_HOURS . ' hours' )->format( 'Y-m-d H:i:s' ),
+				$now->format( 'Y-m-d' ),
+				SEB_Install::table_name( 'mail_log' ),
+				'pending',
+				self::BATCH
+			)
+		);
+
+		return array_map( 'intval', (array) $ids );
+	}
+}

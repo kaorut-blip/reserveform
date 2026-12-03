@@ -1,0 +1,203 @@
+<?php
+/**
+ * Tests for the scheduled tasks.
+ *
+ * @package Simple_Event_Booking
+ */
+
+/**
+ * SEB_Cron: the notice for bookings still pending after 24 hours.
+ */
+class SEB_Cron_Test extends WP_UnitTestCase {
+
+	/**
+	 * Event with a daily 11:00 session.
+	 *
+	 * @var int
+	 */
+	private $event_id;
+
+	/**
+	 * Time used as "now".
+	 *
+	 * @var DateTimeImmutable
+	 */
+	private $now;
+
+	/**
+	 * Creates the event and the settings.
+	 */
+	public function set_up() {
+		global $wpdb;
+
+		parent::set_up();
+		update_option( 'timezone_string', 'Asia/Tokyo' );
+		$this->now      = new DateTimeImmutable( '2027-01-06 12:00', wp_timezone() );
+		$this->event_id = self::factory()->post->create(
+			array(
+				'post_type'  => SEB_Event_Type::POST_TYPE,
+				'post_title' => 'Test tour',
+			)
+		);
+		SEB_Event_Type::save_settings(
+			$this->event_id,
+			array(
+				'capacity'        => 20,
+				'deadline_days'   => 0,
+				'max_per_booking' => 8,
+				'categories'      => array(
+					array(
+						'key'    => 'adult',
+						'label'  => 'Adult',
+						'price'  => 1000,
+						'counts' => true,
+					),
+				),
+			)
+		);
+		$wpdb->insert(
+			SEB_Install::table_name( 'rules' ),
+			array(
+				'event_id'    => $this->event_id,
+				'weekdays'    => '1,2,3,4,5,6,7,8',
+				'start_times' => '["11:00"]',
+			)
+		);
+		SEB_Settings::save(
+			array(
+				'shop_phone' => '000-1111-2222',
+				'notify_to'  => array( 'shop@example.com' ),
+			)
+		);
+		reset_phpmailer_instance();
+	}
+
+	/**
+	 * Empties the mailbox and removes the schedule.
+	 */
+	public function tear_down() {
+		reset_phpmailer_instance();
+		SEB_Cron::unschedule();
+		parent::tear_down();
+	}
+
+	/**
+	 * Makes a booking received at the given time and returns its ID.
+	 *
+	 * @param string $date     Session date.
+	 * @param string $received When the booking was received, Y-m-d H:i.
+	 * @return int
+	 */
+	private function book( string $date, string $received ): int {
+		global $wpdb;
+
+		$number = SEB_Booking::create(
+			array(
+				'event'      => $this->event_id,
+				'date'       => $date,
+				'time'       => '11:00',
+				'quantities' => array( 'adult' => 2 ),
+				'fields'     => array(
+					'name'      => 'Test User',
+					'name_kana' => 'Test Kana',
+					'email'     => 'customer@example.com',
+					'phone'     => '090-0000-1111',
+					'note'      => '',
+					'agree'     => '1',
+				),
+			),
+			new DateTimeImmutable( $received, wp_timezone() )
+		);
+		$this->assertIsString( $number );
+		reset_phpmailer_instance();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test lookup.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE booking_number = %s', SEB_Install::table_name( 'bookings' ), $number ) );
+	}
+
+	/**
+	 * Only bookings pending for 24 hours or more, with a date from today, are notified.
+	 */
+	public function test_pending_to_notify() {
+		$today    = $this->book( '2027-01-06', '2027-01-05 09:00' );
+		$day_old  = $this->book( '2027-01-10', '2027-01-05 11:00' );
+		$boundary = $this->book( '2027-01-10', '2027-01-05 12:00' );
+		$this->book( '2027-01-10', '2027-01-05 12:01' );
+		$this->book( '2027-01-05', '2027-01-04 09:00' );
+		$approved = $this->book( '2027-01-10', '2027-01-04 10:00' );
+		SEB_Booking::change_status( $approved, 'approved' );
+		$declined = $this->book( '2027-01-10', '2027-01-04 10:00' );
+		SEB_Booking::change_status( $declined, 'declined' );
+
+		$this->assertSame( array( $today, $day_old, $boundary ), SEB_Cron::pending_to_notify( $this->now ) );
+	}
+
+	/**
+	 * The notice goes to the shop once per booking, with a link to the booking.
+	 */
+	public function test_send_once() {
+		$id = $this->book( '2027-01-10', '2027-01-05 11:00' );
+
+		$this->assertSame( 1, SEB_Cron::send_pending_notices( $this->now ) );
+		$mailer = tests_retrieve_phpmailer_instance();
+		$mail   = $mailer->get_sent( 0 );
+		$this->assertSame( 'shop@example.com', $mailer->get_recipient( 'to', 0 )->address );
+		$this->assertStringContainsString( 'Still pending after 24 hours: Test tour', $mail->subject );
+		$this->assertStringContainsString( 'Reply-To: customer@example.com', $mail->header );
+		$this->assertStringContainsString( 'admin-post.php?action=seb_open_booking&id=' . $id, $mail->body );
+		$this->assertFalse( $mailer->get_sent( 1 ) );
+		$this->assertContains( 'pending', array_column( SEB_Mailer::get_log( $id ), 'mail_type' ) );
+
+		reset_phpmailer_instance();
+		$this->assertSame( 0, SEB_Cron::send_pending_notices( $this->now->modify( '+1 day' ) ), 'Sent only once.' );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ) );
+	}
+
+	/**
+	 * Nothing is sent when the setting is off, or while another run holds the lock.
+	 */
+	public function test_setting_and_lock() {
+		$this->book( '2027-01-10', '2027-01-05 11:00' );
+
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'pending_notice' => '0' ) )['values'] );
+		$this->assertFalse( SEB_Settings::get()['pending_notice'] );
+		$this->assertSame( 0, SEB_Cron::send_pending_notices( $this->now ) );
+
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'pending_notice' => '1' ) )['values'] );
+		$this->assertTrue( SEB_Settings::get()['pending_notice'] );
+		$this->assertArrayNotHasKey( 'pending_notice', SEB_Settings::sanitize( array() )['values'], 'Missing means keep.' );
+
+		set_transient( SEB_Cron::LOCK, 1 );
+		SEB_Cron::run();
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ) );
+		delete_transient( SEB_Cron::LOCK );
+	}
+
+	/**
+	 * The task is scheduled every hour and removed on deactivation.
+	 */
+	public function test_schedule() {
+		SEB_Cron::unschedule();
+		SEB_Cron::schedule();
+		$this->assertIsInt( wp_next_scheduled( SEB_Cron::HOOK ) );
+		$this->assertSame( 'hourly', wp_get_schedule( SEB_Cron::HOOK ) );
+		$this->assertSame( 10, has_action( SEB_Cron::HOOK, array( 'SEB_Cron', 'run' ) ) );
+
+		SEB_Cron::unschedule();
+		$this->assertFalse( wp_next_scheduled( SEB_Cron::HOOK ) );
+	}
+
+	/**
+	 * The link in the email opens the booking on the screen of the logged-in user.
+	 */
+	public function test_open_link() {
+		$this->assertStringContainsString( 'wp-admin/admin-post.php?action=seb_open_booking&id=5', SEB_Bookings_Page::open_url( 5 ) );
+		$this->assertSame( 10, has_action( 'admin_post_nopriv_' . SEB_Bookings_Page::OPEN_ACTION, 'auth_redirect' ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) ) );
+		$this->assertStringContainsString( 'admin.php?page=seb-bookings&view=booking&id=5', SEB_Bookings_Page::booking_url( 5 ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertStringContainsString( 'edit.php?post_type=seb_event&page=seb-bookings&view=booking&id=5', SEB_Bookings_Page::booking_url( 5 ) );
+	}
+}
