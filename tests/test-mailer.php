@@ -24,7 +24,6 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 		global $wpdb;
 
 		parent::set_up();
-		reset_phpmailer_instance();
 		update_option( 'timezone_string', 'Asia/Tokyo' );
 		update_option( 'date_format', 'Y-m-d' );
 		update_option( 'admin_email', 'admin@example.com' );
@@ -68,6 +67,9 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 				'start_times' => '["11:00"]',
 			)
 		);
+
+		// Changing admin_email sends a notice to the old address.
+		reset_phpmailer_instance();
 	}
 
 	/**

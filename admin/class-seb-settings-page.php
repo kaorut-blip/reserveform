@@ -214,7 +214,7 @@ final class SEB_Settings_Page {
 	 * @return string[]
 	 */
 	public static function error_messages( string $errors ): array {
-		$texts = array(
+		$texts    = array(
 			'shop_name'  => __( 'Use up to 100 characters for the shop name.', 'simple-event-booking' ),
 			'shop_phone' => __( 'Enter the shop phone number, up to 100 characters.', 'simple-event-booking' ),
 			'from_name'  => __( 'Use up to 100 characters for the sender name.', 'simple-event-booking' ),
@@ -223,7 +223,7 @@ final class SEB_Settings_Page {
 			'notify_to'  => sprintf( __( 'Enter valid email addresses for notifications, up to %d.', 'simple-event-booking' ), SEB_Settings::MAX_NOTIFY ),
 			'few_seats'  => __( 'Enter a number from 1 to 99 for "few seats left".', 'simple-event-booking' ),
 		);
-		$reasons = array(
+		$reasons  = array(
 			/* translators: %d: most characters. */
 			'subject' => sprintf( __( 'Enter a subject of up to %d characters.', 'simple-event-booking' ), SEB_Mailer::MAX_SUBJECT ),
 			/* translators: %s: most characters. */
