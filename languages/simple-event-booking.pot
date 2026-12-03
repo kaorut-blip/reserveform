@@ -32,7 +32,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:90 includes/class-seb-booking.php:163 includes/class-seb-booking.php:318 templates/booking-form.php:46
+#: admin/class-seb-bookings-list-table.php:90 includes/class-seb-booking.php:163 includes/class-seb-booking.php:318 templates/booking-form.php:47
 msgid "Number of people"
 msgstr ""
 
@@ -266,7 +266,7 @@ msgstr ""
 msgid "The email could not be sent. Please contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:593 includes/class-seb-mailer.php:108 templates/booking-form.php:109
+#: admin/class-seb-bookings-page.php:593 includes/class-seb-mailer.php:108 templates/booking-form.php:117
 msgid "Booking number"
 msgstr ""
 
@@ -345,11 +345,11 @@ msgstr ""
 msgid "Email preview"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:725 admin/class-seb-settings-page.php:156
+#: admin/class-seb-bookings-page.php:725 admin/class-seb-settings-page.php:186
 msgid "Subject"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:729 admin/class-seb-settings-page.php:160
+#: admin/class-seb-bookings-page.php:729 admin/class-seb-settings-page.php:190
 msgid "Body"
 msgstr ""
 
@@ -401,7 +401,7 @@ msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:145
+#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:163
 msgid "Closed"
 msgstr ""
 
@@ -557,11 +557,11 @@ msgstr ""
 msgid "Uncheck \"Counts toward capacity\" for categories such as small children that do not use a seat."
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:165 templates/booking-form.php:36
+#: admin/class-seb-event-meta-box.php:165 templates/booking-form.php:37
 msgid "Duration"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:169 templates/booking-form.php:40
+#: admin/class-seb-event-meta-box.php:169 templates/booking-form.php:41
 msgid "Notes"
 msgstr ""
 
@@ -637,7 +637,7 @@ msgstr ""
 msgid "Choices (one per line)"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171 templates/booking-form.php:46 templates/booking-form.php:65
+#: admin/class-seb-form-fields-page.php:99 admin/class-seb-form-fields-page.php:171 templates/booking-form.php:47 templates/booking-form.php:66
 msgid "Required"
 msgstr ""
 
@@ -649,7 +649,7 @@ msgstr ""
 msgid "The name and email address are always shown and required, because confirmation emails need them."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:179
+#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:209
 msgid "Save"
 msgstr ""
 
@@ -994,77 +994,125 @@ msgid "seats or fewer"
 msgstr ""
 
 #: admin/class-seb-settings-page.php:139
+msgid "Spam protection (Cloudflare Turnstile)"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:141
+msgid "Optional. Create a Turnstile widget in the Cloudflare dashboard and enter its keys. The booking form then shows a check that the visitor is not a program, and the browser connects to Cloudflare. Consider mentioning this in your privacy policy."
+msgstr ""
+
+#: admin/class-seb-settings-page.php:145
+msgid "Status: on"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:145
+msgid "Status: off (both keys are needed)"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:150
+msgid "Site key"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:154
+msgid "Secret key"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:157
+msgid "Saved (enter only to change it)"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:158
+msgid "The saved secret key is not shown."
+msgstr ""
+
+#: admin/class-seb-settings-page.php:163
+msgid "Turn off"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:164
+msgid "Stop using Turnstile and delete both keys"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:169
 msgid "Email templates"
 msgstr ""
 
-#: admin/class-seb-settings-page.php:140
+#: admin/class-seb-settings-page.php:170
 msgid "These words in braces are replaced with the booking details. To go back to the initial wording, empty both the subject and the body and save."
 msgstr ""
 
 #. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:168
+#: admin/class-seb-settings-page.php:198
 msgid "Must include %s, so customers know whom to call to cancel."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:269
+#: admin/class-seb-settings-page.php:300
 msgid "The settings were saved."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:272
+#: admin/class-seb-settings-page.php:303
 msgid "Some items were not saved. Fix them below and save again."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:278
+#: admin/class-seb-settings-page.php:309
 msgid "Enter the shop phone number. It is written in the confirmation email."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:290
+#: admin/class-seb-settings-page.php:321
 msgid "Use up to 100 characters for the shop name."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:291
+#: admin/class-seb-settings-page.php:322
 msgid "Enter the shop phone number, up to 100 characters."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:292
+#: admin/class-seb-settings-page.php:323
 msgid "Use up to 100 characters for the sender name."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:293
+#: admin/class-seb-settings-page.php:324
 msgid "Enter a valid sender email address."
 msgstr ""
 
 #. translators: %d: most addresses.
-#: admin/class-seb-settings-page.php:295
+#: admin/class-seb-settings-page.php:326
 msgid "Enter valid email addresses for notifications, up to %d."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:296
+#: admin/class-seb-settings-page.php:327
 msgid "Enter a number from 1 to 99 for \"few seats left\"."
 msgstr ""
 
+#: admin/class-seb-settings-page.php:328
+msgid "Enter the Turnstile site key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
+msgstr ""
+
+#: admin/class-seb-settings-page.php:329
+msgid "Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
+msgstr ""
+
 #. translators: %d: most characters.
-#: admin/class-seb-settings-page.php:300
+#: admin/class-seb-settings-page.php:333
 msgid "Enter a subject of up to %d characters."
 msgstr ""
 
 #. translators: %s: most characters.
-#: admin/class-seb-settings-page.php:302
+#: admin/class-seb-settings-page.php:335
 msgid "Enter a body of up to %s characters."
 msgstr ""
 
 #. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:304
+#: admin/class-seb-settings-page.php:337
 msgid "Include %s in the body, so customers know whom to call to cancel."
 msgstr ""
 
 #. translators: 1: kind of email, 2: reason.
 #. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:318 includes/class-seb-mailer.php:321
+#: admin/class-seb-settings-page.php:351 includes/class-seb-mailer.php:321
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: admin/class-seb-settings-page.php:345
+#: admin/class-seb-settings-page.php:378
 msgid "Sorry, you are not allowed to change the settings."
 msgstr ""
 
@@ -1139,7 +1187,7 @@ msgid_plural "Only %d seats are left for this session."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:554 includes/class-seb-rest.php:193
+#: includes/class-seb-booking.php:554 includes/class-seb-rest.php:203
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
@@ -1398,108 +1446,120 @@ msgstr ""
 msgid "The email could not be sent."
 msgstr ""
 
-#: includes/class-seb-rest.php:207
+#: includes/class-seb-rest.php:217
 msgid "Too many bookings were sent. Please try again later."
 msgstr ""
 
-#: includes/class-seb-rest.php:231
+#: includes/class-seb-rest.php:250
+msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
+msgstr ""
+
+#: includes/class-seb-rest.php:253
+msgid "Please complete this check."
+msgstr ""
+
+#: includes/class-seb-rest.php:271
+msgid "The spam check could not be completed. Please try again in a moment."
+msgstr ""
+
+#: includes/class-seb-rest.php:291
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:293
+#: includes/class-seb-rest.php:353
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:301
+#: includes/class-seb-rest.php:361
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:70
+#: public/class-seb-shortcodes.php:83
 msgid "Please choose a date and time on the calendar."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:96
+#: public/class-seb-shortcodes.php:114
 msgid "Contact us"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:97
+#: public/class-seb-shortcodes.php:115
 msgid "This page has expired. Please reload it and try again."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:98
+#: public/class-seb-shortcodes.php:116
 msgid "Your booking could not be sent. Please check your connection and try again."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:127
+#: public/class-seb-shortcodes.php:145
 msgid "There are no events to book at the moment."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:142 templates/calendar.php:34
+#: public/class-seb-shortcodes.php:160 templates/calendar.php:34
 msgid "Available"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:143 templates/calendar.php:35
+#: public/class-seb-shortcodes.php:161 templates/calendar.php:35
 msgid "Few seats left"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:144 templates/calendar.php:36
+#: public/class-seb-shortcodes.php:162 templates/calendar.php:36
 msgid "Full"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:146
+#: public/class-seb-shortcodes.php:164
 msgid "Booking closed"
 msgstr ""
 
-#: public/class-seb-shortcodes.php:147
+#: public/class-seb-shortcodes.php:165
 msgid "There are no sessions this month."
 msgstr ""
 
-#: public/class-seb-shortcodes.php:148
+#: public/class-seb-shortcodes.php:166
 msgid "The calendar could not be loaded. Please reload the page."
 msgstr ""
 
 #. translators: %d: number of seats.
-#: templates/booking-form.php:27
+#: templates/booking-form.php:28
 msgid "(%d seat left)"
 msgid_plural "(%d seats left)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/booking-form.php:72
+#: templates/booking-form.php:73
 msgid "Please choose"
 msgstr ""
 
-#: templates/booking-form.php:90
+#: templates/booking-form.php:91
 msgid "Leave this field empty"
 msgstr ""
 
-#: templates/booking-form.php:93
+#: templates/booking-form.php:101
 msgid "Check your booking"
 msgstr ""
 
-#: templates/booking-form.php:94
+#: templates/booking-form.php:102
 msgid "Please turn on JavaScript to book."
 msgstr ""
 
-#: templates/booking-form.php:98
+#: templates/booking-form.php:106
 msgid "Please check your booking"
 msgstr ""
 
-#: templates/booking-form.php:101
+#: templates/booking-form.php:109
 msgid "Go back and edit"
 msgstr ""
 
-#: templates/booking-form.php:102
+#: templates/booking-form.php:110
 msgid "Send this booking"
 msgstr ""
 
-#: templates/booking-form.php:107
+#: templates/booking-form.php:115
 msgid "We have received your provisional booking."
 msgstr ""
 
-#: templates/booking-form.php:108
+#: templates/booking-form.php:116
 msgid "We will email you to confirm it."
 msgstr ""
 

@@ -35,6 +35,19 @@ final class SEB_Shortcodes {
 		wp_register_script( 'seb-calendar', plugins_url( 'public/js/seb-calendar.js', SEB_PLUGIN_FILE ), array(), SEB_VERSION, true );
 		wp_register_style( 'seb-booking', plugins_url( 'public/css/seb-booking.css', SEB_PLUGIN_FILE ), array(), SEB_VERSION );
 		wp_register_script( 'seb-booking', plugins_url( 'public/js/seb-booking.js', SEB_PLUGIN_FILE ), array(), SEB_VERSION, true );
+		// Cloudflare's script must be loaded from Cloudflare; it is used only when Turnstile is on.
+		// phpcs:disable WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Versioned by Cloudflare.
+		wp_register_script(
+			'seb-turnstile',
+			'https://challenges.cloudflare.com/turnstile/v0/api.js',
+			array(),
+			null,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		// phpcs:enable WordPress.WP.EnqueuedResourceParameters.MissingVersion
 	}
 
 	/**
@@ -77,6 +90,10 @@ final class SEB_Shortcodes {
 		}
 
 		wp_enqueue_script( 'seb-booking' );
+		$turnstile = SEB_Settings::turnstile_enabled() ? SEB_Settings::get()['turnstile_site_key'] : '';
+		if ( '' !== $turnstile ) {
+			wp_enqueue_script( 'seb-turnstile' );
+		}
 
 		return self::render_template(
 			'booking-form.php',
@@ -86,6 +103,7 @@ final class SEB_Shortcodes {
 				'datetime'  => SEB_Booking::format_datetime( $session['date'], $session['time'] ),
 				'remaining' => $session['remaining'],
 				'fields'    => SEB_Form_Fields::get_visible_fields(),
+				'turnstile' => $turnstile,
 				'config'    => array(
 					'api'   => rest_url( SEB_Rest::API_NAMESPACE . '/bookings' ),
 					'nonce' => wp_create_nonce( 'wp_rest' ),

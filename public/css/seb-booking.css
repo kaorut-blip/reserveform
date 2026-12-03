@@ -138,3 +138,7 @@
 	overflow-wrap: anywhere;
 	white-space: pre-line;
 }
+
+.seb-turnstile {
+	margin-top: 1em;
+}

@@ -9,6 +9,14 @@
 		const form = root.querySelector( 'form' );
 		const message = root.querySelector( '[data-seb-message]' );
 		const buttons = root.querySelectorAll( 'button' );
+		const turnstile = root.querySelector( '[data-seb-turnstile]' );
+
+		// A Turnstile token can be used once, so a new check is needed after each send.
+		function resetTurnstile() {
+			if ( turnstile && window.turnstile ) {
+				window.turnstile.reset( turnstile );
+			}
+		}
 
 		function showStep( name ) {
 			root.querySelectorAll( '[data-seb-step]' ).forEach( ( step ) => {
@@ -55,6 +63,7 @@
 				time: config.time,
 				check,
 				website: form.querySelector( '[data-seb-website]' ).value,
+				turnstile: turnstile ? ( turnstile.querySelector( '[name="cf-turnstile-response"]' ) || { value: '' } ).value : '',
 				quantities: {},
 				fields: {},
 			};
@@ -142,6 +151,7 @@
 
 		root.querySelector( '[data-seb-send]' ).addEventListener( 'click', async () => {
 			const result = await post( false );
+			resetTurnstile();
 			if ( result ) {
 				root.querySelector( '[data-seb-number]' ).textContent = result.number;
 				form.reset();
