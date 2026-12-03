@@ -64,8 +64,9 @@ final class SEB_Settings_Page {
 			return;
 		}
 
-		$settings  = SEB_Settings::get();
-		$templates = SEB_Mailer::get_templates();
+		$values    = self::form_values();
+		$settings  = $values['settings'];
+		$templates = $values['templates'];
 		?>
 		<div class="wrap seb-settings">
 			<h1><?php esc_html_e( 'Settings', 'simple-event-booking' ); ?></h1>
@@ -109,7 +110,7 @@ final class SEB_Settings_Page {
 					<tr>
 						<th scope="row"><label for="seb-notify-to"><?php esc_html_e( 'New booking notifications to', 'simple-event-booking' ); ?></label></th>
 						<td>
-							<textarea id="seb-notify-to" name="seb_settings[notify_to]" class="regular-text" rows="3"><?php echo esc_textarea( implode( "\n", $settings['notify_to'] ) ); ?></textarea>
+							<textarea id="seb-notify-to" name="seb_settings[notify_to]" class="regular-text" rows="3"><?php echo esc_textarea( $settings['notify_to'] ); ?></textarea>
 							<p class="description">
 								<?php
 								printf(
@@ -129,7 +130,7 @@ final class SEB_Settings_Page {
 					<tr>
 						<th scope="row"><label for="seb-few-seats"><?php esc_html_e( '"Few seats left" at', 'simple-event-booking' ); ?></label></th>
 						<td>
-							<input type="number" id="seb-few-seats" name="seb_settings[few_seats]" class="small-text" min="1" max="99" value="<?php echo esc_attr( (string) SEB_Settings::few_seats() ); ?>">
+							<input type="number" id="seb-few-seats" name="seb_settings[few_seats]" class="small-text" min="1" max="99" value="<?php echo esc_attr( $settings['few_seats'] ); ?>">
 							<?php esc_html_e( 'seats or fewer', 'simple-event-booking' ); ?>
 						</td>
 					</tr>
@@ -182,6 +183,77 @@ final class SEB_Settings_Page {
 	}
 
 	/**
+	 * Values to show in the form: the saved ones, or after a failed save, what the user typed.
+	 *
+	 * @return array{settings: array<string, string>, templates: array<string, array{subject: string, body: string}>}
+	 */
+	public static function form_values(): array {
+		$saved  = SEB_Settings::get();
+		$values = array(
+			'settings'  => array(
+				'shop_name'  => $saved['shop_name'],
+				'shop_phone' => $saved['shop_phone'],
+				'from_name'  => $saved['from_name'],
+				'from_email' => $saved['from_email'],
+				'notify_to'  => implode( "\n", $saved['notify_to'] ),
+				'few_seats'  => (string) SEB_Settings::few_seats(),
+			),
+			'templates' => SEB_Mailer::get_templates(),
+		);
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view parameter.
+		if ( isset( $_GET['seb_errors'] ) ) {
+			$draft = get_transient( self::draft_key() );
+			delete_transient( self::draft_key() );
+			if ( is_array( $draft ) ) {
+				$values = array_replace_recursive( $values, $draft );
+			}
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Name of the transient with what the current user typed before a failed save.
+	 *
+	 * @return string
+	 */
+	private static function draft_key(): string {
+		return 'seb_settings_draft_' . get_current_user_id();
+	}
+
+	/**
+	 * What the user typed, cleaned for showing it again in the form.
+	 *
+	 * @param array<string, mixed> $request Form data: seb_settings and seb_templates.
+	 * @return array{settings: array<string, string>, templates: array<string, array{subject: string, body: string}>}
+	 */
+	private static function draft( array $request ): array {
+		$settings  = is_array( $request['seb_settings'] ?? null ) ? $request['seb_settings'] : array();
+		$templates = is_array( $request['seb_templates'] ?? null ) ? $request['seb_templates'] : array();
+		$draft     = array(
+			'settings'  => array(),
+			'templates' => array(),
+		);
+
+		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats' ) as $key ) {
+			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
+		}
+		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
+
+		foreach ( SEB_Mailer::TYPES as $type ) {
+			if ( is_array( $templates[ $type ] ?? null ) ) {
+				$draft['templates'][ $type ] = array(
+					'subject' => sanitize_text_field( (string) ( $templates[ $type ]['subject'] ?? '' ) ),
+					'body'    => sanitize_textarea_field( (string) ( $templates[ $type ]['body'] ?? '' ) ),
+				);
+			}
+		}
+
+		return $draft;
+	}
+
+	/**
 	 * Renders the result of the last save.
 	 *
 	 * @return void
@@ -197,7 +269,7 @@ final class SEB_Settings_Page {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The settings were saved.', 'simple-event-booking' ) . '</p></div>';
 		}
 		if ( array() !== $messages ) {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'Some items were not saved and kept their previous values.', 'simple-event-booking' ) . '</p><ul>';
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Some items were not saved. Fix them below and save again.', 'simple-event-booking' ) . '</p><ul>';
 			foreach ( $messages as $message ) {
 				echo '<li>' . esc_html( $message ) . '</li>';
 			}
@@ -291,6 +363,8 @@ final class SEB_Settings_Page {
 		$errors = array_merge( $settings['errors'], $templates['errors'] );
 		if ( array() !== $errors ) {
 			$args['seb_errors'] = implode( ',', $errors );
+			// Show what was typed again, so nothing has to be written twice.
+			set_transient( self::draft_key(), self::draft( $request ), 10 * MINUTE_IN_SECONDS );
 		}
 
 		return $args;

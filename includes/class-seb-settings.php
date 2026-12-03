@@ -74,6 +74,15 @@ final class SEB_Settings {
 	}
 
 	/**
+	 * Whether the shop phone number is set. The confirmation email needs it.
+	 *
+	 * @return bool
+	 */
+	public static function has_shop_phone(): bool {
+		return '' !== self::get()['shop_phone'];
+	}
+
+	/**
 	 * Addresses that receive new booking notifications: the saved ones, or the site administrator.
 	 *
 	 * @return string[]

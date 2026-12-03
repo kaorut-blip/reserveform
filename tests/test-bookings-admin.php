@@ -360,6 +360,24 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Without the shop phone number, nothing can be approved; declining still works.
+	 */
+	public function test_approval_needs_shop_phone() {
+		$first  = $this->book( 'First' );
+		$second = $this->book( 'Second' );
+		SEB_Settings::save( array( 'shop_phone' => '' ) );
+		reset_phpmailer_instance();
+
+		$this->assertSame( 'seb_no_shop_phone', SEB_Booking::change_status( $first, 'approved' )->get_error_code() );
+		$this->assertSame( 'no_phone', SEB_Bookings_Page::process_operation( $first, 'approve', '' )['seb_result'] );
+		$this->assertSame( array( 'seb_no_phone' => 1 ), SEB_Bookings_Page::process_bulk( array( $first, $second ) ) );
+		$this->assertSame( 'pending', SEB_Booking::get( $first )['status'] );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'No email is sent.' );
+
+		$this->assertIsArray( SEB_Booking::change_status( $second, 'declined' ) );
+	}
+
+	/**
 	 * The bulk action and the confirmation form check the nonce.
 	 */
 	public function test_handle_load_checks_nonce() {
