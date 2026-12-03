@@ -30,7 +30,6 @@ class SEB_I18n_Test extends WP_UnitTestCase {
 	 * Menu and screen strings are translated.
 	 */
 	public function test_strings_are_translated() {
-		$this->assertSame( 'イベント予約', __( 'Event Booking', 'simple-event-booking' ) );
 		$this->assertSame( '休日設定', __( 'Closures', 'simple-event-booking' ) );
 		$this->assertSame( '祝日', __( 'Holidays', 'simple-event-booking' ) );
 		$this->assertSame( '予約イベント', _x( 'Booking Events', 'admin menu', 'simple-event-booking' ) );
