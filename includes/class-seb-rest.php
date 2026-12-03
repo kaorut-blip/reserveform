@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Public endpoint with the sessions of a month for the booking calendar.
+ * Public endpoints: the sessions of a month for the booking calendar, and new bookings.
  */
 final class SEB_Rest {
 
@@ -36,6 +36,16 @@ final class SEB_Rest {
 	 * Default for FEW_SEATS_OPTION.
 	 */
 	const DEFAULT_FEW_SEATS = 3;
+
+	/**
+	 * Most bookings accepted from one IP address within RATE_PERIOD.
+	 */
+	const RATE_LIMIT = 10;
+
+	/**
+	 * Period of RATE_LIMIT in seconds.
+	 */
+	const RATE_PERIOD = 600;
 
 	/**
 	 * Hooks the routes.
@@ -75,6 +85,92 @@ final class SEB_Rest {
 				),
 			)
 		);
+
+		register_rest_route(
+			self::API_NAMESPACE,
+			'/bookings',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'create_booking' ),
+				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
+				'args'                => array(
+					'event'      => array(
+						'type'     => 'integer',
+						'required' => true,
+					),
+					'date'       => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'time'       => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'quantities' => array(
+						'type'     => 'object',
+						'required' => true,
+					),
+					'fields'     => array(
+						'type'     => 'object',
+						'required' => true,
+					),
+					// True: only check the input for the confirmation step.
+					'check'      => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					// Invisible field that only automated programs fill in.
+					'website'    => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Bookings are open to everyone, but only from a page of this site.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	public static function verify_nonce( WP_REST_Request $request ): bool {
+		return (bool) wp_verify_nonce( (string) $request->get_header( 'X-WP-Nonce' ), 'wp_rest' );
+	}
+
+	/**
+	 * Checks or saves a booking.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function create_booking( WP_REST_Request $request ) {
+		if ( '' !== $request['website'] ) {
+			return new WP_Error( 'seb_spam', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), array( 'status' => 400 ) );
+		}
+
+		$input = $request->get_params();
+		if ( $request['check'] ) {
+			$booking = SEB_Booking::check( $input );
+
+			return is_wp_error( $booking ) ? $booking : new WP_REST_Response( array( 'summary' => SEB_Booking::summary( $booking ) ) );
+		}
+
+		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$key   = 'seb_rate_' . wp_hash( $ip );
+		$count = (int) get_transient( $key );
+		if ( $count >= self::RATE_LIMIT ) {
+			return new WP_Error( 'seb_rate_limit', __( 'Too many bookings were sent. Please try again later.', 'simple-event-booking' ), array( 'status' => 429 ) );
+		}
+
+		$number = SEB_Booking::create( $input );
+		if ( is_wp_error( $number ) ) {
+			return $number;
+		}
+		set_transient( $key, $count + 1, self::RATE_PERIOD );
+
+		return new WP_REST_Response( array( 'number' => $number ), 201 );
 	}
 
 	/**
@@ -199,7 +295,7 @@ final class SEB_Rest {
 	 * @param int $event_id Event post ID.
 	 * @return string
 	 */
-	private static function plain_title( int $event_id ): string {
+	public static function plain_title( int $event_id ): string {
 		return html_entity_decode( wp_strip_all_tags( get_the_title( $event_id ) ), ENT_QUOTES, 'UTF-8' );
 	}
 }

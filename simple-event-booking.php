@@ -16,7 +16,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'SEB_VERSION', '0.1.0' );
-define( 'SEB_DB_VERSION', '1.0.0' );
+define( 'SEB_DB_VERSION', '1.1.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -27,6 +27,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-rules.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-closures.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-holidays.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-form-fields.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
 require_once SEB_PLUGIN_DIR . 'public/class-seb-shortcodes.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';

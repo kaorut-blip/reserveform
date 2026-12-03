@@ -191,6 +191,87 @@ final class SEB_Form_Fields {
 	}
 
 	/**
+	 * Validates and sanitizes the answers of a customer.
+	 *
+	 * @param array<mixed> $answers Answers keyed by field key.
+	 * @return array{values: array<string, string>, errors: array<string, string>} Both keyed by field key.
+	 *         A checked checkbox is '1'.
+	 */
+	public static function validate( array $answers ): array {
+		$values = array();
+		$errors = array();
+
+		foreach ( self::get_visible_fields() as $key => $field ) {
+			$raw   = self::to_string( $answers[ $key ] ?? '' );
+			$value = 'textarea' === $field['type'] ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
+
+			if ( 'checkbox' === $field['type'] ) {
+				$value = '' === $value ? '' : '1';
+			} elseif ( 'tel' === $field['type'] && function_exists( 'mb_convert_kana' ) ) {
+				// Full-width digits and hyphens to half-width.
+				$value = str_replace( array( 'ー', '−', '‐' ), '-', mb_convert_kana( $value, 'as', 'UTF-8' ) );
+			}
+
+			$error = self::answer_error( $field, $value );
+			if ( '' !== $error ) {
+				$errors[ $key ] = $error;
+			}
+			$values[ $key ] = $value;
+		}
+
+		return array(
+			'values' => $values,
+			'errors' => $errors,
+		);
+	}
+
+	/**
+	 * Longest answer a field accepts. Built-in fields must fit their database column.
+	 *
+	 * @param array<string, mixed> $field Field.
+	 * @return int
+	 */
+	public static function max_length( array $field ): int {
+		if ( 'textarea' === $field['type'] ) {
+			return 2000;
+		}
+
+		return 'tel' === $field['type'] ? 30 : 100;
+	}
+
+	/**
+	 * Message for an answer that cannot be accepted.
+	 *
+	 * @param array<string, mixed> $field Field.
+	 * @param string               $value Sanitized answer.
+	 * @return string Empty if the answer is fine.
+	 */
+	private static function answer_error( array $field, string $value ): string {
+		if ( '' === $value ) {
+			if ( ! $field['required'] ) {
+				return '';
+			}
+
+			return 'checkbox' === $field['type'] ? __( 'Please check this box.', 'simple-event-booking' ) : __( 'Please fill in this field.', 'simple-event-booking' );
+		}
+		if ( mb_strlen( $value ) > self::max_length( $field ) ) {
+			/* translators: %d: number of characters. */
+			return sprintf( __( 'Please use %d characters or fewer.', 'simple-event-booking' ), self::max_length( $field ) );
+		}
+		if ( 'email' === $field['type'] && ! is_email( $value ) ) {
+			return __( 'Please enter a valid email address.', 'simple-event-booking' );
+		}
+		if ( 'tel' === $field['type'] && ! preg_match( '/^\+?[0-9() -]{6,}$/', $value ) ) {
+			return __( 'Please enter a valid phone number.', 'simple-event-booking' );
+		}
+		if ( 'select' === $field['type'] && ! in_array( $value, $field['options'], true ) ) {
+			return __( 'Please choose from the list.', 'simple-event-booking' );
+		}
+
+		return '';
+	}
+
+	/**
 	 * Splits choices written one per line.
 	 *
 	 * @param string $text Text.
