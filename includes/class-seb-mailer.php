@@ -333,6 +333,38 @@ final class SEB_Mailer {
 	 * @return array{to: string[], subject: string, body: string, headers: string[]}
 	 */
 	public static function compose( array $booking, string $type, string $message = '' ): array {
+		// Customers get emails in the site language, whatever language the staff member uses.
+		return self::in_site_locale( static fn() => self::compose_in_current_locale( $booking, $type, $message ) );
+	}
+
+	/**
+	 * Runs a function with the site language, then switches back.
+	 *
+	 * In the admin screens WordPress uses the language of the user, which may differ from the site.
+	 *
+	 * @param callable $callback Function to run.
+	 * @return mixed What the function returns.
+	 */
+	public static function in_site_locale( callable $callback ) {
+		$switched = switch_to_locale( get_locale() );
+		try {
+			return $callback();
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * Builds an email with the current language.
+	 *
+	 * @param array<string, mixed> $booking Booking from SEB_Booking::get().
+	 * @param string               $type    Kind of email (see TYPES).
+	 * @param string               $message Message written by staff.
+	 * @return array{to: string[], subject: string, body: string, headers: string[]}
+	 */
+	private static function compose_in_current_locale( array $booking, string $type, string $message ): array {
 		$template = self::get_templates()[ $type ];
 		$values   = self::values( $booking, $message );
 		$headers  = array();
@@ -373,7 +405,7 @@ final class SEB_Mailer {
 		$mail     = self::compose( $booking, $type, $message );
 		$settings = SEB_Settings::get();
 		$from     = static fn( $value ) => '' !== $settings['from_email'] ? $settings['from_email'] : $value;
-		$name     = static fn( $value ) => '' !== $settings['from_name'] ? $settings['from_name'] : $value;
+		$name     = static fn() => '' !== $settings['from_name'] ? $settings['from_name'] : SEB_Settings::shop_name();
 		$error    = '';
 		$catch    = static function ( $failure ) use ( &$error ) {
 			$error = is_wp_error( $failure ) ? $failure->get_error_message() : '';

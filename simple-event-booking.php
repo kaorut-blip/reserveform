@@ -58,6 +58,7 @@ SEB_Settings_Page::init();
 SEB_Bookings_Page::init();
 
 add_action( 'init', 'seb_load_textdomain', 1 );
+add_action( 'change_locale', 'seb_reload_textdomain' );
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
 
 /**
@@ -67,4 +68,20 @@ add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
  */
 function seb_load_textdomain() {
 	load_plugin_textdomain( 'simple-event-booking', false, dirname( plugin_basename( SEB_PLUGIN_FILE ) ) . '/languages' );
+}
+
+/**
+ * Loads the plugin translations again after switch_to_locale(), such as when an email is
+ * written in the site language from an admin screen in another language.
+ *
+ * @param string $locale New locale.
+ * @return void
+ */
+function seb_reload_textdomain( $locale ) {
+	$file = 'simple-event-booking-' . $locale . '.mo';
+
+	unload_textdomain( 'simple-event-booking', true );
+	if ( ! load_textdomain( 'simple-event-booking', WP_LANG_DIR . '/plugins/' . $file, $locale ) ) {
+		load_textdomain( 'simple-event-booking', SEB_PLUGIN_DIR . 'languages/' . $file, $locale );
+	}
 }

@@ -36,11 +36,13 @@ final class SEB_Settings {
 	 */
 	public static function defaults(): array {
 		return array(
-			'shop_name'  => '',
-			'shop_phone' => '',
-			'from_name'  => '',
-			'from_email' => '',
-			'notify_to'  => array(),
+			'shop_name'            => '',
+			'shop_phone'           => '',
+			'from_name'            => '',
+			'from_email'           => '',
+			'notify_to'            => array(),
+			'turnstile_site_key'   => '',
+			'turnstile_secret_key' => '',
 		);
 	}
 
@@ -71,6 +73,26 @@ final class SEB_Settings {
 		$name = self::get()['shop_name'];
 
 		return '' !== $name ? $name : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	}
+
+	/**
+	 * Whether the shop phone number is set. The confirmation email needs it.
+	 *
+	 * @return bool
+	 */
+	public static function has_shop_phone(): bool {
+		return '' !== self::get()['shop_phone'];
+	}
+
+	/**
+	 * Whether the booking form uses Cloudflare Turnstile. Both keys are needed.
+	 *
+	 * @return bool
+	 */
+	public static function turnstile_enabled(): bool {
+		$settings = self::get();
+
+		return '' !== $settings['turnstile_site_key'] && '' !== $settings['turnstile_secret_key'];
 	}
 
 	/**
@@ -147,6 +169,53 @@ final class SEB_Settings {
 			$values['few_seats'] = $few_seats;
 		} else {
 			$errors[] = 'few_seats';
+		}
+
+		$turnstile = self::sanitize_turnstile( $raw );
+		$values    = array_merge( $values, $turnstile['values'] );
+		$errors    = array_merge( $errors, $turnstile['errors'] );
+
+		return array(
+			'values' => $values,
+			'errors' => $errors,
+		);
+	}
+
+	/**
+	 * Validates the Turnstile keys.
+	 *
+	 * Keys missing from the input are kept. An empty secret key is kept too, because the screen
+	 * does not show the saved one. `turnstile_clear` removes both keys.
+	 *
+	 * @param array<string, mixed> $raw Raw input.
+	 * @return array{values: array<string, string>, errors: string[]}
+	 */
+	private static function sanitize_turnstile( array $raw ): array {
+		if ( ! empty( $raw['turnstile_clear'] ) ) {
+			return array(
+				'values' => array(
+					'turnstile_site_key'   => '',
+					'turnstile_secret_key' => '',
+				),
+				'errors' => array(),
+			);
+		}
+
+		$values = array();
+		$errors = array();
+		foreach ( array( 'turnstile_site_key', 'turnstile_secret_key' ) as $key ) {
+			if ( ! isset( $raw[ $key ] ) ) {
+				continue;
+			}
+			$value = trim( sanitize_text_field( (string) $raw[ $key ] ) );
+			if ( 'turnstile_secret_key' === $key && '' === $value ) {
+				continue;
+			}
+			if ( preg_match( '/^[A-Za-z0-9_-]{0,100}$/', $value ) ) {
+				$values[ $key ] = $value;
+			} else {
+				$errors[] = $key;
+			}
 		}
 
 		return array(

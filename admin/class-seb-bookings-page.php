@@ -75,17 +75,18 @@ final class SEB_Bookings_Page {
 
 		if ( $hook ) {
 			add_action( 'load-' . $hook, array( __CLASS__, 'handle_load' ) );
-			add_action( 'admin_print_styles-' . $hook, array( __CLASS__, 'enqueue_styles' ) );
+			add_action( 'admin_print_styles-' . $hook, array( __CLASS__, 'enqueue_assets' ) );
 		}
 	}
 
 	/**
-	 * Loads the screen's styles.
+	 * Loads the screen's styles and the confirmation before bulk approval.
 	 *
 	 * @return void
 	 */
-	public static function enqueue_styles() {
+	public static function enqueue_assets() {
 		wp_enqueue_style( 'seb-bookings', plugins_url( 'admin/css/seb-bookings.css', SEB_PLUGIN_FILE ), array(), SEB_VERSION );
+		wp_enqueue_script( 'seb-bookings', plugins_url( 'admin/js/seb-bookings.js', SEB_PLUGIN_FILE ), array(), SEB_VERSION, true );
 	}
 
 	/**
@@ -258,7 +259,7 @@ final class SEB_Bookings_Page {
 
 		$result = SEB_Booking::change_status( $id, SEB_Booking::OPERATIONS[ $operation ], $message, get_current_user_id() );
 		if ( is_wp_error( $result ) ) {
-			return $args + array( 'seb_result' => 'not_changed' );
+			return $args + array( 'seb_result' => 'seb_no_shop_phone' === $result->get_error_code() ? 'no_phone' : 'not_changed' );
 		}
 
 		return $args + array(
@@ -274,6 +275,11 @@ final class SEB_Bookings_Page {
 	 * @return array<string, int> Query arguments for the redirect: approved, skipped and failed emails.
 	 */
 	public static function process_bulk( array $ids ): array {
+		if ( ! SEB_Settings::has_shop_phone() ) {
+			// Nothing is approved; the screen explains why.
+			return array( 'seb_no_phone' => 1 );
+		}
+
 		$counts = array(
 			'seb_approved'    => 0,
 			'seb_skipped'     => 0,
@@ -337,9 +343,20 @@ final class SEB_Bookings_Page {
 		?>
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'simple-event-booking' ); ?></h1>
 		<hr class="wp-header-end">
+		<?php self::render_phone_notice(); ?>
 		<?php self::render_bulk_notice(); ?>
 		<?php $table->views(); ?>
-		<form method="get" action="<?php echo esc_url( admin_url( self::in_events_menu() ? 'edit.php' : 'admin.php' ) ); ?>">
+		<?php
+		$confirm = array(
+			'action' => self::BULK_APPROVE,
+			/* translators: %d: number of bookings. Keep "%d". */
+			'one'    => __( 'Approve %d booking and send the confirmation email to the customer?', 'simple-event-booking' ),
+			/* translators: %d: number of bookings. Keep "%d". */
+			'many'   => __( 'Approve %d bookings and send the confirmation emails to the customers?', 'simple-event-booking' ),
+			'none'   => __( 'Select the bookings to approve.', 'simple-event-booking' ),
+		);
+		?>
+		<form method="get" action="<?php echo esc_url( admin_url( self::in_events_menu() ? 'edit.php' : 'admin.php' ) ); ?>" data-seb-bulk-confirm="<?php echo esc_attr( wp_json_encode( $confirm ) ); ?>">
 			<?php if ( self::in_events_menu() ) : ?>
 				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
 			<?php endif; ?>
@@ -352,6 +369,25 @@ final class SEB_Bookings_Page {
 			<?php $table->display(); ?>
 		</form>
 		<?php
+	}
+
+	/**
+	 * Explains that nothing can be approved while the shop phone number is missing.
+	 *
+	 * @return void
+	 */
+	private static function render_phone_notice() {
+		if ( SEB_Settings::has_shop_phone() ) {
+			return;
+		}
+
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Bookings cannot be approved until the shop phone number is set, because the confirmation email must include it.', 'simple-event-booking' ) . ' ';
+		if ( current_user_can( SEB_Settings_Page::CAPABILITY ) ) {
+			echo '<a href="' . esc_url( admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . SEB_Settings_Page::SLUG ) ) . '">' . esc_html__( 'Open Settings', 'simple-event-booking' ) . '</a>';
+		} else {
+			echo esc_html__( 'Please ask an administrator to set it in Settings.', 'simple-event-booking' );
+		}
+		echo '</p></div>';
 	}
 
 	/**
@@ -405,6 +441,9 @@ final class SEB_Bookings_Page {
 			return;
 		}
 
+		if ( 'pending' === $booking['status'] ) {
+			self::render_phone_notice();
+		}
 		self::render_result_notice();
 		self::render_details( $booking );
 
@@ -525,12 +564,13 @@ final class SEB_Bookings_Page {
 			'cancel'      => __( 'The booking was cancelled.', 'simple-event-booking' ),
 			'not_changed' => __( 'The status was not changed, because someone else changed it first. Please check the booking again.', 'simple-event-booking' ),
 			'invalid'     => __( 'This operation is not available.', 'simple-event-booking' ),
+			'no_phone'    => __( 'The booking was not approved, because the shop phone number is not set.', 'simple-event-booking' ),
 		);
 		if ( ! isset( $texts[ $result ] ) ) {
 			return;
 		}
 
-		$error = in_array( $result, array( 'not_changed', 'invalid' ), true ) || 'failed' === $mail;
+		$error = in_array( $result, array( 'not_changed', 'invalid', 'no_phone' ), true ) || 'failed' === $mail;
 		$text  = $texts[ $result ];
 		if ( 'sent' === $mail ) {
 			$text .= ' ' . __( 'The email was sent to the customer.', 'simple-event-booking' );
@@ -627,6 +667,12 @@ final class SEB_Bookings_Page {
 		<?php
 		if ( ! SEB_Booking::can_change_status( (string) $booking['status'], $status ) ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'This operation is not available for the current status.', 'simple-event-booking' ) . '</p></div>';
+			echo '<p><a class="button" href="' . esc_url( $back_url ) . '">' . esc_html__( 'Back to the booking', 'simple-event-booking' ) . '</a></p>';
+			return;
+		}
+
+		if ( 'approved' === $status && ! SEB_Settings::has_shop_phone() ) {
+			self::render_phone_notice();
 			echo '<p><a class="button" href="' . esc_url( $back_url ) . '">' . esc_html__( 'Back to the booking', 'simple-event-booking' ) . '</a></p>';
 			return;
 		}
