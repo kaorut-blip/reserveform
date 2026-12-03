@@ -83,6 +83,13 @@ final class SEB_Form_Fields_Page {
 		<div class="wrap seb-form-fields">
 			<h1><?php esc_html_e( 'Booking Form', 'simple-event-booking' ); ?></h1>
 			<?php self::render_messages(); ?>
+			<div class="notice notice-info inline">
+				<p>
+					<strong><?php esc_html_e( 'Booking form shortcode', 'simple-event-booking' ); ?></strong>
+					<code class="seb-shortcode" title="<?php esc_attr_e( 'Click to select, then copy it into a page.', 'simple-event-booking' ); ?>">[seb_booking_form]</code>
+				</p>
+				<p><?php esc_html_e( 'Paste this shortcode below the calendar to show the form on the same page. If the form is on a separate page, set the calendar\'s form attribute to that page\'s ID.', 'simple-event-booking' ); ?></p>
+			</div>
 			<p><?php esc_html_e( 'Choose what customers fill in on the booking form. The number of people is set for each event.', 'simple-event-booking' ); ?></p>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

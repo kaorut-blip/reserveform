@@ -167,6 +167,7 @@ class SEB_Form_Fields_Test extends WP_UnitTestCase {
 		ob_start();
 		SEB_Form_Fields_Page::render();
 		$html = ob_get_clean();
+		$this->assertStringContainsString( '>[seb_booking_form]</code>', $html );
 		$this->assertStringContainsString( 'name="seb_fields[0][key]" value="name"', $html );
 		$this->assertStringContainsString( 'name="seb_fields[__INDEX__][label]"', $html );
 

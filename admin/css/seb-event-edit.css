@@ -39,6 +39,11 @@
 	white-space: nowrap;
 }
 
+.seb-form-fields .seb-shortcode {
+	user-select: all;
+	cursor: text;
+}
+
 .seb-form-fields td input[type="text"],
 .seb-form-fields td textarea {
 	min-width: 10em;
