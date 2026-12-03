@@ -302,6 +302,7 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 				'event'  => 0,
 				'from'   => '',
 				'to'     => '2027-01-31',
+				'time'   => '',
 				'search' => 'abc',
 			),
 			SEB_Booking_Query::sanitize_filters(

@@ -41,6 +41,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-holidays-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-form-fields-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-settings-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-page.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-calendar-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 
@@ -58,6 +59,7 @@ SEB_Holidays_Page::init();
 SEB_Form_Fields_Page::init();
 SEB_Settings_Page::init();
 SEB_Bookings_Page::init();
+SEB_Calendar_Page::init();
 
 add_action( 'init', 'seb_load_textdomain', 1 );
 add_action( 'change_locale', 'seb_reload_textdomain' );

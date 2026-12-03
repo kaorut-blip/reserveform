@@ -40,7 +40,7 @@ final class SEB_Booking_Query {
 	 * Cleans raw (unslashed) filters, such as $_GET.
 	 *
 	 * @param array<string, mixed> $raw Raw filters.
-	 * @return array{status: string, event: int, from: string, to: string, search: string}
+	 * @return array{status: string, event: int, from: string, to: string, time: string, search: string}
 	 */
 	public static function sanitize_filters( array $raw ): array {
 		$status = sanitize_key( (string) ( $raw['status'] ?? '' ) );
@@ -55,6 +55,7 @@ final class SEB_Booking_Query {
 			'event'  => absint( $raw['event'] ?? 0 ),
 			'from'   => $dates['from'],
 			'to'     => $dates['to'],
+			'time'   => (string) SEB_Schedule::normalize_time( sanitize_text_field( (string) ( $raw['time'] ?? '' ) ) ),
 			'search' => trim( sanitize_text_field( (string) ( $raw['s'] ?? '' ) ) ),
 		);
 	}
@@ -62,7 +63,7 @@ final class SEB_Booking_Query {
 	/**
 	 * Filters as URL arguments, without the status.
 	 *
-	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
 	 * @return array<string, string|int>
 	 */
 	public static function filter_args( array $filters ): array {
@@ -71,6 +72,7 @@ final class SEB_Booking_Query {
 				'event' => $filters['event'],
 				'from'  => $filters['from'],
 				'to'    => $filters['to'],
+				'time'  => $filters['time'],
 				's'     => $filters['search'],
 			)
 		);
@@ -79,11 +81,11 @@ final class SEB_Booking_Query {
 	/**
 	 * Finds bookings.
 	 *
-	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters  Filters from sanitize_filters().
-	 * @param int                                                                         $page     Page number, from 1.
-	 * @param int                                                                         $per_page Bookings per page.
-	 * @param string                                                                      $orderby  One of ORDER_COLUMNS.
-	 * @param string                                                                      $order    "asc" or "desc".
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters  Filters from sanitize_filters().
+	 * @param int                                                                                       $page     Page number, from 1.
+	 * @param int                                                                                       $per_page Bookings per page.
+	 * @param string                                                                                    $orderby  One of ORDER_COLUMNS.
+	 * @param string                                                                                    $order    "asc" or "desc".
 	 * @return array{items: array<int, array<string, mixed>>, total: int} Items are table rows.
 	 */
 	public static function find( array $filters, int $page = 1, int $per_page = 20, string $orderby = 'created_at', string $order = 'desc' ): array {
@@ -110,7 +112,7 @@ final class SEB_Booking_Query {
 	/**
 	 * Number of bookings per status, with every filter but the status.
 	 *
-	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
 	 * @return array<string, int> Counts keyed by status, plus "all".
 	 */
 	public static function count_by_status( array $filters ): array {
@@ -132,9 +134,67 @@ final class SEB_Booking_Query {
 	}
 
 	/**
+	 * Totals of each session that has bookings, for the booking status calendar.
+	 *
+	 * Seats and people count only pending and approved bookings, like the remaining seats.
+	 *
+	 * @param string $from     First date, Y-m-d.
+	 * @param string $to       Last date, Y-m-d.
+	 * @param int    $event_id Event ID, or 0 for every event.
+	 * @return array<int, array<string, array<string, array{seats: int, people: int, pending: int, bookings: int}>>>
+	 *         Totals keyed by event ID, date and start time (H:i). `seats`: people counted toward the capacity,
+	 *         `people`: everyone, `pending`: pending bookings, `bookings`: bookings in any status.
+	 */
+	public static function session_totals( string $from, string $to, int $event_id = 0 ): array {
+		global $wpdb;
+
+		list( $pending, $approved ) = SEB_Schedule::COUNTED_STATUSES;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table; seat counts must never be cached.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT event_id, event_date, start_time,
+					SUM(CASE WHEN status IN (%s, %s) THEN counted_people ELSE 0 END) AS seats,
+					SUM(CASE WHEN status IN (%s, %s) THEN total_people ELSE 0 END) AS people,
+					SUM(CASE WHEN status = %s THEN 1 ELSE 0 END) AS pending,
+					COUNT(*) AS bookings
+				FROM %i WHERE event_date BETWEEN %s AND %s AND (%d = 0 OR event_id = %d)
+				GROUP BY event_id, event_date, start_time',
+				$pending,
+				$approved,
+				$pending,
+				$approved,
+				'pending',
+				SEB_Install::table_name( 'bookings' ),
+				$from,
+				$to,
+				$event_id,
+				$event_id
+			),
+			ARRAY_A
+		);
+
+		$totals = array();
+		foreach ( (array) $rows as $row ) {
+			$time = SEB_Schedule::normalize_time( (string) $row['start_time'] );
+			if ( null === $time ) {
+				continue;
+			}
+			$totals[ (int) $row['event_id'] ][ $row['event_date'] ][ $time ] = array(
+				'seats'    => (int) $row['seats'],
+				'people'   => (int) $row['people'],
+				'pending'  => (int) $row['pending'],
+				'bookings' => (int) $row['bookings'],
+			);
+		}
+
+		return $totals;
+	}
+
+	/**
 	 * SQL condition for the filters. Every value is passed through prepare().
 	 *
-	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
 	 * @return string
 	 */
 	private static function where( array $filters ): string {
@@ -152,6 +212,9 @@ final class SEB_Booking_Query {
 		}
 		if ( '' !== $filters['to'] ) {
 			$where[] = $wpdb->prepare( 'event_date <= %s', $filters['to'] );
+		}
+		if ( '' !== $filters['time'] ) {
+			$where[] = $wpdb->prepare( 'start_time = %s', $filters['time'] . ':00' );
 		}
 		if ( '' !== $filters['search'] ) {
 			$like  = '%' . $wpdb->esc_like( $filters['search'] ) . '%';

@@ -58,7 +58,7 @@ final class SEB_Bookings_Page {
 	}
 
 	/**
-	 * Adds the screen under "Booking Events", or as its own menu for booking staff.
+	 * Adds the screen under "Booking Events", or as the first screen of the booking staff menu.
 	 *
 	 * @return void
 	 */
@@ -70,7 +70,9 @@ final class SEB_Bookings_Page {
 			$hook = add_submenu_page( SEB_Event_Type::MENU_SLUG, $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ) );
 		} elseif ( current_user_can( self::CAPABILITY ) ) {
 			// add_menu_page() does not check the capability itself.
-			$hook = add_menu_page( $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-list-view', 26 );
+			$hook = add_menu_page( $title, __( 'Booking Management', 'simple-event-booking' ), self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-list-view', 26 );
+			// The first item of the menu, named after the screen. The booking status calendar follows.
+			add_submenu_page( self::SLUG, $title, $title, self::CAPABILITY, self::SLUG );
 		}
 
 		if ( $hook ) {
