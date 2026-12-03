@@ -36,7 +36,7 @@ msgstr ""
 msgid "Number of people"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:91 admin/class-seb-form-fields-page.php:200 includes/class-seb-form-fields.php:48
+#: admin/class-seb-bookings-list-table.php:91 admin/class-seb-form-fields-page.php:201 includes/class-seb-form-fields.php:48
 msgid "Phone number"
 msgstr ""
 
@@ -370,7 +370,7 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:112 admin/class-seb-form-fields-page.php:105 admin/class-seb-form-fields-page.php:177 admin/class-seb-holidays-page.php:138
+#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:112 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr ""
 
@@ -561,43 +561,55 @@ msgstr ""
 msgid "Sorry, you are not allowed to change closures."
 msgstr ""
 
-#: admin/class-seb-event-list.php:43
+#: admin/class-seb-event-list.php:46
+msgid "Copied. Paste it into a \"Shortcode\" block."
+msgstr ""
+
+#: admin/class-seb-event-list.php:47
+msgid "The shortcode is selected. Press Ctrl+C (Command+C on a Mac) to copy it."
+msgstr ""
+
+#: admin/class-seb-event-list.php:50
+msgid "Shortcode"
+msgstr ""
+
+#: admin/class-seb-event-list.php:51
+msgid "Copy"
+msgstr ""
+
+#: admin/class-seb-event-list.php:64
 msgid "Main booking calendar"
 msgstr ""
 
-#: admin/class-seb-event-list.php:44 admin/class-seb-form-fields-page.php:89
-msgid "Click to select, then copy it into a page."
-msgstr ""
-
-#: admin/class-seb-event-list.php:46
+#: admin/class-seb-event-list.php:67
 msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
 msgstr ""
 
-#: admin/class-seb-event-list.php:80
+#: admin/class-seb-event-list.php:106
 msgid "Calendar of every published event that can take bookings."
 msgstr ""
 
-#: admin/class-seb-event-list.php:81
+#: admin/class-seb-event-list.php:107
 msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
 msgstr ""
 
-#: admin/class-seb-event-list.php:82
+#: admin/class-seb-event-list.php:108
 msgid "Booking form. Put it on the same page as the calendar, or on its own page."
 msgstr ""
 
-#: admin/class-seb-event-list.php:83
+#: admin/class-seb-event-list.php:109
 msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:86
+#: admin/class-seb-event-list.php:112
 msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
 msgstr ""
 
-#: admin/class-seb-event-list.php:90
+#: admin/class-seb-event-list.php:116
 msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:95
+#: admin/class-seb-event-list.php:121
 msgid "Shortcodes"
 msgstr ""
 
@@ -653,7 +665,7 @@ msgstr ""
 msgid "Counts toward capacity"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:107 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
+#: admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:108 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
 msgid "Actions"
 msgstr ""
 
@@ -697,7 +709,7 @@ msgstr ""
 msgid "Confirm instantly (not available yet)"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:181 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
+#: admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:182 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
 msgid "Remove"
 msgstr ""
 
@@ -721,108 +733,108 @@ msgstr ""
 msgid "Add at least one people category with a name."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:84
+#: admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:85
 msgid "Booking Form"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:88
+#: admin/class-seb-form-fields-page.php:89
 msgid "Booking form shortcode"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:91
+#: admin/class-seb-form-fields-page.php:92
 msgid "Paste this shortcode below the calendar to show the form on the same page. If the form is on a separate page, set the calendar's form attribute to that page's ID."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:93
+#: admin/class-seb-form-fields-page.php:94
 msgid "Choose what customers fill in on the booking form. The number of people is set for each event."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:101
+#: admin/class-seb-form-fields-page.php:102
 msgid "Order"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:102 admin/class-seb-form-fields-page.php:162
+#: admin/class-seb-form-fields-page.php:103 admin/class-seb-form-fields-page.php:163
 msgid "Field name"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:103 admin/class-seb-form-fields-page.php:169
+#: admin/class-seb-form-fields-page.php:104 admin/class-seb-form-fields-page.php:170
 msgid "Type"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:104 admin/class-seb-form-fields-page.php:175
+#: admin/class-seb-form-fields-page.php:105 admin/class-seb-form-fields-page.php:176
 msgid "Choices (one per line)"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 templates/booking-form.php:47 templates/booking-form.php:66
+#: admin/class-seb-form-fields-page.php:107 admin/class-seb-form-fields-page.php:179 templates/booking-form.php:47 templates/booking-form.php:66
 msgid "Required"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:118
+#: admin/class-seb-form-fields-page.php:119
 msgid "Add field"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:119
+#: admin/class-seb-form-fields-page.php:120
 msgid "The name and email address are always shown and required, because confirmation emails need them."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:120 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:209
+#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:209
 msgid "Save"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:157
+#: admin/class-seb-form-fields-page.php:158
 msgid "Move up"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:158
+#: admin/class-seb-form-fields-page.php:159
 msgid "Move down"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:195
+#: admin/class-seb-form-fields-page.php:196
 msgid "One line of text"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:196
+#: admin/class-seb-form-fields-page.php:197
 msgid "Several lines of text"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:197
+#: admin/class-seb-form-fields-page.php:198
 msgid "List of choices"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:198
+#: admin/class-seb-form-fields-page.php:199
 msgid "Checkbox"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:199 includes/class-seb-form-fields.php:47
+#: admin/class-seb-form-fields-page.php:200 includes/class-seb-form-fields.php:47
 msgid "Email address"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:216
+#: admin/class-seb-form-fields-page.php:217
 msgid "The booking form was saved."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:221
+#: admin/class-seb-form-fields-page.php:222
 msgid "Some rows were not saved. Existing fields kept their previous settings."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:237
+#: admin/class-seb-form-fields-page.php:238
 msgid "Enter a field name."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:238
+#: admin/class-seb-form-fields-page.php:239
 msgid "Enter at least one choice."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:239
+#: admin/class-seb-form-fields-page.php:240
 msgid "No more fields can be added."
 msgstr ""
 
 #. translators: 1: row number, 2: reason.
-#: admin/class-seb-form-fields-page.php:247
+#: admin/class-seb-form-fields-page.php:248
 msgid "Row %1$d: %2$s"
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:274
+#: admin/class-seb-form-fields-page.php:275
 msgid "Sorry, you are not allowed to change the booking form."
 msgstr ""
 

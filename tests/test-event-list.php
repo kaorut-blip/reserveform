@@ -21,6 +21,11 @@ class SEB_Event_List_Test extends WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $html, '[seb_calendar]' ) );
 		$this->assertStringNotContainsString( 'events=', $html );
 
+		$this->assertStringNotContainsString( '<code', $html, 'Text copied from <code> could be pasted as inline code.' );
+		$this->assertStringContainsString( 'value="[seb_calendar]"', $html );
+		$this->assertStringContainsString( 'readonly', $html );
+		$this->assertStringContainsString( 'class="button button-small seb-copy-button"', $html );
+
 		$columns = apply_filters( 'manage_' . SEB_Event_Type::POST_TYPE . '_posts_columns', array( 'title' => 'Title' ) );
 		$this->assertArrayNotHasKey( 'seb_shortcode', $columns );
 	}
@@ -45,6 +50,8 @@ class SEB_Event_List_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( '[seb_booking_form]', $tab['content'] );
 		$this->assertStringContainsString( 'form=&quot;34&quot;', $tab['content'] );
 		$this->assertStringNotContainsString( 'events=&quot;12&quot;', $tab['content'] );
+		$this->assertStringNotContainsString( '<code', $tab['content'] );
+		$this->assertSame( 4, substr_count( $tab['content'], 'seb-copy-button' ) );
 
 		remove_action( 'admin_notices', $notice );
 		set_current_screen( 'front' );
