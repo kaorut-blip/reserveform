@@ -31,18 +31,23 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 	 * Administrators see the settings screens under "Booking Events".
 	 */
 	public function test_administrator_menu() {
-		$this->assertSame( array( 'seb-bookings', 'seb-closures', 'seb-holidays', 'seb-form-fields', 'seb-settings' ), $this->get_submenu_slugs( 'administrator' ) );
+		$this->assertSame( array( 'seb-bookings', 'seb-calendar', 'seb-closures', 'seb-holidays', 'seb-form-fields', 'seb-settings' ), $this->get_submenu_slugs( 'administrator' ) );
 		$this->assertSame( array(), $GLOBALS['menu'], 'No separate top-level menu is added.' );
 		$this->assertStringContainsString( 'edit.php?post_type=seb_event&page=seb-bookings', SEB_Bookings_Page::url() );
+		$this->assertStringContainsString( 'edit.php?post_type=seb_event&page=seb-calendar', SEB_Calendar_Page::url() );
 	}
 
 	/**
-	 * Booking staff see none of them, only a menu with the bookings.
+	 * Booking staff see none of them, only a "Booking Management" menu with the bookings and the calendar.
 	 */
 	public function test_staff_menu() {
 		$this->assertSame( array(), $this->get_submenu_slugs( SEB_Install::STAFF_ROLE ) );
 		$this->assertSame( array( SEB_Bookings_Page::SLUG ), array_column( $GLOBALS['menu'], 2 ) );
+		$this->assertSame( array( 'Booking Management' ), array_column( $GLOBALS['menu'], 0 ) );
+		$this->assertSame( array( SEB_Bookings_Page::SLUG, SEB_Calendar_Page::SLUG ), array_column( $GLOBALS['submenu'][ SEB_Bookings_Page::SLUG ], 2 ) );
+		$this->assertSame( array( 'Bookings', 'Booking Status Calendar' ), array_column( $GLOBALS['submenu'][ SEB_Bookings_Page::SLUG ], 0 ) );
 		$this->assertStringContainsString( 'admin.php?page=seb-bookings', SEB_Bookings_Page::url() );
+		$this->assertStringContainsString( 'admin.php?page=seb-calendar', SEB_Calendar_Page::url() );
 	}
 
 	/**
@@ -62,6 +67,7 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 	private function get_submenu_slugs( string $role ): array {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 		SEB_Bookings_Page::add_menu();
+		SEB_Calendar_Page::add_menu();
 		SEB_Closures_Page::add_menu();
 		SEB_Holidays_Page::add_menu();
 		SEB_Form_Fields_Page::add_menu();

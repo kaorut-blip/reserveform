@@ -1,0 +1,197 @@
+/* Booking status calendar. */
+
+.seb-calendar-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	align-items: center;
+	margin: 1em 0;
+}
+
+.seb-calendar-nav {
+	display: flex;
+	gap: 1em;
+	align-items: center;
+	justify-content: space-between;
+	max-width: 80em;
+	margin-bottom: 1em;
+}
+
+.seb-calendar-nav .seb-calendar-month {
+	margin: 0;
+}
+
+.seb-status-calendar {
+	width: 100%;
+	max-width: 80em;
+	border-collapse: collapse;
+	table-layout: fixed;
+	background: #fff;
+}
+
+.seb-status-calendar th {
+	padding: 0.4em;
+	text-align: center;
+	border: 1px solid #dcdcde;
+	background: #f6f7f7;
+}
+
+.seb-status-calendar td {
+	height: 6em;
+	padding: 0.3em;
+	border: 1px solid #dcdcde;
+	vertical-align: top;
+}
+
+.seb-status-calendar td.is-empty,
+.seb-status-calendar td.is-past {
+	background: #f6f7f7;
+}
+
+.seb-status-calendar .seb-day-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+	align-items: baseline;
+}
+
+.seb-status-calendar .seb-day-number {
+	font-weight: 600;
+}
+
+.seb-status-calendar .is-today .seb-day-number {
+	color: #2271b1;
+	text-decoration: underline;
+}
+
+.seb-status-calendar .is-holiday .seb-day-number,
+.seb-status-calendar .seb-day-holiday {
+	color: #b32d2e;
+}
+
+.seb-status-calendar .seb-day-holiday {
+	font-size: 0.85em;
+}
+
+/* The full date is for screen readers, and for the list on narrow screens. */
+.seb-status-calendar .seb-day-date {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	white-space: nowrap;
+}
+
+.seb-sessions {
+	margin: 0.3em 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.seb-sessions li {
+	margin: 0 0 0.3em;
+}
+
+.seb-session {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.4em;
+	padding: 0.2em 0.4em;
+	border-left: 4px solid var(--seb-event-color, #2271b1);
+	background: #f6f7f7;
+	color: #1d2327;
+	font-size: 0.9em;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+a.seb-session:hover,
+a.seb-session:focus {
+	background: #f0f6fc;
+	color: #135e96;
+}
+
+.seb-session-time {
+	font-weight: 600;
+}
+
+.seb-session-title {
+	flex-basis: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.seb-session-others,
+.seb-session-status {
+	color: #50575e;
+}
+
+.seb-session-pending {
+	padding: 0 0.4em;
+	border-radius: 2px;
+	background: #dba617;
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.seb-session.is-full .seb-session-status {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.seb-session.is-closed,
+.seb-session.is-deadline {
+	opacity: 0.85;
+}
+
+.seb-session.is-unscheduled {
+	background: #fcf0f1;
+	border-left-style: dashed;
+}
+
+.seb-session.is-unscheduled .seb-session-status {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+/* Narrow screens: only the dates with sessions, one under another. */
+@media screen and (max-width: 782px) {
+
+	.seb-status-calendar,
+	.seb-status-calendar tbody,
+	.seb-status-calendar tr,
+	.seb-status-calendar td {
+		display: block;
+		width: auto;
+		height: auto;
+	}
+
+	.seb-status-calendar thead,
+	.seb-status-calendar td.is-empty,
+	.seb-status-calendar td.has-no-sessions {
+		display: none;
+	}
+
+	.seb-status-calendar td {
+		border-width: 0 0 1px;
+		padding: 0.6em 0.4em;
+	}
+
+	.seb-status-calendar .seb-day-number {
+		display: none;
+	}
+
+	.seb-status-calendar .seb-day-date {
+		position: static;
+		width: auto;
+		height: auto;
+		clip: auto;
+		font-weight: 600;
+	}
+
+	.seb-session {
+		font-size: 1em;
+	}
+}
