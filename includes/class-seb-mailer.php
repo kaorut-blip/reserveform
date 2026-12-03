@@ -358,12 +358,13 @@ final class SEB_Mailer {
 	/**
 	 * Sends an email about a booking and writes the result to the mail log.
 	 *
-	 * @param int    $booking_id Booking ID.
-	 * @param string $type       Kind of email (see TYPES).
-	 * @param string $message    Message written by staff.
+	 * @param int           $booking_id Booking ID.
+	 * @param string        $type       Kind of email (see TYPES).
+	 * @param string        $message    Message written by staff.
+	 * @param string[]|null $recipients Addresses to send to instead of the usual ones (for resending).
 	 * @return bool Whether every recipient was sent the email.
 	 */
-	public static function send( int $booking_id, string $type, string $message = '' ): bool {
+	public static function send( int $booking_id, string $type, string $message = '', ?array $recipients = null ): bool {
 		$booking = SEB_Booking::get( $booking_id );
 		if ( null === $booking || ! in_array( $type, self::TYPES, true ) ) {
 			return false;
@@ -371,6 +372,9 @@ final class SEB_Mailer {
 
 		$mail     = self::compose( $booking, $type, $message );
 		$settings = SEB_Settings::get();
+		if ( null !== $recipients ) {
+			$mail['to'] = $recipients;
+		}
 		$from     = static fn( $value ) => '' !== $settings['from_email'] ? $settings['from_email'] : $value;
 		$name     = static fn( $value ) => '' !== $settings['from_name'] ? $settings['from_name'] : $value;
 		$error    = '';
@@ -386,7 +390,7 @@ final class SEB_Mailer {
 		foreach ( $mail['to'] as $recipient ) {
 			$error = '';
 			$sent  = wp_mail( $recipient, $mail['subject'], $mail['body'], $mail['headers'] );
-			self::log( $booking_id, $type, $recipient, $sent, $error );
+			self::log( $booking_id, $type, $recipient, $sent, $error, $message );
 			$all_sent = $all_sent && $sent;
 		}
 
@@ -405,9 +409,10 @@ final class SEB_Mailer {
 	 * @param string $recipient  Email address.
 	 * @param bool   $sent       Whether wp_mail() succeeded.
 	 * @param string $error      Why it failed.
+	 * @param string $message    Message written by staff, kept for resending.
 	 * @return void
 	 */
-	private static function log( int $booking_id, string $type, string $recipient, bool $sent, string $error ) {
+	private static function log( int $booking_id, string $type, string $recipient, bool $sent, string $error, string $message ) {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
@@ -419,8 +424,99 @@ final class SEB_Mailer {
 				'recipient'     => $recipient,
 				'result'        => $sent ? 'sent' : 'failed',
 				'error_message' => $sent ? null : ( '' !== $error ? $error : __( 'The email could not be sent.', 'simple-event-booking' ) ),
+				'message'       => '' !== trim( $message ) ? $message : null,
 				'sent_at'       => ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' ),
 			)
 		);
+	}
+
+	/**
+	 * Mail log of a booking, oldest first.
+	 *
+	 * Each row gets `resent` (bool): true for a failed email that was later sent
+	 * to the same address successfully.
+	 *
+	 * @param int $booking_id Booking ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function get_log( int $booking_id ): array {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'mail_log' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE booking_id = %d ORDER BY id", $booking_id ), ARRAY_A );
+		$rows = is_array( $rows ) ? $rows : array();
+
+		foreach ( $rows as $index => $row ) {
+			$rows[ $index ]['id']     = (int) $row['id'];
+			$rows[ $index ]['resent'] = false;
+			if ( 'failed' !== $row['result'] ) {
+				continue;
+			}
+			foreach ( array_slice( $rows, $index + 1 ) as $later ) {
+				if ( 'sent' === $later['result'] && $later['mail_type'] === $row['mail_type'] && $later['recipient'] === $row['recipient'] ) {
+					$rows[ $index ]['resent'] = true;
+					break;
+				}
+			}
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * Bookings that have an email that failed and was not sent again later.
+	 *
+	 * @param int[] $booking_ids Booking IDs to check.
+	 * @return int[]
+	 */
+	public static function failed_booking_ids( array $booking_ids ): array {
+		global $wpdb;
+
+		$booking_ids = array_values( array_filter( array_map( 'intval', $booking_ids ) ) );
+		if ( array() === $booking_ids ) {
+			return array();
+		}
+
+		$table        = SEB_Install::table_name( 'mail_log' );
+		$placeholders = implode( ',', array_fill( 0, count( $booking_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table; one %d per ID.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT f.booking_id FROM {$table} f
+				WHERE f.result = 'failed' AND f.booking_id IN ({$placeholders})
+				AND NOT EXISTS (
+					SELECT 1 FROM {$table} s
+					WHERE s.booking_id = f.booking_id AND s.mail_type = f.mail_type AND s.recipient = f.recipient
+					AND s.result = 'sent' AND s.id > f.id
+				)",
+				$booking_ids
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
+	 * Sends a failed email again, to the same address, with the same message.
+	 *
+	 * The email is built from the current template and booking, so it may differ from the first try.
+	 *
+	 * @param int $log_id     Row of the mail log.
+	 * @param int $booking_id Booking the row must belong to.
+	 * @return bool|WP_Error Whether it was sent; an error if the row cannot be resent.
+	 */
+	public static function resend( int $log_id, int $booking_id ) {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'mail_log' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d AND booking_id = %d", $log_id, $booking_id ), ARRAY_A );
+		if ( ! is_array( $row ) || 'failed' !== $row['result'] || ! in_array( $row['mail_type'], self::TYPES, true ) ) {
+			return new WP_Error( 'seb_not_resendable', __( 'This email cannot be sent again.', 'simple-event-booking' ), array( 'status' => 400 ) );
+		}
+
+		return self::send( $booking_id, $row['mail_type'], (string) $row['message'], array( $row['recipient'] ) );
 	}
 }

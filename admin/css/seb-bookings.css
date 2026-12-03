@@ -73,3 +73,27 @@
 		text-align: left;
 	}
 }
+
+.seb-mail-log {
+	max-width: 1000px;
+}
+
+.seb-mail-log form {
+	margin-top: 4px;
+}
+
+.seb-log-sent {
+	color: #0f5221;
+}
+
+.seb-log-failed,
+.seb-bookings .seb-mail-failed {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.seb-log-error,
+.seb-log-message {
+	color: #646970;
+	font-size: 12px;
+}

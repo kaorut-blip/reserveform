@@ -16,250 +16,310 @@ msgstr ""
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:78 admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
+#: admin/class-seb-bookings-list-table.php:86 admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
 msgid "Name"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:79 admin/class-seb-bookings-page.php:453
+#: admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:571
 msgid "Status"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:80 includes/class-seb-booking.php:162 includes/class-seb-booking.php:313
+#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:162 includes/class-seb-booking.php:313
 msgid "Date and time"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:81 admin/class-seb-bookings-list-table.php:159 includes/class-seb-booking.php:161 includes/class-seb-booking.php:312
+#: admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 includes/class-seb-booking.php:161 includes/class-seb-booking.php:312
 msgid "Event"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:82 includes/class-seb-booking.php:163 includes/class-seb-booking.php:314 templates/booking-form.php:46
+#: admin/class-seb-bookings-list-table.php:90 includes/class-seb-booking.php:163 includes/class-seb-booking.php:314 templates/booking-form.php:46
 msgid "Number of people"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:83 admin/class-seb-form-fields-page.php:193 includes/class-seb-form-fields.php:48
+#: admin/class-seb-bookings-list-table.php:91 admin/class-seb-form-fields-page.php:193 includes/class-seb-form-fields.php:48
 msgid "Phone number"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:84 admin/class-seb-bookings-page.php:439
+#: admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:557
 msgid "Received"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:107
+#: admin/class-seb-bookings-list-table.php:115
 msgid "Approve and send confirmation emails"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:118
+#: admin/class-seb-bookings-list-table.php:126
 msgid "All"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:161
+#: admin/class-seb-bookings-list-table.php:169
 msgctxt "bookings filter"
 msgid "All events"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:166 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:104
+#: admin/class-seb-bookings-list-table.php:174 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:104
 msgid "Date"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:168
+#: admin/class-seb-bookings-list-table.php:176
 msgctxt "date range"
 msgid "to"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:170
+#: admin/class-seb-bookings-list-table.php:178
 msgid "Filter"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:181
+#: admin/class-seb-bookings-list-table.php:189
 msgid "No bookings found."
 msgstr ""
 
 #. translators: %s: customer name.
-#: admin/class-seb-bookings-list-table.php:199
+#: admin/class-seb-bookings-list-table.php:207
 msgid "Select %s"
 msgstr ""
 
+#: admin/class-seb-bookings-list-table.php:231
+msgid "An email could not be sent"
+msgstr ""
+
 #. translators: %d: number of people.
-#: admin/class-seb-bookings-list-table.php:250
+#: admin/class-seb-bookings-list-table.php:263
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-bookings-page.php:66 admin/class-seb-bookings-page.php:299
+#: admin/class-seb-bookings-page.php:66 admin/class-seb-bookings-page.php:338
 msgid "Bookings"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:311
+#: admin/class-seb-bookings-page.php:350
 msgid "Search bookings"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:312
+#: admin/class-seb-bookings-page.php:351
 msgid "Search by name, reading, phone number, email address or booking number."
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:334
+#: admin/class-seb-bookings-page.php:373
 msgid "Approved %d booking and sent the confirmation email."
 msgid_plural "Approved %d bookings and sent the confirmation emails."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:337
+#: admin/class-seb-bookings-page.php:376
 msgid "%d booking was not approved because it is no longer pending."
 msgid_plural "%d bookings were not approved because they are no longer pending."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of emails.
-#: admin/class-seb-bookings-page.php:341
+#: admin/class-seb-bookings-page.php:380
 msgid "%d email could not be sent."
 msgid_plural "%d emails could not be sent."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-bookings-page.php:360
+#: admin/class-seb-bookings-page.php:399
 msgid "Booking"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:361
+#: admin/class-seb-bookings-page.php:400
 msgid "Back to the list"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:365 includes/class-seb-booking.php:210
+#: admin/class-seb-bookings-page.php:404 includes/class-seb-booking.php:210
 msgid "This booking was not found."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:373
+#: admin/class-seb-bookings-page.php:412
 msgid "Approve"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:374
+#: admin/class-seb-bookings-page.php:413
 msgid "Decline"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:375
+#: admin/class-seb-bookings-page.php:414
 msgid "Cancel booking"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:405
-msgid "The booking was approved."
+#: admin/class-seb-bookings-page.php:450
+msgid "Emails"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:406
-msgid "The booking was declined."
+#: admin/class-seb-bookings-page.php:452
+msgid "No emails have been sent for this booking."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:407
-msgid "The booking was cancelled."
+#: admin/class-seb-bookings-page.php:460
+msgid "Sent at"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:408
-msgid "The status was not changed, because someone else changed it first. Please check the booking again."
+#: admin/class-seb-bookings-page.php:461
+msgid "Email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:409
-msgid "This operation is not available."
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:418
-msgid "The email was sent to the customer."
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:420
-msgid "The email could not be sent. Please contact the customer in another way."
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:435 includes/class-seb-mailer.php:108 templates/booking-form.php:109
-msgid "Booking number"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:443
-msgid "Approved"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:446 includes/class-seb-booking-query.php:34
-msgid "Declined"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:446 includes/class-seb-booking-query.php:35
-msgid "Cancelled"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:476
-msgid "Unknown user"
-msgstr ""
-
-#. translators: 1: date and time, 2: user name.
-#: admin/class-seb-bookings-page.php:479
-msgid "%1$s by %2$s"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:498
-msgid "Approve this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:499
-msgid "Decline this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:500
-msgid "Cancel this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:503
-msgid "Approve and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:504
-msgid "Decline and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:505
-msgid "Cancel and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:511 includes/class-seb-booking.php:213 includes/class-seb-booking.php:238
-msgid "This operation is not available for the current status."
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:512 admin/class-seb-bookings-page.php:573
-msgid "Back to the booking"
-msgstr ""
-
-#. translators: 1: customer name, 2: date and time, 3: event.
-#: admin/class-seb-bookings-page.php:529
-msgid "%1$s — %2$s, %3$s"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:539
-msgid "Message to add to the email (optional)"
-msgstr ""
-
-#. translators: %s: placeholder for the message.
-#: admin/class-seb-bookings-page.php:545
-msgid "Inserted where the email template has %s. The template can be changed in Settings."
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:551
-msgid "Update the preview"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:553
-msgid "Email preview"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:557
+#: admin/class-seb-bookings-page.php:462 admin/class-seb-bookings-page.php:675
 msgctxt "email recipient"
 msgid "To"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:561 admin/class-seb-settings-page.php:155
+#: admin/class-seb-bookings-page.php:463
+msgid "Result"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:473
+msgid "Message:"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:479
+msgid "Sent"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:481
+msgid "Failed"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:484
+msgid "Sent again later."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:488
+msgid "Send again"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:497
+msgid "An email sent again uses the current template and booking details."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:514
+msgid "The email was sent again."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:515
+msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:516 includes/class-seb-mailer.php:517
+msgid "This email cannot be sent again."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:523
+msgid "The booking was approved."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:524
+msgid "The booking was declined."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:525
+msgid "The booking was cancelled."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:526
+msgid "The status was not changed, because someone else changed it first. Please check the booking again."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:527
+msgid "This operation is not available."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:536
+msgid "The email was sent to the customer."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:538
+msgid "The email could not be sent. Please contact the customer in another way."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:553 includes/class-seb-mailer.php:108 templates/booking-form.php:109
+msgid "Booking number"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:561
+msgid "Approved"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:564 includes/class-seb-booking-query.php:34
+msgid "Declined"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:564 includes/class-seb-booking-query.php:35
+msgid "Cancelled"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:594
+msgid "Unknown user"
+msgstr ""
+
+#. translators: 1: date and time, 2: user name.
+#: admin/class-seb-bookings-page.php:597
+msgid "%1$s by %2$s"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:616
+msgid "Approve this booking"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:617
+msgid "Decline this booking"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:618
+msgid "Cancel this booking"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:621
+msgid "Approve and send the email"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:622
+msgid "Decline and send the email"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:623
+msgid "Cancel and send the email"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:629 includes/class-seb-booking.php:213 includes/class-seb-booking.php:238
+msgid "This operation is not available for the current status."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:630 admin/class-seb-bookings-page.php:691
+msgid "Back to the booking"
+msgstr ""
+
+#. translators: 1: customer name, 2: date and time, 3: event.
+#: admin/class-seb-bookings-page.php:647
+msgid "%1$s — %2$s, %3$s"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:657
+msgid "Message to add to the email (optional)"
+msgstr ""
+
+#. translators: %s: placeholder for the message.
+#: admin/class-seb-bookings-page.php:663
+msgid "Inserted where the email template has %s. The template can be changed in Settings."
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:669
+msgid "Update the preview"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:671
+msgid "Email preview"
+msgstr ""
+
+#: admin/class-seb-bookings-page.php:679 admin/class-seb-settings-page.php:155
 msgid "Subject"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:565 admin/class-seb-settings-page.php:159
+#: admin/class-seb-bookings-page.php:683 admin/class-seb-settings-page.php:159
 msgid "Body"
 msgstr ""
 
@@ -1300,7 +1360,7 @@ msgstr ""
 msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
 msgstr ""
 
-#: includes/class-seb-mailer.php:421
+#: includes/class-seb-mailer.php:426
 msgid "The email could not be sent."
 msgstr ""
 
