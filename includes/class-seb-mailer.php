@@ -372,15 +372,16 @@ final class SEB_Mailer {
 
 		$mail     = self::compose( $booking, $type, $message );
 		$settings = SEB_Settings::get();
-		if ( null !== $recipients ) {
-			$mail['to'] = $recipients;
-		}
 		$from     = static fn( $value ) => '' !== $settings['from_email'] ? $settings['from_email'] : $value;
 		$name     = static fn( $value ) => '' !== $settings['from_name'] ? $settings['from_name'] : $value;
 		$error    = '';
 		$catch    = static function ( $failure ) use ( &$error ) {
 			$error = is_wp_error( $failure ) ? $failure->get_error_message() : '';
 		};
+
+		if ( null !== $recipients ) {
+			$mail['to'] = $recipients;
+		}
 
 		add_filter( 'wp_mail_from', $from );
 		add_filter( 'wp_mail_from_name', $name );
