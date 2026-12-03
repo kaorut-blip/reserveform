@@ -26,6 +26,24 @@ final class SEB_Booking {
 	const MAX_QUANTITY = 99;
 
 	/**
+	 * Status changes staff can make: new status => status it must have now.
+	 */
+	const TRANSITIONS = array(
+		'approved'  => 'pending',
+		'declined'  => 'pending',
+		'cancelled' => 'approved',
+	);
+
+	/**
+	 * Staff operations and the status they lead to.
+	 */
+	const OPERATIONS = array(
+		'approve' => 'approved',
+		'decline' => 'declined',
+		'cancel'  => 'cancelled',
+	);
+
+	/**
 	 * Characters used in booking numbers (without look-alikes such as 0 and O).
 	 */
 	const NUMBER_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -128,6 +146,110 @@ final class SEB_Booking {
 		$row['start_time'] = substr( (string) $row['start_time'], 0, 5 );
 
 		return $row;
+	}
+
+	/**
+	 * Everything about a booking that the customer chose or entered, as label and value.
+	 * Empty answers are left out.
+	 *
+	 * @param array<string, mixed> $booking Booking from get().
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	public static function detail_rows( array $booking ): array {
+		$fields = SEB_Form_Fields::get_fields();
+		$rows   = array(
+			array( __( 'Event', 'simple-event-booking' ), SEB_Rest::plain_title( $booking['event_id'] ) ),
+			array( __( 'Date and time', 'simple-event-booking' ), self::format_datetime( (string) $booking['event_date'], (string) $booking['start_time'] ) ),
+			array( __( 'Number of people', 'simple-event-booking' ), self::format_people( $booking['event_id'], $booking['quantities'] ) ),
+			array( __( 'Price', 'simple-event-booking' ), self::format_price( self::total_price( $booking['event_id'], $booking['quantities'] ) ) ),
+		);
+
+		foreach ( self::COLUMNS as $column ) {
+			$rows[] = array( $fields[ $column ]['label'] ?? $column, (string) $booking[ $column ] );
+		}
+		foreach ( $booking['extra_fields'] as $extra ) {
+			$value = (string) ( $extra['value'] ?? '' );
+			if ( 'checkbox' === ( $fields[ $extra['key'] ?? '' ]['type'] ?? '' ) ) {
+				$value = '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
+			}
+			$rows[] = array( (string) ( $extra['label'] ?? '' ), $value );
+		}
+
+		return array_values( array_filter( $rows, static fn( $row ) => '' !== $row[1] ) );
+	}
+
+	/**
+	 * Whether staff may change a booking from one status to another.
+	 *
+	 * @param string $from Current status.
+	 * @param string $to   New status.
+	 * @return bool
+	 */
+	public static function can_change_status( string $from, string $to ): bool {
+		return ( self::TRANSITIONS[ $to ] ?? null ) === $from;
+	}
+
+	/**
+	 * Approves, declines or cancels a booking, then emails the customer.
+	 *
+	 * The status is changed only if it has not been changed by someone else in the meantime.
+	 * A failed email does not undo the change.
+	 *
+	 * @param int                    $id      Booking ID.
+	 * @param string                 $status  New status: approved, declined or cancelled.
+	 * @param string                 $message Message added to the email.
+	 * @param int                    $user_id Staff member who made the change.
+	 * @param DateTimeImmutable|null $now     Current time (for tests).
+	 * @return array{status: string, mail_sent: bool}|WP_Error
+	 */
+	public static function change_status( int $id, string $status, string $message = '', int $user_id = 0, ?DateTimeImmutable $now = null ) {
+		global $wpdb;
+
+		$booking = self::get( $id );
+		if ( null === $booking ) {
+			return self::error( 'not_found', __( 'This booking was not found.', 'simple-event-booking' ), 404 );
+		}
+		if ( ! self::can_change_status( (string) $booking['status'], $status ) ) {
+			return self::error( 'status', __( 'This operation is not available for the current status.', 'simple-event-booking' ), 409 );
+		}
+
+		$time = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' );
+		$data = array(
+			'status'     => $status,
+			'updated_by' => $user_id,
+			'updated_at' => $time,
+		);
+		if ( 'approved' === $status ) {
+			$data['approved_by'] = $user_id;
+			$data['approved_at'] = $time;
+		}
+
+		// The current status is part of the condition, so only one of two simultaneous clicks changes it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		$changed = $wpdb->update(
+			SEB_Install::table_name( 'bookings' ),
+			$data,
+			array(
+				'id'     => $id,
+				'status' => self::TRANSITIONS[ $status ],
+			)
+		);
+		if ( 1 !== $changed ) {
+			return self::error( 'status', __( 'This operation is not available for the current status.', 'simple-event-booking' ), 409 );
+		}
+
+		/**
+		 * Runs after staff changed the status of a booking.
+		 *
+		 * @param int    $id     Booking ID.
+		 * @param string $status New status.
+		 */
+		do_action( 'seb_booking_status_changed', $id, $status );
+
+		return array(
+			'status'    => $status,
+			'mail_sent' => SEB_Mailer::send( $id, $status, $message ),
+		);
 	}
 
 	/**

@@ -1,0 +1,578 @@
+<?php
+/**
+ * Admin screen: list of bookings, booking details, approval, declining and cancelling.
+ *
+ * @package Simple_Event_Booking
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The bookings screen.
+ *
+ * Administrators find it under "Booking Events". Booking staff, who cannot open that menu,
+ * get it as a menu of its own. The screen has three views: the list, one booking, and the
+ * confirmation before approving, declining or cancelling (with a preview of the email).
+ */
+final class SEB_Bookings_Page {
+
+	/**
+	 * Menu slug.
+	 */
+	const SLUG = 'seb-bookings';
+
+	/**
+	 * Capability for everything on this screen.
+	 */
+	const CAPABILITY = SEB_Install::CAP_MANAGE_BOOKINGS;
+
+	/**
+	 * Bulk action of the list.
+	 */
+	const BULK_APPROVE = 'seb_approve';
+
+	/**
+	 * Message typed on the confirmation view, kept for the preview.
+	 *
+	 * @var string
+	 */
+	private static $message = '';
+
+	/**
+	 * Hooks the menu.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		// Listed first among the plugin's screens.
+		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 5 );
+	}
+
+	/**
+	 * Whether the current user sees the "Booking Events" menu.
+	 *
+	 * @return bool
+	 */
+	private static function in_events_menu(): bool {
+		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Adds the screen under "Booking Events", or as its own menu for booking staff.
+	 *
+	 * @return void
+	 */
+	public static function add_menu() {
+		$title = __( 'Bookings', 'simple-event-booking' );
+
+		$hook = false;
+		if ( self::in_events_menu() ) {
+			$hook = add_submenu_page( SEB_Event_Type::MENU_SLUG, $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ) );
+		} elseif ( current_user_can( self::CAPABILITY ) ) {
+			// add_menu_page() does not check the capability itself.
+			$hook = add_menu_page( $title, $title, self::CAPABILITY, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-list-view', 26 );
+		}
+
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( __CLASS__, 'handle_load' ) );
+			add_action( 'admin_print_styles-' . $hook, array( __CLASS__, 'enqueue_styles' ) );
+		}
+	}
+
+	/**
+	 * Loads the screen's styles.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_styles() {
+		wp_enqueue_style( 'seb-bookings', plugins_url( 'admin/css/seb-bookings.css', SEB_PLUGIN_FILE ), array(), SEB_VERSION );
+	}
+
+	/**
+	 * URL of the screen.
+	 *
+	 * @param array<string, string|int> $args Query arguments.
+	 * @return string
+	 */
+	public static function url( array $args = array() ): string {
+		$base = self::in_events_menu() ? SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG : 'admin.php?page=' . self::SLUG;
+
+		return add_query_arg( $args, admin_url( $base ) );
+	}
+
+	/**
+	 * Status shown as a colored label.
+	 *
+	 * @param string $status Booking status.
+	 * @return string HTML.
+	 */
+	public static function status_badge( string $status ): string {
+		$labels = SEB_Booking_Query::status_labels();
+
+		return sprintf( '<span class="seb-status seb-status-%1$s">%2$s</span>', esc_attr( $status ), esc_html( $labels[ $status ] ?? $status ) );
+	}
+
+	/**
+	 * Handles bulk approval and the confirmation form before anything is shown.
+	 *
+	 * @return void
+	 */
+	public static function handle_load() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification -- Each branch checks its nonce before anything changes.
+		$bulk = isset( $_REQUEST['action'] ) && self::BULK_APPROVE === $_REQUEST['action'];
+		$bulk = $bulk || ( isset( $_REQUEST['action2'] ) && self::BULK_APPROVE === $_REQUEST['action2'] );
+		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+		$post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+
+		if ( $bulk ) {
+			check_admin_referer( 'bulk-seb_bookings' );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to integers.
+			$ids = isset( $_REQUEST['booking'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['booking'] ) ) : array();
+			self::redirect( self::process_bulk( $ids ) + self::current_filter_args() );
+		}
+
+		if ( 'confirm' === $view && $post ) {
+			$id        = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+			$operation = isset( $_GET['operation'] ) ? sanitize_key( wp_unslash( $_GET['operation'] ) ) : '';
+			check_admin_referer( self::nonce_action( $id, $operation ) );
+
+			self::$message = isset( $_POST['seb_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['seb_message'] ) ) : '';
+			if ( isset( $_POST['seb_send'] ) ) {
+				self::redirect( self::process_operation( $id, $operation, self::$message ) );
+			}
+			// Otherwise the confirmation view is shown again with the new preview.
+			return;
+		}
+
+		// Filtering sends the bulk action fields too; drop them from the address.
+		if ( ! empty( $_GET['_wp_http_referer'] ) ) {
+			self::redirect( self::current_filter_args() );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification
+	}
+
+	/**
+	 * Redirects to the screen and stops.
+	 *
+	 * @param array<string, string|int> $args Query arguments.
+	 * @return void
+	 */
+	private static function redirect( array $args ) {
+		wp_safe_redirect( self::url( $args ) );
+		exit;
+	}
+
+	/**
+	 * Filters and sorting of the current request, as query arguments.
+	 *
+	 * @return array<string, string|int>
+	 */
+	private static function current_filter_args(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view parameters.
+		$filters = SEB_Booking_Query::sanitize_filters( wp_unslash( $_GET ) );
+		$args    = SEB_Booking_Query::filter_args( $filters );
+		if ( '' !== $filters['status'] ) {
+			$args['status'] = $filters['status'];
+		}
+		foreach ( array( 'orderby', 'order', 'paged' ) as $key ) {
+			if ( isset( $_GET[ $key ] ) && '' !== $_GET[ $key ] ) {
+				$args[ $key ] = sanitize_key( wp_unslash( $_GET[ $key ] ) );
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		return $args;
+	}
+
+	/**
+	 * Nonce action of the confirmation form.
+	 *
+	 * @param int    $id        Booking ID.
+	 * @param string $operation Operation.
+	 * @return string
+	 */
+	public static function nonce_action( int $id, string $operation ): string {
+		return 'seb_booking_' . $operation . '_' . $id;
+	}
+
+	/**
+	 * Approves, declines or cancels one booking and sends the email.
+	 * Permission and nonce must already be checked.
+	 *
+	 * @param int    $id        Booking ID.
+	 * @param string $operation One of the keys of OPERATIONS.
+	 * @param string $message   Message added to the email.
+	 * @return array<string, string|int> Query arguments for the redirect.
+	 */
+	public static function process_operation( int $id, string $operation, string $message ): array {
+		$args = array(
+			'view' => 'booking',
+			'id'   => $id,
+		);
+		if ( ! isset( SEB_Booking::OPERATIONS[ $operation ] ) ) {
+			return $args + array( 'seb_result' => 'invalid' );
+		}
+
+		$result = SEB_Booking::change_status( $id, SEB_Booking::OPERATIONS[ $operation ], $message, get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			return $args + array( 'seb_result' => 'not_changed' );
+		}
+
+		return $args + array(
+			'seb_result' => $operation,
+			'seb_mail'   => $result['mail_sent'] ? 'sent' : 'failed',
+		);
+	}
+
+	/**
+	 * Approves pending bookings and sends the confirmation emails. Permission and nonce must already be checked.
+	 *
+	 * @param int[] $ids Booking IDs.
+	 * @return array<string, int> Query arguments for the redirect: approved, skipped and failed emails.
+	 */
+	public static function process_bulk( array $ids ): array {
+		$counts = array(
+			'seb_approved'    => 0,
+			'seb_skipped'     => 0,
+			'seb_mail_failed' => 0,
+		);
+
+		foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+			$result = SEB_Booking::change_status( $id, 'approved', '', get_current_user_id() );
+			if ( is_wp_error( $result ) ) {
+				++$counts['seb_skipped'];
+				continue;
+			}
+			++$counts['seb_approved'];
+			if ( ! $result['mail_sent'] ) {
+				++$counts['seb_mail_failed'];
+			}
+		}
+
+		return $counts;
+	}
+
+	/**
+	 * Renders the screen.
+	 *
+	 * @return void
+	 */
+	public static function render() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view parameters.
+		$view      = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+		$id        = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$operation = isset( $_GET['operation'] ) ? sanitize_key( wp_unslash( $_GET['operation'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$booking = $id > 0 ? SEB_Booking::get( $id ) : null;
+		echo '<div class="wrap seb-bookings">';
+		if ( 'confirm' === $view && null !== $booking && isset( SEB_Booking::OPERATIONS[ $operation ] ) ) {
+			self::render_confirm( $booking, $operation );
+		} elseif ( in_array( $view, array( 'booking', 'confirm' ), true ) ) {
+			self::render_booking( $booking );
+		} else {
+			self::render_list();
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Renders the list.
+	 *
+	 * @return void
+	 */
+	private static function render_list() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filters.
+		$filters = SEB_Booking_Query::sanitize_filters( wp_unslash( $_GET ) );
+		require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-list-table.php';
+		$table = new SEB_Bookings_List_Table( $filters );
+		$table->prepare_items();
+		?>
+		<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'simple-event-booking' ); ?></h1>
+		<hr class="wp-header-end">
+		<?php self::render_bulk_notice(); ?>
+		<?php $table->views(); ?>
+		<form method="get" action="<?php echo esc_url( admin_url( self::in_events_menu() ? 'edit.php' : 'admin.php' ) ); ?>">
+			<?php if ( self::in_events_menu() ) : ?>
+				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
+			<?php endif; ?>
+			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
+			<?php if ( '' !== $filters['status'] ) : ?>
+				<input type="hidden" name="status" value="<?php echo esc_attr( $filters['status'] ); ?>">
+			<?php endif; ?>
+			<?php $table->search_box( __( 'Search bookings', 'simple-event-booking' ), 'seb-booking' ); ?>
+			<p class="description seb-search-help"><?php esc_html_e( 'Search by name, reading, phone number, email address or booking number.', 'simple-event-booking' ); ?></p>
+			<?php $table->display(); ?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Renders the result of a bulk approval.
+	 *
+	 * @return void
+	 */
+	private static function render_bulk_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only result parameters.
+		if ( ! isset( $_GET['seb_approved'] ) ) {
+			return;
+		}
+		$approved = absint( $_GET['seb_approved'] );
+		$skipped  = isset( $_GET['seb_skipped'] ) ? absint( $_GET['seb_skipped'] ) : 0;
+		$failed   = isset( $_GET['seb_mail_failed'] ) ? absint( $_GET['seb_mail_failed'] ) : 0;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		/* translators: %d: number of bookings. */
+		$messages = array( sprintf( _n( 'Approved %d booking and sent the confirmation email.', 'Approved %d bookings and sent the confirmation emails.', $approved, 'simple-event-booking' ), $approved ) );
+		if ( $skipped > 0 ) {
+			/* translators: %d: number of bookings. */
+			$messages[] = sprintf( _n( '%d booking was not approved because it is no longer pending.', '%d bookings were not approved because they are no longer pending.', $skipped, 'simple-event-booking' ), $skipped );
+		}
+		if ( $failed > 0 ) {
+			/* translators: %d: number of emails. */
+			$messages[] = sprintf( _n( '%d email could not be sent.', '%d emails could not be sent.', $failed, 'simple-event-booking' ), $failed );
+		}
+
+		$class = ( $skipped > 0 || $failed > 0 ) ? 'notice-warning' : 'notice-success';
+		echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible">';
+		foreach ( $messages as $message ) {
+			echo '<p>' . esc_html( $message ) . '</p>';
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Renders one booking with the buttons for the next step.
+	 *
+	 * @param array<string, mixed>|null $booking Booking from SEB_Booking::get().
+	 * @return void
+	 */
+	private static function render_booking( ?array $booking ) {
+		?>
+		<h1 class="wp-heading-inline"><?php esc_html_e( 'Booking', 'simple-event-booking' ); ?></h1>
+		<a class="page-title-action" href="<?php echo esc_url( self::url() ); ?>"><?php esc_html_e( 'Back to the list', 'simple-event-booking' ); ?></a>
+		<hr class="wp-header-end">
+		<?php
+		if ( null === $booking ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'This booking was not found.', 'simple-event-booking' ) . '</p></div>';
+			return;
+		}
+
+		self::render_result_notice();
+		self::render_details( $booking );
+
+		$buttons = array(
+			'approve' => __( 'Approve', 'simple-event-booking' ),
+			'decline' => __( 'Decline', 'simple-event-booking' ),
+			'cancel'  => __( 'Cancel booking', 'simple-event-booking' ),
+		);
+		echo '<p class="seb-actions">';
+		foreach ( $buttons as $operation => $label ) {
+			if ( SEB_Booking::can_change_status( (string) $booking['status'], SEB_Booking::OPERATIONS[ $operation ] ) ) {
+				$url = self::url(
+					array(
+						'view'      => 'confirm',
+						'id'        => (int) $booking['id'],
+						'operation' => $operation,
+					)
+				);
+				printf( '<a class="button%1$s" href="%2$s">%3$s</a> ', 'approve' === $operation ? ' button-primary' : '', esc_url( $url ), esc_html( $label ) );
+			}
+		}
+		echo '</p>';
+	}
+
+	/**
+	 * Renders the result of approving, declining or cancelling.
+	 *
+	 * @return void
+	 */
+	private static function render_result_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only result parameters.
+		$result = isset( $_GET['seb_result'] ) ? sanitize_key( wp_unslash( $_GET['seb_result'] ) ) : '';
+		$mail   = isset( $_GET['seb_mail'] ) ? sanitize_key( wp_unslash( $_GET['seb_mail'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$texts = array(
+			'approve'     => __( 'The booking was approved.', 'simple-event-booking' ),
+			'decline'     => __( 'The booking was declined.', 'simple-event-booking' ),
+			'cancel'      => __( 'The booking was cancelled.', 'simple-event-booking' ),
+			'not_changed' => __( 'The status was not changed, because someone else changed it first. Please check the booking again.', 'simple-event-booking' ),
+			'invalid'     => __( 'This operation is not available.', 'simple-event-booking' ),
+		);
+		if ( ! isset( $texts[ $result ] ) ) {
+			return;
+		}
+
+		$error = in_array( $result, array( 'not_changed', 'invalid' ), true ) || 'failed' === $mail;
+		$text  = $texts[ $result ];
+		if ( 'sent' === $mail ) {
+			$text .= ' ' . __( 'The email was sent to the customer.', 'simple-event-booking' );
+		} elseif ( 'failed' === $mail ) {
+			$text .= ' ' . __( 'The email could not be sent. Please contact the customer in another way.', 'simple-event-booking' );
+		}
+
+		printf( '<div class="notice %1$s"><p>%2$s</p></div>', $error ? 'notice-error' : 'notice-success is-dismissible', esc_html( $text ) );
+	}
+
+	/**
+	 * Renders the booking as a table.
+	 *
+	 * @param array<string, mixed> $booking Booking from SEB_Booking::get().
+	 * @return void
+	 */
+	private static function render_details( array $booking ) {
+		$rows = array_merge(
+			array(
+				array( __( 'Booking number', 'simple-event-booking' ), (string) $booking['booking_number'] ),
+			),
+			SEB_Booking::detail_rows( $booking ),
+			array(
+				array( __( 'Received', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', (string) $booking['created_at'] ) ),
+			)
+		);
+		if ( null !== $booking['approved_at'] ) {
+			$rows[] = array( __( 'Approved', 'simple-event-booking' ), self::by_whom( (int) $booking['approved_by'], (string) $booking['approved_at'] ) );
+		}
+		if ( null !== $booking['updated_at'] && in_array( $booking['status'], array( 'declined', 'cancelled' ), true ) ) {
+			$label  = 'declined' === $booking['status'] ? __( 'Declined', 'simple-event-booking' ) : __( 'Cancelled', 'simple-event-booking' );
+			$rows[] = array( $label, self::by_whom( (int) $booking['updated_by'], (string) $booking['updated_at'] ) );
+		}
+		?>
+		<table class="widefat striped seb-booking-details">
+			<tbody>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Status', 'simple-event-booking' ); ?></th>
+					<td><?php echo wp_kses_post( self::status_badge( (string) $booking['status'] ) ); ?></td>
+				</tr>
+				<?php foreach ( $rows as $row ) : ?>
+					<tr>
+						<th scope="row"><?php echo esc_html( $row[0] ); ?></th>
+						<td><?php echo nl2br( esc_html( $row[1] ) ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+	}
+
+	/**
+	 * "Date by user" for the details table.
+	 *
+	 * @param int    $user_id User ID.
+	 * @param string $date    Date and time (site time zone).
+	 * @return string
+	 */
+	private static function by_whom( int $user_id, string $date ): string {
+		$user = get_userdata( $user_id );
+		$name = $user ? $user->display_name : __( 'Unknown user', 'simple-event-booking' );
+
+		/* translators: 1: date and time, 2: user name. */
+		return sprintf( __( '%1$s by %2$s', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', $date ), $name );
+	}
+
+	/**
+	 * Renders the confirmation: a message field, the email preview and the send button.
+	 *
+	 * @param array<string, mixed> $booking   Booking from SEB_Booking::get().
+	 * @param string               $operation One of the keys of OPERATIONS.
+	 * @return void
+	 */
+	private static function render_confirm( array $booking, string $operation ) {
+		$status   = SEB_Booking::OPERATIONS[ $operation ];
+		$back_url = self::url(
+			array(
+				'view' => 'booking',
+				'id'   => (int) $booking['id'],
+			)
+		);
+		$titles   = array(
+			'approve' => __( 'Approve this booking', 'simple-event-booking' ),
+			'decline' => __( 'Decline this booking', 'simple-event-booking' ),
+			'cancel'  => __( 'Cancel this booking', 'simple-event-booking' ),
+		);
+		$sends    = array(
+			'approve' => __( 'Approve and send the email', 'simple-event-booking' ),
+			'decline' => __( 'Decline and send the email', 'simple-event-booking' ),
+			'cancel'  => __( 'Cancel and send the email', 'simple-event-booking' ),
+		);
+		?>
+		<h1><?php echo esc_html( $titles[ $operation ] ); ?></h1>
+		<?php
+		if ( ! SEB_Booking::can_change_status( (string) $booking['status'], $status ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'This operation is not available for the current status.', 'simple-event-booking' ) . '</p></div>';
+			echo '<p><a class="button" href="' . esc_url( $back_url ) . '">' . esc_html__( 'Back to the booking', 'simple-event-booking' ) . '</a></p>';
+			return;
+		}
+
+		$mail     = SEB_Mailer::compose( $booking, $status, self::$message );
+		$form_url = self::url(
+			array(
+				'view'      => 'confirm',
+				'id'        => (int) $booking['id'],
+				'operation' => $operation,
+			)
+		);
+		?>
+		<p>
+			<?php
+			printf(
+				/* translators: 1: customer name, 2: date and time, 3: event. */
+				esc_html__( '%1$s — %2$s, %3$s', 'simple-event-booking' ),
+				esc_html( (string) $booking['name'] ),
+				esc_html( SEB_Booking::format_datetime( (string) $booking['event_date'], (string) $booking['start_time'] ) ),
+				esc_html( SEB_Rest::plain_title( (int) $booking['event_id'] ) )
+			);
+			?>
+		</p>
+		<form method="post" action="<?php echo esc_url( $form_url ); ?>">
+			<?php wp_nonce_field( self::nonce_action( (int) $booking['id'], $operation ) ); ?>
+			<p>
+				<label for="seb-message"><strong><?php esc_html_e( 'Message to add to the email (optional)', 'simple-event-booking' ); ?></strong></label><br>
+				<textarea id="seb-message" name="seb_message" class="large-text" rows="4"><?php echo esc_textarea( self::$message ); ?></textarea>
+				<span class="description">
+					<?php
+					printf(
+						/* translators: %s: placeholder for the message. */
+						esc_html__( 'Inserted where the email template has %s. The template can be changed in Settings.', 'simple-event-booking' ),
+						'<code>' . esc_html( SEB_Mailer::tag( 'message' ) ) . '</code>'
+					);
+					?>
+				</span>
+			</p>
+			<p><button type="submit" name="seb_preview" value="1" class="button"><?php esc_html_e( 'Update the preview', 'simple-event-booking' ); ?></button></p>
+
+			<h2><?php esc_html_e( 'Email preview', 'simple-event-booking' ); ?></h2>
+			<table class="widefat seb-mail-preview">
+				<tbody>
+					<tr>
+						<th scope="row"><?php echo esc_html_x( 'To', 'email recipient', 'simple-event-booking' ); ?></th>
+						<td><?php echo esc_html( implode( ', ', $mail['to'] ) ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Subject', 'simple-event-booking' ); ?></th>
+						<td><?php echo esc_html( $mail['subject'] ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Body', 'simple-event-booking' ); ?></th>
+						<td><pre><?php echo esc_html( $mail['body'] ); ?></pre></td>
+					</tr>
+				</tbody>
+			</table>
+
+			<p class="submit">
+				<button type="submit" name="seb_send" value="1" class="button button-primary"><?php echo esc_html( $sends[ $operation ] ); ?></button>
+				<a class="button" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( 'Back to the booking', 'simple-event-booking' ); ?></a>
+			</p>
+		</form>
+		<?php
+	}
+}

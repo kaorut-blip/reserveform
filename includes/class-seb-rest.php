@@ -127,6 +127,49 @@ final class SEB_Rest {
 				),
 			)
 		);
+
+		register_rest_route(
+			self::API_NAMESPACE,
+			'/bookings/(?P<id>\d+)/(?P<operation>approve|decline|cancel)',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'change_booking_status' ),
+				'permission_callback' => array( __CLASS__, 'can_manage_bookings' ),
+				'args'                => array(
+					// Message added to the email.
+					'message' => array(
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Only booking staff and administrators may change bookings.
+	 *
+	 * @return bool
+	 */
+	public static function can_manage_bookings(): bool {
+		return current_user_can( SEB_Install::CAP_MANAGE_BOOKINGS );
+	}
+
+	/**
+	 * Approves, declines or cancels a booking and emails the customer.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function change_booking_status( WP_REST_Request $request ) {
+		$id     = (int) $request['id'];
+		$result = SEB_Booking::change_status( $id, SEB_Booking::OPERATIONS[ $request['operation'] ], (string) $request['message'], get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return new WP_REST_Response( array( 'id' => $id ) + $result );
 	}
 
 	/**

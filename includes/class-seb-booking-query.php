@@ -1,0 +1,176 @@
+<?php
+/**
+ * Searching bookings for the admin list.
+ *
+ * @package Simple_Event_Booking
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Finds bookings by status, event, date and text.
+ */
+final class SEB_Booking_Query {
+
+	/**
+	 * Booking statuses in display order.
+	 */
+	const STATUSES = array( 'pending', 'approved', 'declined', 'cancelled' );
+
+	/**
+	 * Columns the list can be sorted by.
+	 */
+	const ORDER_COLUMNS = array( 'created_at', 'event_date' );
+
+	/**
+	 * Names of the statuses.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function status_labels(): array {
+		return array(
+			'pending'   => __( 'Pending', 'simple-event-booking' ),
+			'approved'  => __( 'Confirmed', 'simple-event-booking' ),
+			'declined'  => __( 'Declined', 'simple-event-booking' ),
+			'cancelled' => __( 'Cancelled', 'simple-event-booking' ),
+		);
+	}
+
+	/**
+	 * Cleans raw (unslashed) filters, such as $_GET.
+	 *
+	 * @param array<string, mixed> $raw Raw filters.
+	 * @return array{status: string, event: int, from: string, to: string, search: string}
+	 */
+	public static function sanitize_filters( array $raw ): array {
+		$status = sanitize_key( (string) ( $raw['status'] ?? '' ) );
+		$dates  = array();
+		foreach ( array( 'from', 'to' ) as $key ) {
+			$date          = sanitize_text_field( (string) ( $raw[ $key ] ?? '' ) );
+			$dates[ $key ] = null !== SEB_Schedule::parse_date( $date ) ? $date : '';
+		}
+
+		return array(
+			'status' => in_array( $status, self::STATUSES, true ) ? $status : '',
+			'event'  => absint( $raw['event'] ?? 0 ),
+			'from'   => $dates['from'],
+			'to'     => $dates['to'],
+			'search' => trim( sanitize_text_field( (string) ( $raw['s'] ?? '' ) ) ),
+		);
+	}
+
+	/**
+	 * Filters as URL arguments, without the status.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @return array<string, string|int>
+	 */
+	public static function filter_args( array $filters ): array {
+		return array_filter(
+			array(
+				'event' => $filters['event'],
+				'from'  => $filters['from'],
+				'to'    => $filters['to'],
+				's'     => $filters['search'],
+			)
+		);
+	}
+
+	/**
+	 * Finds bookings.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters  Filters from sanitize_filters().
+	 * @param int                                                                         $page     Page number, from 1.
+	 * @param int                                                                         $per_page Bookings per page.
+	 * @param string                                                                      $orderby  One of ORDER_COLUMNS.
+	 * @param string                                                                      $order    "asc" or "desc".
+	 * @return array{items: array<int, array<string, mixed>>, total: int} Items are table rows.
+	 */
+	public static function find( array $filters, int $page = 1, int $per_page = 20, string $orderby = 'created_at', string $order = 'desc' ): array {
+		global $wpdb;
+
+		$table   = SEB_Install::table_name( 'bookings' );
+		$where   = self::where( $filters );
+		$orderby = in_array( $orderby, self::ORDER_COLUMNS, true ) ? $orderby : 'created_at';
+		$order   = 'asc' === strtolower( $order ) ? 'ASC' : 'DESC';
+		$sort    = 'event_date' === $orderby ? "event_date {$order}, start_time {$order}, id {$order}" : "created_at {$order}, id {$order}";
+		$offset  = max( 0, $page - 1 ) * $per_page;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; $where is built with prepare() and $sort from a fixed list.
+		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$where}" );
+		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY {$sort} LIMIT %d OFFSET %d", $per_page, $offset ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+
+		return array(
+			'items' => is_array( $items ) ? $items : array(),
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Number of bookings per status, with every filter but the status.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @return array<string, int> Counts keyed by status, plus "all".
+	 */
+	public static function count_by_status( array $filters ): array {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'bookings' );
+		$where = self::where( array( 'status' => '' ) + $filters );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; $where is built with prepare().
+		$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} WHERE {$where} GROUP BY status", ARRAY_A );
+		$counts = array_fill_keys( self::STATUSES, 0 );
+
+		foreach ( (array) $rows as $row ) {
+			if ( isset( $counts[ $row['status'] ] ) ) {
+				$counts[ $row['status'] ] = (int) $row['total'];
+			}
+		}
+
+		return array( 'all' => array_sum( $counts ) ) + $counts;
+	}
+
+	/**
+	 * SQL condition for the filters. Every value is passed through prepare().
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from sanitize_filters().
+	 * @return string
+	 */
+	private static function where( array $filters ): string {
+		global $wpdb;
+
+		$where = array( '1=1' );
+		if ( '' !== $filters['status'] ) {
+			$where[] = $wpdb->prepare( 'status = %s', $filters['status'] );
+		}
+		if ( $filters['event'] > 0 ) {
+			$where[] = $wpdb->prepare( 'event_id = %d', $filters['event'] );
+		}
+		if ( '' !== $filters['from'] ) {
+			$where[] = $wpdb->prepare( 'event_date >= %s', $filters['from'] );
+		}
+		if ( '' !== $filters['to'] ) {
+			$where[] = $wpdb->prepare( 'event_date <= %s', $filters['to'] );
+		}
+		if ( '' !== $filters['search'] ) {
+			$like  = '%' . $wpdb->esc_like( $filters['search'] ) . '%';
+			$terms = array(
+				$wpdb->prepare( 'name LIKE %s', $like ),
+				$wpdb->prepare( 'name_kana LIKE %s', $like ),
+				$wpdb->prepare( 'email LIKE %s', $like ),
+				$wpdb->prepare( 'booking_number LIKE %s', $like ),
+				$wpdb->prepare( 'phone LIKE %s', $like ),
+			);
+
+			// Find "09012345678" in "090-1234-5678" and the other way round.
+			$digits = preg_replace( '/\D/', '', $filters['search'] );
+			if ( strlen( $digits ) >= 4 ) {
+				$terms[] = $wpdb->prepare( "REPLACE(REPLACE(REPLACE(phone, '-', ''), ' ', ''), '+', '') LIKE %s", '%' . $digits . '%' );
+			}
+			$where[] = '(' . implode( ' OR ', $terms ) . ')';
+		}
+
+		return implode( ' AND ', $where );
+	}
+}

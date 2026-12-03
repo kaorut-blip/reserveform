@@ -31,15 +31,25 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 	 * Administrators see the settings screens under "Booking Events".
 	 */
 	public function test_administrator_menu() {
-		$this->assertSame( array( 'seb-closures', 'seb-holidays', 'seb-form-fields', 'seb-settings' ), $this->get_submenu_slugs( 'administrator' ) );
+		$this->assertSame( array( 'seb-bookings', 'seb-closures', 'seb-holidays', 'seb-form-fields', 'seb-settings' ), $this->get_submenu_slugs( 'administrator' ) );
 		$this->assertSame( array(), $GLOBALS['menu'], 'No separate top-level menu is added.' );
+		$this->assertStringContainsString( 'edit.php?post_type=seb_event&page=seb-bookings', SEB_Bookings_Page::url() );
 	}
 
 	/**
-	 * Booking staff see none of them.
+	 * Booking staff see none of them, only a menu with the bookings.
 	 */
 	public function test_staff_menu() {
 		$this->assertSame( array(), $this->get_submenu_slugs( SEB_Install::STAFF_ROLE ) );
+		$this->assertSame( array( SEB_Bookings_Page::SLUG ), array_column( $GLOBALS['menu'], 2 ) );
+		$this->assertStringContainsString( 'admin.php?page=seb-bookings', SEB_Bookings_Page::url() );
+	}
+
+	/**
+	 * Other users get no menu.
+	 */
+	public function test_editor_menu() {
+		$this->assertSame( array(), $this->get_submenu_slugs( 'editor' ) );
 		$this->assertSame( array(), $GLOBALS['menu'] );
 	}
 
@@ -51,6 +61,7 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 	 */
 	private function get_submenu_slugs( string $role ): array {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+		SEB_Bookings_Page::add_menu();
 		SEB_Closures_Page::add_menu();
 		SEB_Holidays_Page::add_menu();
 		SEB_Form_Fields_Page::add_menu();
