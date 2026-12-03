@@ -33,6 +33,11 @@ final class SEB_Rest {
 	const FEW_SEATS_OPTION = 'seb_few_seats';
 
 	/**
+	 * Cloudflare Turnstile address that checks a token.
+	 */
+	const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+	/**
 	 * Default for FEW_SEATS_OPTION.
 	 */
 	const DEFAULT_FEW_SEATS = 3;
@@ -124,6 +129,11 @@ final class SEB_Rest {
 						'type'    => 'string',
 						'default' => '',
 					),
+					// Cloudflare Turnstile token, when Turnstile is on.
+					'turnstile'  => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 				),
 			)
 		);
@@ -207,6 +217,11 @@ final class SEB_Rest {
 			return new WP_Error( 'seb_rate_limit', __( 'Too many bookings were sent. Please try again later.', 'simple-event-booking' ), array( 'status' => 429 ) );
 		}
 
+		$verified = self::verify_turnstile( (string) $request['turnstile'] );
+		if ( is_wp_error( $verified ) ) {
+			return $verified;
+		}
+
 		$number = SEB_Booking::create( $input );
 		if ( is_wp_error( $number ) ) {
 			return $number;
@@ -214,6 +229,51 @@ final class SEB_Rest {
 		set_transient( $key, $count + 1, self::RATE_PERIOD );
 
 		return new WP_REST_Response( array( 'number' => $number ), 201 );
+	}
+
+	/**
+	 * Checks the Cloudflare Turnstile token, when Turnstile is on.
+	 *
+	 * Only the token is sent to Cloudflare (not the visitor's IP address). If Cloudflare cannot be
+	 * reached, the booking is refused, so that spam protection cannot be bypassed.
+	 *
+	 * @param string $token Token from the booking form.
+	 * @return true|WP_Error
+	 */
+	public static function verify_turnstile( string $token ) {
+		if ( ! SEB_Settings::turnstile_enabled() ) {
+			return true;
+		}
+
+		$error = new WP_Error(
+			'seb_turnstile',
+			__( 'Please complete the check above the "Check your booking" button, then send your booking again.', 'simple-event-booking' ),
+			array(
+				'status' => 400,
+				'fields' => array( 'turnstile' => __( 'Please complete this check.', 'simple-event-booking' ) ),
+			)
+		);
+		if ( '' === $token || strlen( $token ) > 2048 ) {
+			return $error;
+		}
+
+		$response = wp_remote_post(
+			self::TURNSTILE_VERIFY_URL,
+			array(
+				'timeout' => 10,
+				'body'    => array(
+					'secret'   => SEB_Settings::get()['turnstile_secret_key'],
+					'response' => $token,
+				),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return new WP_Error( 'seb_turnstile_unavailable', __( 'The spam check could not be completed. Please try again in a moment.', 'simple-event-booking' ), array( 'status' => 503 ) );
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		return is_array( $body ) && true === ( $body['success'] ?? false ) ? true : $error;
 	}
 
 	/**

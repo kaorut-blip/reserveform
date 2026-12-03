@@ -326,6 +326,149 @@ class SEB_Booking_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Turns Cloudflare Turnstile on and answers its checks with $answer (null: Cloudflare cannot be reached).
+	 *
+	 * @param array<string, bool>|null $answer Answer from Cloudflare.
+	 * @param array<int, array>        $sent   Receives the data sent to Cloudflare.
+	 * @return callable The filter, to remove it later.
+	 */
+	private function mock_turnstile( ?array &$answer, array &$sent ): callable {
+		SEB_Settings::save(
+			array(
+				'turnstile_site_key'   => '1x00000000000000000000AA',
+				'turnstile_secret_key' => 'test-secret-key',
+			)
+		);
+		$filter = static function ( $pre, $args, $url ) use ( &$answer, &$sent ) {
+			if ( SEB_Rest::TURNSTILE_VERIFY_URL !== $url ) {
+				return $pre;
+			}
+			$sent[] = $args['body'];
+			if ( null === $answer ) {
+				return new WP_Error( 'http_request_failed', 'Timeout.' );
+			}
+
+			return array(
+				'headers'  => array(),
+				'body'     => wp_json_encode( $answer ),
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		};
+		add_filter( 'pre_http_request', $filter, 10, 3 );
+
+		return $filter;
+	}
+
+	/**
+	 * With Turnstile on, sending needs a token that Cloudflare accepts. Checking needs none.
+	 */
+	public function test_turnstile() {
+		$answer = array( 'success' => true );
+		$sent   = array();
+		$filter = $this->mock_turnstile( $answer, $sent );
+
+		$this->assertSame( 200, $this->post( array( 'check' => true ) )->get_status() );
+		$this->assertSame( array(), $sent, 'Checking does not ask Cloudflare.' );
+
+		$response = $this->post();
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'seb_turnstile', $response->get_data()['code'] );
+		$this->assertArrayHasKey( 'turnstile', $response->get_data()['data']['fields'] );
+		$this->assertSame( array(), $sent, 'An empty token is not sent.' );
+
+		$answer = array( 'success' => false );
+		$this->assertSame( 400, $this->post( array( 'turnstile' => 'bad-token' ) )->get_status() );
+
+		$answer = null;
+		$this->assertSame( 503, $this->post( array( 'turnstile' => 'any-token' ) )->get_status() );
+
+		$answer = array( 'success' => true );
+		$this->assertSame( 201, $this->post( array( 'turnstile' => 'good-token' ) )->get_status() );
+		$this->assertSame(
+			array(
+				'secret'   => 'test-secret-key',
+				'response' => 'good-token',
+			),
+			end( $sent ),
+			'Only the secret and the token are sent, not the IP address.'
+		);
+
+		remove_filter( 'pre_http_request', $filter, 10 );
+	}
+
+	/**
+	 * With Turnstile on, the form shows the check and loads Cloudflare's script.
+	 */
+	public function test_form_shows_turnstile() {
+		$_GET = array(
+			'seb_event' => (string) $this->event_id,
+			'seb_date'  => wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ),
+			'seb_time'  => '11:00',
+		);
+		$this->assertStringNotContainsString( 'cf-turnstile', do_shortcode( '[seb_booking_form]' ) );
+		$this->assertFalse( wp_script_is( 'seb-turnstile', 'enqueued' ) );
+
+		SEB_Settings::save( array( 'turnstile_site_key' => '1x00000000000000000000AA' ) );
+		$this->assertStringNotContainsString( 'cf-turnstile', do_shortcode( '[seb_booking_form]' ), 'Both keys are needed.' );
+
+		SEB_Settings::save( array( 'turnstile_secret_key' => 'test-secret-key' ) );
+		$html = do_shortcode( '[seb_booking_form]' );
+		$this->assertStringContainsString( 'class="cf-turnstile" data-sitekey="1x00000000000000000000AA"', $html );
+		$this->assertStringNotContainsString( 'test-secret-key', $html );
+		$this->assertTrue( wp_script_is( 'seb-turnstile', 'enqueued' ) );
+	}
+
+	/**
+	 * The secret key is kept when left empty, and both keys can be deleted.
+	 */
+	public function test_turnstile_settings() {
+		$keys = array(
+			'turnstile_site_key'   => '1x00000000000000000000AA',
+			'turnstile_secret_key' => 'test-secret-key',
+		);
+		$turnstile_errors = static fn( array $result ) => array_values( array_intersect( $result['errors'], array_keys( $keys ) ) );
+
+		$result = SEB_Settings::sanitize( $keys );
+		$this->assertSame( array(), $turnstile_errors( $result ) );
+		$this->assertSame( $keys, array_intersect_key( $result['values'], $keys ) );
+		SEB_Settings::save( $result['values'] );
+		$this->assertTrue( SEB_Settings::turnstile_enabled() );
+
+		$result = SEB_Settings::sanitize(
+			array(
+				'turnstile_site_key'   => 'new-site-key',
+				'turnstile_secret_key' => '',
+			)
+		);
+		SEB_Settings::save( $result['values'] );
+		$this->assertSame( 'test-secret-key', SEB_Settings::get()['turnstile_secret_key'], 'An empty secret key keeps the saved one.' );
+		$this->assertSame( 'new-site-key', SEB_Settings::get()['turnstile_site_key'] );
+
+		$result = SEB_Settings::sanitize(
+			array(
+				'turnstile_site_key'   => 'a b',
+				'turnstile_secret_key' => 'key"with"quotes',
+			)
+		);
+		$this->assertSame( array_keys( $keys ), $turnstile_errors( $result ) );
+
+		$result = SEB_Settings::sanitize(
+			array(
+				'turnstile_clear'    => '1',
+				'turnstile_site_key' => 'x',
+			)
+		);
+		SEB_Settings::save( $result['values'] );
+		$this->assertFalse( SEB_Settings::turnstile_enabled() );
+		$this->assertSame( '', SEB_Settings::get()['turnstile_secret_key'] );
+	}
+
+	/**
 	 * The form is shown for an open session, and a message otherwise.
 	 */
 	public function test_form_shortcode() {

@@ -6,7 +6,8 @@
  *
  * @package Simple_Event_Booking
  *
- * @var array<string, mixed> $args `event` (WP_Post), `settings`, `datetime`, `remaining`, `fields` and `config` (data for the script).
+ * @var array<string, mixed> $args `event` (WP_Post), `settings`, `datetime`, `remaining`, `fields`,
+ *                                 `turnstile` (Cloudflare Turnstile site key, or empty) and `config` (data for the script).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -89,6 +90,13 @@ $seb_autocomplete = array(
 		<div class="seb-website" aria-hidden="true">
 			<label><?php esc_html_e( 'Leave this field empty', 'simple-event-booking' ); ?> <input type="text" tabindex="-1" autocomplete="off" data-seb-website></label>
 		</div>
+
+		<?php if ( '' !== ( $args['turnstile'] ?? '' ) ) : ?>
+			<div class="seb-field seb-turnstile">
+				<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $args['turnstile'] ); ?>" data-seb-turnstile></div>
+				<p class="seb-field-error" data-seb-error="turnstile" hidden></p>
+			</div>
+		<?php endif; ?>
 
 		<p><button type="submit" class="seb-booking-button"><?php esc_html_e( 'Check your booking', 'simple-event-booking' ); ?></button></p>
 		<noscript><p><?php esc_html_e( 'Please turn on JavaScript to book.', 'simple-event-booking' ); ?></p></noscript>

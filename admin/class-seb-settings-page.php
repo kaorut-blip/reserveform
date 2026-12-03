@@ -136,6 +136,36 @@ final class SEB_Settings_Page {
 					</tr>
 				</table>
 
+				<h2><?php esc_html_e( 'Spam protection (Cloudflare Turnstile)', 'simple-event-booking' ); ?></h2>
+				<p>
+					<?php esc_html_e( 'Optional. Create a Turnstile widget in the Cloudflare dashboard and enter its keys. The booking form then shows a check that the visitor is not a program, and the browser connects to Cloudflare. Consider mentioning this in your privacy policy.', 'simple-event-booking' ); ?>
+				</p>
+				<p>
+					<strong>
+						<?php echo SEB_Settings::turnstile_enabled() ? esc_html__( 'Status: on', 'simple-event-booking' ) : esc_html__( 'Status: off (both keys are needed)', 'simple-event-booking' ); ?>
+					</strong>
+				</p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="seb-turnstile-site-key"><?php esc_html_e( 'Site key', 'simple-event-booking' ); ?></label></th>
+						<td><input type="text" id="seb-turnstile-site-key" name="seb_settings[turnstile_site_key]" class="regular-text code" autocomplete="off" value="<?php echo esc_attr( $settings['turnstile_site_key'] ); ?>"></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="seb-turnstile-secret-key"><?php esc_html_e( 'Secret key', 'simple-event-booking' ); ?></label></th>
+						<td>
+							<?php $seb_has_secret = '' !== SEB_Settings::get()['turnstile_secret_key']; ?>
+							<input type="password" id="seb-turnstile-secret-key" name="seb_settings[turnstile_secret_key]" class="regular-text code" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( $seb_has_secret ? __( 'Saved (enter only to change it)', 'simple-event-booking' ) : '' ); ?>">
+							<p class="description"><?php esc_html_e( 'The saved secret key is not shown.', 'simple-event-booking' ); ?></p>
+						</td>
+					</tr>
+					<?php if ( $seb_has_secret || '' !== $settings['turnstile_site_key'] ) : ?>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Turn off', 'simple-event-booking' ); ?></th>
+							<td><label><input type="checkbox" name="seb_settings[turnstile_clear]" value="1"> <?php esc_html_e( 'Stop using Turnstile and delete both keys', 'simple-event-booking' ); ?></label></td>
+						</tr>
+					<?php endif; ?>
+				</table>
+
 				<h2><?php esc_html_e( 'Email templates', 'simple-event-booking' ); ?></h2>
 				<p><?php esc_html_e( 'These words in braces are replaced with the booking details. To go back to the initial wording, empty both the subject and the body and save.', 'simple-event-booking' ); ?></p>
 				<table class="widefat striped seb-placeholders">
@@ -191,12 +221,13 @@ final class SEB_Settings_Page {
 		$saved  = SEB_Settings::get();
 		$values = array(
 			'settings'  => array(
-				'shop_name'  => $saved['shop_name'],
-				'shop_phone' => $saved['shop_phone'],
-				'from_name'  => $saved['from_name'],
-				'from_email' => $saved['from_email'],
-				'notify_to'  => implode( "\n", $saved['notify_to'] ),
-				'few_seats'  => (string) SEB_Settings::few_seats(),
+				'shop_name'          => $saved['shop_name'],
+				'shop_phone'         => $saved['shop_phone'],
+				'from_name'          => $saved['from_name'],
+				'from_email'         => $saved['from_email'],
+				'notify_to'          => implode( "\n", $saved['notify_to'] ),
+				'few_seats'          => (string) SEB_Settings::few_seats(),
+				'turnstile_site_key' => $saved['turnstile_site_key'],
 			),
 			'templates' => SEB_Mailer::get_templates(),
 		);
@@ -236,7 +267,7 @@ final class SEB_Settings_Page {
 			'templates' => array(),
 		);
 
-		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats' ) as $key ) {
+		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'turnstile_site_key' ) as $key ) {
 			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
 		}
 		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
@@ -287,13 +318,15 @@ final class SEB_Settings_Page {
 	 */
 	public static function error_messages( string $errors ): array {
 		$texts    = array(
-			'shop_name'  => __( 'Use up to 100 characters for the shop name.', 'simple-event-booking' ),
-			'shop_phone' => __( 'Enter the shop phone number, up to 100 characters.', 'simple-event-booking' ),
-			'from_name'  => __( 'Use up to 100 characters for the sender name.', 'simple-event-booking' ),
-			'from_email' => __( 'Enter a valid sender email address.', 'simple-event-booking' ),
+			'shop_name'            => __( 'Use up to 100 characters for the shop name.', 'simple-event-booking' ),
+			'shop_phone'           => __( 'Enter the shop phone number, up to 100 characters.', 'simple-event-booking' ),
+			'from_name'            => __( 'Use up to 100 characters for the sender name.', 'simple-event-booking' ),
+			'from_email'           => __( 'Enter a valid sender email address.', 'simple-event-booking' ),
 			/* translators: %d: most addresses. */
-			'notify_to'  => sprintf( __( 'Enter valid email addresses for notifications, up to %d.', 'simple-event-booking' ), SEB_Settings::MAX_NOTIFY ),
-			'few_seats'  => __( 'Enter a number from 1 to 99 for "few seats left".', 'simple-event-booking' ),
+			'notify_to'            => sprintf( __( 'Enter valid email addresses for notifications, up to %d.', 'simple-event-booking' ), SEB_Settings::MAX_NOTIFY ),
+			'few_seats'            => __( 'Enter a number from 1 to 99 for "few seats left".', 'simple-event-booking' ),
+			'turnstile_site_key'   => __( 'Enter the Turnstile site key as shown by Cloudflare (letters, numbers, "-" and "_").', 'simple-event-booking' ),
+			'turnstile_secret_key' => __( 'Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, "-" and "_").', 'simple-event-booking' ),
 		);
 		$reasons  = array(
 			/* translators: %d: most characters. */
