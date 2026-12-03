@@ -211,6 +211,7 @@ final class SEB_Install {
 				recipient varchar(255) NOT NULL DEFAULT '',
 				result varchar(10) NOT NULL,
 				error_message text DEFAULT NULL,
+				message text DEFAULT NULL,
 				sent_at datetime NOT NULL,
 				PRIMARY KEY  (id),
 				KEY booking_id (booking_id)

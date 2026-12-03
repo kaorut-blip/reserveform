@@ -29,6 +29,13 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	private $filters;
 
 	/**
+	 * Bookings on this page with an email that could not be sent.
+	 *
+	 * @var int[]
+	 */
+	private $failed_mail = array();
+
+	/**
 	 * Sets up the table.
 	 *
 	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from SEB_Booking_Query::sanitize_filters().
@@ -58,6 +65,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 
 		$result                = SEB_Booking_Query::find( $this->filters, $this->get_pagenum(), self::PER_PAGE, $orderby, $order );
 		$this->items           = $result['items'];
+		$this->failed_mail     = SEB_Mailer::failed_booking_ids( array_column( $this->items, 'id' ) );
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'name' );
 		$this->set_pagination_args(
 			array(
@@ -218,7 +226,12 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 			$html .= '<br><span class="seb-kana">' . esc_html( $item['name_kana'] ) . '</span>';
 		}
 
-		return $html . '<br><span class="seb-number">' . esc_html( $item['booking_number'] ) . '</span>';
+		$html .= '<br><span class="seb-number">' . esc_html( $item['booking_number'] ) . '</span>';
+		if ( in_array( (int) $item['id'], $this->failed_mail, true ) ) {
+			$html .= '<br><span class="seb-mail-failed">' . esc_html__( 'An email could not be sent', 'simple-event-booking' ) . '</span>';
+		}
+
+		return $html;
 	}
 
 	/**
