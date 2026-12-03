@@ -1,6 +1,6 @@
 <?php
 /**
- * Events list: the calendar shortcode of each event, and help on the shortcodes.
+ * Events list: the shared calendar shortcode and help on installing it.
  *
  * @package Simple_Event_Booking
  */
@@ -8,14 +8,14 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds a "Shortcode" column and a "Shortcodes" help tab to the "Booking Events" list.
+ * Shows how to install the main booking calendar on the "Booking Events" list.
  */
 final class SEB_Event_List {
 
 	/**
-	 * Column key.
+	 * Shortcode for all bookable events in one calendar.
 	 */
-	const COLUMN = 'seb_shortcode';
+	const MAIN_SHORTCODE = '[seb_calendar]';
 
 	/**
 	 * Help tab ID.
@@ -23,68 +23,33 @@ final class SEB_Event_List {
 	const HELP_TAB = 'seb-shortcodes';
 
 	/**
-	 * Hooks the column and the help tab.
+	 * Hooks the events list.
 	 *
 	 * @return void
 	 */
 	public static function init() {
-		add_filter( 'manage_' . SEB_Event_Type::POST_TYPE . '_posts_columns', array( __CLASS__, 'add_column' ) );
-		add_action( 'manage_' . SEB_Event_Type::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_column' ), 10, 2 );
 		add_action( 'load-edit.php', array( __CLASS__, 'load' ) );
 	}
 
 	/**
-	 * Shortcode of the calendar of one event.
+	 * Prints the shared shortcode above the events list.
 	 *
-	 * @param int $event_id Event ID.
-	 * @return string
-	 */
-	public static function shortcode( int $event_id ): string {
-		return sprintf( '[seb_calendar events="%d"]', $event_id );
-	}
-
-	/**
-	 * Adds the column after the title.
-	 *
-	 * @param array<string, string> $columns Columns.
-	 * @return array<string, string>
-	 */
-	public static function add_column( $columns ) {
-		$result = array();
-		foreach ( (array) $columns as $key => $label ) {
-			$result[ $key ] = $label;
-			if ( 'title' === $key ) {
-				$result[ self::COLUMN ] = __( 'Shortcode', 'simple-event-booking' );
-			}
-		}
-		if ( ! isset( $result[ self::COLUMN ] ) ) {
-			$result[ self::COLUMN ] = __( 'Shortcode', 'simple-event-booking' );
-		}
-
-		return $result;
-	}
-
-	/**
-	 * Prints the shortcode of an event.
-	 *
-	 * @param string $column  Column key.
-	 * @param int    $post_id Event ID.
 	 * @return void
 	 */
-	public static function render_column( $column, $post_id ) {
-		if ( self::COLUMN !== $column ) {
-			return;
-		}
-
-		printf(
-			'<code class="seb-shortcode" title="%1$s">%2$s</code>',
-			esc_attr__( 'Click to select, then copy it into a page.', 'simple-event-booking' ),
-			esc_html( self::shortcode( (int) $post_id ) )
-		);
+	public static function render_main_calendar() {
+		?>
+		<div class="notice notice-info seb-main-calendar">
+			<p>
+				<strong><?php esc_html_e( 'Main booking calendar', 'simple-event-booking' ); ?></strong>
+				<code class="seb-shortcode" title="<?php esc_attr_e( 'Click to select, then copy it into a page.', 'simple-event-booking' ); ?>"><?php echo esc_html( self::MAIN_SHORTCODE ); ?></code>
+			</p>
+			<p><?php esc_html_e( 'Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons.', 'simple-event-booking' ); ?></p>
+		</div>
+		<?php
 	}
 
 	/**
-	 * On the events list, adds the help tab and the style that selects a whole shortcode on click.
+	 * On the events list, adds the main calendar shortcode, help, and shortcode styles.
 	 *
 	 * @return void
 	 */
@@ -95,6 +60,7 @@ final class SEB_Event_List {
 		}
 
 		self::add_help_tab( $screen );
+		add_action( 'admin_notices', array( __CLASS__, 'render_main_calendar' ) );
 		add_action(
 			'admin_enqueue_scripts',
 			static function () {
@@ -111,11 +77,10 @@ final class SEB_Event_List {
 	 */
 	public static function add_help_tab( WP_Screen $screen ) {
 		$rows = array(
-			array( '[seb_calendar events="12"]', __( 'Calendar of one event. The "Shortcode" column shows it for each event.', 'simple-event-booking' ) ),
+			array( self::MAIN_SHORTCODE, __( 'Calendar of every published event that can take bookings.', 'simple-event-booking' ) ),
 			array( '[seb_calendar events="12,15"]', __( 'Calendar of several events, colored by event. Separate the event IDs with commas.', 'simple-event-booking' ) ),
-			array( '[seb_calendar]', __( 'Calendar of every published event that can take bookings.', 'simple-event-booking' ) ),
 			array( '[seb_booking_form]', __( 'Booking form. Put it on the same page as the calendar, or on its own page.', 'simple-event-booking' ) ),
-			array( '[seb_calendar events="12" form="34"]', __( 'When the booking form is on another page, give that page\'s ID as "form". Without it, the form is expected on the same page as the calendar.', 'simple-event-booking' ) ),
+			array( '[seb_calendar form="34"]', __( 'When the booking form is on another page, give that page\'s ID as "form". Without it, the form is expected on the same page as the calendar.', 'simple-event-booking' ) ),
 		);
 
 		$html = '<p>' . esc_html__( 'Put these shortcodes in a page (for example in a "Shortcode" block) to show the calendar and the booking form.', 'simple-event-booking' ) . '</p><dl>';

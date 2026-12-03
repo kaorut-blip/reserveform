@@ -225,6 +225,27 @@ class SEB_Calendar_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Two events at the same time appear together with independent availability.
+	 */
+	public function test_main_calendar_combines_events() {
+		$other = $this->create_event( 'Other' );
+		$this->create_event( 'Draft', 'draft' );
+		$this->add_booking( '2027-01-10', 5 );
+
+		$config = $this->get_config( do_shortcode( '[seb_calendar]' ) );
+		$data   = SEB_Rest::build_month(
+			$config['events'],
+			SEB_Schedule::parse_date( '2027-01-01' ),
+			new DateTimeImmutable( '2027-01-05 10:00', wp_timezone() )
+		);
+
+		$sessions = $data['days'][9]['sessions'];
+		$this->assertSame( array( $other, $this->event_id ), array_column( $sessions, 'event' ) );
+		$this->assertSame( array( '11:00', '11:00' ), array_column( $sessions, 'time' ) );
+		$this->assertSame( array( 8, 3 ), array_column( $sessions, 'remaining' ) );
+	}
+
+	/**
 	 * Without a bookable event a short message is shown.
 	 */
 	public function test_shortcode_without_events() {
