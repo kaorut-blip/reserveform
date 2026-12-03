@@ -168,7 +168,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 		$notify = $mailer->get_sent( 1 );
 		$this->assertSame( 'admin@example.com', $mailer->get_recipient( 'to', 1 )->address );
 		$this->assertStringContainsString( 'Reply-To: customer@example.com', $notify->header );
-		$this->assertStringContainsString( "Remarks: Line 1\n  Line 2", $notify->body );
+		$this->assertStringContainsString( "Remarks: Line 1\n  Line 2", str_replace( "\r\n", "\n", $notify->body ) );
 		$this->assertStringContainsString( 'Phone number: 000-0000-0000', $notify->body );
 		$this->assertStringContainsString( 'I agree to the notes and the privacy policy.: Yes', $notify->body );
 		$this->assertFalse( $mailer->get_sent( 2 ) );
