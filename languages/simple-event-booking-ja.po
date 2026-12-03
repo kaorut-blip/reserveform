@@ -38,7 +38,7 @@ msgstr "表示"
 msgid "Add or remove closures in bulk"
 msgstr "休日の一括登録・解除"
 
-#: admin/class-seb-closures-page.php:153
+#: admin/class-seb-closures-page.php:153 templates/calendar.php:16
 msgid "&laquo; Previous month"
 msgstr "&laquo; 前の月"
 
@@ -47,7 +47,7 @@ msgctxt "closures calendar month"
 msgid "F Y"
 msgstr "Y年n月"
 
-#: admin/class-seb-closures-page.php:155
+#: admin/class-seb-closures-page.php:155 templates/calendar.php:18
 msgid "Next month &raquo;"
 msgstr "次の月 &raquo;"
 
@@ -65,7 +65,7 @@ msgid "%d event closed"
 msgid_plural "%d events closed"
 msgstr[0] "%d件のイベントが休日"
 
-#: admin/class-seb-closures-page.php:243
+#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:76
 msgid "Closed"
 msgstr "休日"
 
@@ -559,3 +559,53 @@ msgstr "ゴミ箱にイベントはありません。"
 msgctxt "User role"
 msgid "Booking Staff"
 msgstr "予約スタッフ"
+
+#: includes/class-seb-rest.php:92
+msgid "This month cannot be shown."
+msgstr "この月は表示できません。"
+
+#: includes/class-seb-rest.php:154
+msgctxt "booking calendar day"
+msgid "D, M j"
+msgstr "n月j日(D)"
+
+#: includes/class-seb-rest.php:162
+msgctxt "booking calendar month"
+msgid "F Y"
+msgstr "Y年n月"
+
+#: public/class-seb-shortcodes.php:58
+msgid "There are no events to book at the moment."
+msgstr "現在、予約できるイベントはありません。"
+
+#: public/class-seb-shortcodes.php:73 templates/calendar.php:34
+msgid "Available"
+msgstr "空きあり"
+
+#: public/class-seb-shortcodes.php:74 templates/calendar.php:35
+msgid "Few seats left"
+msgstr "残りわずか"
+
+#: public/class-seb-shortcodes.php:75 templates/calendar.php:36
+msgid "Full"
+msgstr "満席"
+
+#: public/class-seb-shortcodes.php:77
+msgid "Booking closed"
+msgstr "受付終了"
+
+#: public/class-seb-shortcodes.php:78
+msgid "There are no sessions this month."
+msgstr "この月に開催はありません。"
+
+#: public/class-seb-shortcodes.php:79
+msgid "The calendar could not be loaded. Please reload the page."
+msgstr "カレンダーを読み込めませんでした。ページを再読み込みしてください。"
+
+#: templates/calendar.php:31
+msgid "Please turn on JavaScript to see the booking calendar."
+msgstr "予約カレンダーを表示するには、JavaScriptを有効にしてください。"
+
+#: templates/calendar.php:37
+msgid "Closed or past the booking deadline"
+msgstr "休日・受付終了"

@@ -1,0 +1,211 @@
+/* Booking calendar. Narrow places (phones) show a list of dates instead of a grid. */
+.seb-calendar {
+	container-type: inline-size;
+	margin-block: 1.5em;
+}
+
+.seb-calendar[aria-busy="true"] .seb-calendar-days {
+	opacity: 0.5;
+}
+
+.seb-calendar ul,
+.seb-calendar ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.seb-calendar-nav {
+	align-items: center;
+	display: flex;
+	gap: 0.5em;
+	justify-content: space-between;
+}
+
+.seb-calendar .seb-calendar-month {
+	font-size: 1.25em;
+	font-weight: 700;
+	margin: 0;
+	text-align: center;
+}
+
+.seb-calendar-button {
+	background: #fff;
+	border: 1px solid #767676;
+	border-radius: 4px;
+	color: #1e1e1e;
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875em;
+	min-height: 44px;
+	padding: 0.25em 0.75em;
+}
+
+.seb-calendar-button:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+
+.seb-calendar .seb-calendar-events,
+.seb-calendar .seb-calendar-legend {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.875em;
+	gap: 0.25em 1.25em;
+	margin-block: 0.75em;
+}
+
+.seb-calendar-events li::before {
+	background: var(--seb-event-color);
+	border-radius: 2px;
+	content: "";
+	display: inline-block;
+	height: 0.8em;
+	margin-inline-end: 0.4em;
+	width: 0.8em;
+}
+
+.seb-calendar-weekdays {
+	display: none;
+}
+
+.seb-day {
+	position: relative;
+	border-top: 1px solid #ddd;
+	padding: 0.75em 0;
+}
+
+.seb-day.is-empty,
+.seb-day-number {
+	display: none;
+}
+
+.seb-day-date {
+	font-weight: 700;
+}
+
+.seb-day-holiday {
+	font-size: 0.8em;
+	margin-inline-start: 0.5em;
+}
+
+.seb-day.seb-weekday-0 .seb-day-date,
+.seb-day.is-holiday .seb-day-date,
+.seb-day-holiday,
+.seb-calendar-weekdays .seb-weekday-0 {
+	color: #b32d2e;
+}
+
+.seb-day.seb-weekday-6:not(.is-holiday) .seb-day-date,
+.seb-calendar-weekdays .seb-weekday-6 {
+	color: #135e96;
+}
+
+.seb-session {
+	align-items: center;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-inline-start: 5px solid var(--seb-event-color);
+	border-radius: 4px;
+	box-sizing: border-box;
+	color: #1e1e1e;
+	display: flex;
+	gap: 0.5em;
+	margin-top: 0.4em;
+	min-height: 44px;
+	padding: 0.25em 0.6em;
+	text-decoration: none;
+}
+
+a.seb-session:hover,
+a.seb-session:focus-visible {
+	background: #f0f6fc;
+	border-color: var(--seb-event-color);
+	color: #1e1e1e;
+}
+
+span.seb-session {
+	background: #f0f0f1;
+	color: #646970;
+}
+
+.seb-session-time {
+	font-weight: 700;
+}
+
+.seb-session-event {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.seb-session-status {
+	font-size: 0.8em;
+	white-space: nowrap;
+}
+
+@container (min-width: 600px) {
+	.seb-calendar-weekdays,
+	.seb-calendar .seb-calendar-days {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+
+	.seb-calendar-weekdays {
+		font-size: 0.875em;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.seb-calendar .seb-calendar-days {
+		border-left: 1px solid #ddd;
+		border-top: 1px solid #ddd;
+	}
+
+	.seb-day,
+	.seb-day.is-empty {
+		border-bottom: 1px solid #ddd;
+		border-right: 1px solid #ddd;
+		border-top: 0;
+		display: block;
+		min-height: 5.5em;
+		padding: 0.3em;
+	}
+
+	.seb-day:first-child {
+		grid-column-start: var(--seb-first-column);
+	}
+
+	.seb-day.is-today {
+		background: #fcf9e8;
+	}
+
+	.seb-day-number {
+		display: inline;
+	}
+
+	.seb-day-holiday {
+		font-size: 0.7em;
+		margin-inline-start: 0.25em;
+	}
+
+	.seb-session {
+		font-size: 0.8em;
+		gap: 0.25em;
+		justify-content: space-between;
+		min-height: 32px;
+		padding: 0.2em 0.35em;
+	}
+
+	/* The grid has no room for these; they stay available to screen readers. */
+	.seb-day-label,
+	.seb-session-event,
+	.seb-session-status {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+}
