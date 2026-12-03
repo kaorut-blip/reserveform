@@ -24,7 +24,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	/**
 	 * Current filters.
 	 *
-	 * @var array{status: string, event: int, from: string, to: string, search: string}
+	 * @var array{status: string, event: int, from: string, to: string, time: string, search: string}
 	 */
 	private $filters;
 
@@ -38,7 +38,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	/**
 	 * Sets up the table.
 	 *
-	 * @param array{status: string, event: int, from: string, to: string, search: string} $filters Filters from SEB_Booking_Query::sanitize_filters().
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from SEB_Booking_Query::sanitize_filters().
 	 */
 	public function __construct( array $filters ) {
 		parent::__construct(
@@ -143,7 +143,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Event and date filters above the table.
+	 * Event, date and start time filters above the table.
 	 *
 	 * @param string $which "top" or "bottom".
 	 * @return void
@@ -175,6 +175,8 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 			<input type="date" id="seb-filter-from" name="from" value="<?php echo esc_attr( $this->filters['from'] ); ?>">
 			<label for="seb-filter-to"><?php echo esc_html_x( 'to', 'date range', 'simple-event-booking' ); ?></label>
 			<input type="date" id="seb-filter-to" name="to" value="<?php echo esc_attr( $this->filters['to'] ); ?>">
+			<label for="seb-filter-time"><?php esc_html_e( 'Start time', 'simple-event-booking' ); ?></label>
+			<input type="time" id="seb-filter-time" name="time" value="<?php echo esc_attr( $this->filters['time'] ); ?>">
 			<?php submit_button( __( 'Filter', 'simple-event-booking' ), '', 'seb_filter', false ); ?>
 		</div>
 		<?php
