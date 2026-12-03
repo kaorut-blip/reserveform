@@ -32,7 +32,7 @@ final class SEB_Bookings_Page {
 	const BULK_APPROVE = 'seb_approve';
 
 	/**
-	 * admin-post.php action that opens a booking (see open_url()).
+	 * Action for admin-post.php that opens a booking (see open_url()).
 	 */
 	const OPEN_ACTION = 'seb_open_booking';
 
