@@ -68,6 +68,7 @@ final class SEB_Form_Fields_Page {
 
 		wp_enqueue_style( 'seb-event-edit', plugins_url( 'admin/css/seb-event-edit.css', SEB_PLUGIN_FILE ), array(), SEB_VERSION );
 		wp_enqueue_script( 'seb-event-edit', plugins_url( 'admin/js/seb-event-edit.js', SEB_PLUGIN_FILE ), array(), SEB_VERSION, true );
+		SEB_Event_List::enqueue_copy();
 	}
 
 	/**
@@ -86,7 +87,7 @@ final class SEB_Form_Fields_Page {
 			<div class="notice notice-info inline">
 				<p>
 					<strong><?php esc_html_e( 'Booking form shortcode', 'simple-event-booking' ); ?></strong>
-					<code class="seb-shortcode" title="<?php esc_attr_e( 'Click to select, then copy it into a page.', 'simple-event-booking' ); ?>">[seb_booking_form]</code>
+					<?php echo SEB_Event_List::copy_field( '[seb_booking_form]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in copy_field(). ?>
 				</p>
 				<p><?php esc_html_e( 'Paste this shortcode below the calendar to show the form on the same page. If the form is on a separate page, set the calendar\'s form attribute to that page\'s ID.', 'simple-event-booking' ); ?></p>
 			</div>
