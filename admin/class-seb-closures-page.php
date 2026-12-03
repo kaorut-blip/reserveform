@@ -8,14 +8,19 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * "Event Booking → Closures" screen for administrators and booking staff.
+ * "Booking Events → Closures" screen for administrators.
  */
 final class SEB_Closures_Page {
 
 	/**
-	 * Menu slug of the screen (also the parent menu for staff screens).
+	 * Menu slug.
 	 */
 	const SLUG = 'seb-closures';
+
+	/**
+	 * Capability: the "Booking Events" menu is for administrators only.
+	 */
+	const CAPABILITY = 'manage_options';
 
 	/**
 	 * Form action (admin-post.php) and nonce action for toggling one date.
@@ -40,25 +45,16 @@ final class SEB_Closures_Page {
 	}
 
 	/**
-	 * Adds the "Event Booking" menu with the Closures screen.
+	 * Adds the Closures screen under "Booking Events".
 	 *
 	 * @return void
 	 */
 	public static function add_menu() {
-		add_menu_page(
-			__( 'Closures', 'simple-event-booking' ),
-			__( 'Closures', 'simple-event-booking' ),
-			SEB_Install::CAP_MANAGE_BOOKINGS,
-			self::SLUG,
-			array( __CLASS__, 'render' ),
-			'dashicons-calendar',
-			26
-		);
 		add_submenu_page(
-			self::SLUG,
+			SEB_Event_Type::MENU_SLUG,
 			__( 'Closures', 'simple-event-booking' ),
 			__( 'Closures', 'simple-event-booking' ),
-			SEB_Install::CAP_MANAGE_BOOKINGS,
+			self::CAPABILITY,
 			self::SLUG,
 			array( __CLASS__, 'render' )
 		);
@@ -71,7 +67,7 @@ final class SEB_Closures_Page {
 	 * @return void
 	 */
 	public static function enqueue_assets( $hook_suffix ) {
-		if ( 'toplevel_page_' . self::SLUG !== $hook_suffix ) {
+		if ( SEB_Event_Type::POST_TYPE . '_page_' . self::SLUG !== $hook_suffix ) {
 			return;
 		}
 
@@ -84,7 +80,7 @@ final class SEB_Closures_Page {
 	 * @return void
 	 */
 	public static function render() {
-		if ( ! current_user_can( SEB_Install::CAP_MANAGE_BOOKINGS ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
 
@@ -107,6 +103,7 @@ final class SEB_Closures_Page {
 			<?php self::render_message( $message, $count, $selected ); ?>
 
 			<form method="get" class="seb-closures-filter">
+				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 				<label for="seb-closures-target"><?php esc_html_e( 'Target', 'simple-event-booking' ); ?></label>
 				<?php self::render_target_select( 'seb-closures-target', 'target', $target, $events ); ?>
@@ -417,7 +414,7 @@ final class SEB_Closures_Page {
 		self::verify_request( self::TOGGLE_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
 		$args = self::process_toggle( wp_unslash( $_POST ) );
-		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=' . self::SLUG ) ) );
+		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
 		exit;
 	}
 
@@ -430,7 +427,7 @@ final class SEB_Closures_Page {
 		self::verify_request( self::BULK_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
 		$args = self::process_bulk( wp_unslash( $_POST ) );
-		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=' . self::SLUG ) ) );
+		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
 		exit;
 	}
 
@@ -441,7 +438,7 @@ final class SEB_Closures_Page {
 	 * @return void
 	 */
 	public static function verify_request( string $action ) {
-		if ( ! current_user_can( SEB_Install::CAP_MANAGE_BOOKINGS ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change closures.', 'simple-event-booking' ), 403 );
 		}
 		check_admin_referer( $action );
@@ -561,7 +558,7 @@ final class SEB_Closures_Page {
 				'page'   => self::SLUG,
 				'target' => null === $event_id ? 'all' : $event_id,
 			),
-			admin_url( 'admin.php' )
+			admin_url( SEB_Event_Type::MENU_SLUG )
 		);
 	}
 }

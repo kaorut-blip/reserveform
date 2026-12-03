@@ -16,143 +16,143 @@ msgstr ""
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:49 admin/class-seb-closures-page.php:50 admin/class-seb-closures-page.php:59 admin/class-seb-closures-page.php:60 admin/class-seb-closures-page.php:105
+#: admin/class-seb-closures-page.php:55 admin/class-seb-closures-page.php:56 admin/class-seb-closures-page.php:101
 msgid "Closures"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:111 admin/class-seb-closures-page.php:293
+#: admin/class-seb-closures-page.php:108 admin/class-seb-closures-page.php:290
 msgid "Target"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:113
+#: admin/class-seb-closures-page.php:110
 msgid "Month"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:115 admin/class-seb-holidays-page.php:137
+#: admin/class-seb-closures-page.php:112 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:120
+#: admin/class-seb-closures-page.php:117
 msgid "Add or remove closures in bulk"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:156
+#: admin/class-seb-closures-page.php:153
 msgid "&laquo; Previous month"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:157
+#: admin/class-seb-closures-page.php:154
 msgctxt "closures calendar month"
 msgid "F Y"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:158
+#: admin/class-seb-closures-page.php:155
 msgid "Next month &raquo;"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:161
+#: admin/class-seb-closures-page.php:158
 msgid "Click a date to switch it between open and closed for the selected target."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:232 admin/class-seb-closures-page.php:243
+#: admin/class-seb-closures-page.php:229 admin/class-seb-closures-page.php:240
 msgid "Closed (all events)"
 msgstr ""
 
 #. translators: %d: number of events
-#: admin/class-seb-closures-page.php:235
+#: admin/class-seb-closures-page.php:232
 msgid "%d event closed"
 msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:246
+#: admin/class-seb-closures-page.php:243
 msgid "Closed"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:297 admin/class-seb-schedule-meta-box.php:75
+#: admin/class-seb-closures-page.php:294 admin/class-seb-schedule-meta-box.php:75
 msgid "Period"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:301 admin/class-seb-schedule-meta-box.php:138
+#: admin/class-seb-closures-page.php:298 admin/class-seb-schedule-meta-box.php:138
 msgid "To"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:302
+#: admin/class-seb-closures-page.php:299
 msgid "Up to 366 days."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:306 admin/class-seb-closures-page.php:309 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
+#: admin/class-seb-closures-page.php:303 admin/class-seb-closures-page.php:306 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
 msgid "Days"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:314
+#: admin/class-seb-closures-page.php:311
 msgid "Leave all unchecked to apply to every day in the period. \"Holiday\" means the public holidays in the holiday list."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:318
+#: admin/class-seb-closures-page.php:315
 msgid "Reason (optional)"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:322
+#: admin/class-seb-closures-page.php:319
 msgid "Action"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:325
+#: admin/class-seb-closures-page.php:322
 msgid "Close these days"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:326
+#: admin/class-seb-closures-page.php:323
 msgid "Open these days (remove closures)"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:331
+#: admin/class-seb-closures-page.php:328
 msgid "Apply"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:348
+#: admin/class-seb-closures-page.php:345
 msgid "All events"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:351
+#: admin/class-seb-closures-page.php:348
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:373
+#: admin/class-seb-closures-page.php:370
 msgid "%s is now closed."
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:378
+#: admin/class-seb-closures-page.php:375
 msgid "%s is now open."
 msgstr ""
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:383
+#: admin/class-seb-closures-page.php:380
 msgid "Closed %d day."
 msgid_plural "Closed %d days."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:388
+#: admin/class-seb-closures-page.php:385
 msgid "Opened %d day."
 msgid_plural "Opened %d days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:392
+#: admin/class-seb-closures-page.php:389
 msgid "Enter a valid period. The start date must not be after the end date."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:396
+#: admin/class-seb-closures-page.php:393
 msgid "The period can be up to 366 days."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:400
+#: admin/class-seb-closures-page.php:397
 msgid "The selected event was not found."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:445
+#: admin/class-seb-closures-page.php:442
 msgid "Sorry, you are not allowed to change closures."
 msgstr ""
 
@@ -200,7 +200,7 @@ msgstr ""
 msgid "People categories and prices"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:179
+#: admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
 msgid "Name"
 msgstr ""
 
@@ -212,7 +212,7 @@ msgstr ""
 msgid "Counts toward capacity"
 msgstr ""
 
-#: admin/class-seb-event-meta-box.php:134 admin/class-seb-holidays-page.php:151 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
+#: admin/class-seb-event-meta-box.php:134 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
 msgid "Actions"
 msgstr ""
 
@@ -312,91 +312,91 @@ msgstr ""
 msgid "Holiday list"
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:131
+#: admin/class-seb-holidays-page.php:132
 msgid "Year"
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:141
+#: admin/class-seb-holidays-page.php:142
 msgid "No holidays are registered for this year."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:149 admin/class-seb-holidays-page.php:177 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179
+#: admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179
 msgid "Date"
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:161
+#: admin/class-seb-holidays-page.php:162
 msgid "Delete"
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:172
+#: admin/class-seb-holidays-page.php:173
 msgid "Add or rename a holiday"
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:181
+#: admin/class-seb-holidays-page.php:182
 msgid "Save"
 msgstr ""
 
 #. translators: 1: number of holidays, 2: first year, 3: last year
-#: admin/class-seb-holidays-page.php:221
+#: admin/class-seb-holidays-page.php:222
 msgid "Imported %1$d holiday for %2$d-%3$d."
 msgid_plural "Imported %1$d holidays for %2$d-%3$d."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of lines, 2: line numbers such as "3,7"
-#: admin/class-seb-holidays-page.php:235
+#: admin/class-seb-holidays-page.php:236
 msgid "Skipped %1$d line that could not be read (line %2$s)."
 msgid_plural "Skipped %1$d lines that could not be read (lines %2$s)."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date
-#: admin/class-seb-holidays-page.php:244
+#: admin/class-seb-holidays-page.php:245
 msgid "The holiday on %s was saved."
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-seb-holidays-page.php:247
+#: admin/class-seb-holidays-page.php:248
 msgid "The holiday on %s was deleted."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:249
+#: admin/class-seb-holidays-page.php:250
 msgid "That holiday was not found."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:251
+#: admin/class-seb-holidays-page.php:252
 msgid "The file could not be read. Save it as a Shift_JIS or UTF-8 CSV file."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:253
+#: admin/class-seb-holidays-page.php:254
 msgid "No holidays were found in the file. Nothing was changed."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:255
+#: admin/class-seb-holidays-page.php:256
 msgid "Choose a CSV file."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:257
+#: admin/class-seb-holidays-page.php:258
 msgid "The file is too large. Files up to 1 MB can be imported."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:259
+#: admin/class-seb-holidays-page.php:260
 msgid "Choose a file with the .csv extension."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:261
+#: admin/class-seb-holidays-page.php:262
 msgid "The file could not be uploaded. Please try again."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:263 admin/class-seb-schedule-meta-box.php:294
+#: admin/class-seb-holidays-page.php:264 admin/class-seb-schedule-meta-box.php:294
 msgid "Enter a valid date."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:265
+#: admin/class-seb-holidays-page.php:266
 msgid "Enter a name."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:319
+#: admin/class-seb-holidays-page.php:320
 msgid "Sorry, you are not allowed to change holidays."
 msgstr ""
 
@@ -510,51 +510,51 @@ msgstr ""
 msgid "Date change row %1$d: %2$s"
 msgstr ""
 
-#: includes/class-seb-event-type.php:56
+#: includes/class-seb-event-type.php:61
 msgctxt "post type general name"
 msgid "Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:57
+#: includes/class-seb-event-type.php:62
 msgctxt "post type singular name"
 msgid "Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:58
+#: includes/class-seb-event-type.php:63
 msgctxt "admin menu"
 msgid "Booking Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:59
+#: includes/class-seb-event-type.php:64
 msgctxt "event"
 msgid "Add New"
 msgstr ""
 
-#: includes/class-seb-event-type.php:60
+#: includes/class-seb-event-type.php:65
 msgid "Add New Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:61
+#: includes/class-seb-event-type.php:66
 msgid "Edit Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:62
+#: includes/class-seb-event-type.php:67
 msgid "New Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:63
+#: includes/class-seb-event-type.php:68
 msgid "All Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:64
+#: includes/class-seb-event-type.php:69
 msgid "Search Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:65
+#: includes/class-seb-event-type.php:70
 msgid "No events found."
 msgstr ""
 
-#: includes/class-seb-event-type.php:66
+#: includes/class-seb-event-type.php:71
 msgid "No events found in Trash."
 msgstr ""
 

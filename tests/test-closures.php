@@ -338,15 +338,14 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Booking staff may change closures; subscribers may not; a nonce is required.
+	 * Administrators may change closures; booking staff may not; a nonce is required.
 	 */
 	public function test_verify_request_permissions() {
-		$staff = self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) );
-		wp_set_current_user( $staff );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( SEB_Closures_Page::TOGGLE_ACTION );
 
 		SEB_Closures_Page::verify_request( SEB_Closures_Page::TOGGLE_ACTION );
-		$this->assertTrue( true, 'Staff with a valid nonce passes.' );
+		$this->assertTrue( true, 'An administrator with a valid nonce passes.' );
 
 		$_REQUEST['_wpnonce'] = 'invalid';
 		try {
@@ -356,8 +355,7 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 			$this->assertNotEmpty( $e->getMessage() );
 		}
 
-		$subscriber = self::factory()->user->create( array( 'role' => 'subscriber' ) );
-		wp_set_current_user( $subscriber );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) ) );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( SEB_Closures_Page::TOGGLE_ACTION );
 
 		$this->expectException( WPDieException::class );
@@ -405,11 +403,10 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The screen renders for staff with the result message, and not for subscribers.
+	 * The screen renders for administrators with the result message, and not for booking staff.
 	 */
 	public function test_render_page() {
-		$staff = self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) );
-		wp_set_current_user( $staff );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET = array(
 			'month'       => '2027-01',
 			'target'      => (string) $this->event_id,
@@ -426,8 +423,11 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Test tour', $html );
 		$this->assertMatchesRegularExpression( '/<option value="' . $this->event_id . '"\s+selected/', $html );
 		$this->assertStringContainsString( 'name="action" value="seb_bulk_closures"', $html );
+		// The filter form stays on the screen under "Booking Events".
+		$this->assertStringContainsString( 'name="post_type" value="seb_event"', $html );
+		$this->assertMatchesRegularExpression( '/edit\.php\?post_type=seb_event&#038;page=seb-closures/', $html );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) ) );
 		ob_start();
 		SEB_Closures_Page::render();
 		$this->assertSame( '', ob_get_clean() );
