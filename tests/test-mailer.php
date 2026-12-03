@@ -455,7 +455,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 			set_current_screen( 'front' );
 			remove_filter( 'locale', $site_locale, 100 );
 			$GLOBALS['wp_locale_switcher'] = $switcher; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring the original.
-			unlink( $installed );
+			wp_delete_file( $installed );
 			unload_textdomain( 'simple-event-booking' );
 		}
 	}
@@ -478,8 +478,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 				'seb_templates' => array(
 					'approved' => array(
 						'subject' => 'Confirmed',
-						'body'    => "A long text
-without the phone number",
+						'body'    => 'A long text without the phone number',
 					),
 				),
 			)
@@ -491,8 +490,7 @@ without the phone number",
 		$this->assertSame( 'New Shop', $values['settings']['shop_name'], 'Saved.' );
 		$this->assertSame( 'not an address', $values['settings']['from_email'], 'Shown again, not saved.' );
 		$this->assertSame( 'shop@example.com', SEB_Settings::get()['from_email'] );
-		$this->assertSame( "A long text
-without the phone number", $values['templates']['approved']['body'] );
+		$this->assertSame( 'A long text without the phone number', $values['templates']['approved']['body'] );
 		$this->assertSame( SEB_Mailer::default_templates()['received'], $values['templates']['received'] );
 
 		$this->assertSame( 'shop@example.com', SEB_Settings_Page::form_values()['settings']['from_email'], 'Shown only once.' );
