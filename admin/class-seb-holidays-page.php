@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * "Event Booking → Holidays" screen for administrators.
+ * "Booking Events → Holidays" screen for administrators.
  */
 final class SEB_Holidays_Page {
 
@@ -48,7 +48,7 @@ final class SEB_Holidays_Page {
 	 * @return void
 	 */
 	public static function init() {
-		// After SEB_Closures_Page adds the parent menu.
+		// Listed after the Closures screen.
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 20 );
 		add_action( 'admin_post_' . self::IMPORT_ACTION, array( __CLASS__, 'handle_import' ) );
 		add_action( 'admin_post_' . self::ADD_ACTION, array( __CLASS__, 'handle_add' ) );
@@ -56,13 +56,13 @@ final class SEB_Holidays_Page {
 	}
 
 	/**
-	 * Adds the Holidays screen under "Event Booking".
+	 * Adds the Holidays screen under "Booking Events".
 	 *
 	 * @return void
 	 */
 	public static function add_menu() {
 		add_submenu_page(
-			SEB_Closures_Page::SLUG,
+			SEB_Event_Type::MENU_SLUG,
 			__( 'Holidays', 'simple-event-booking' ),
 			__( 'Holidays', 'simple-event-booking' ),
 			self::CAPABILITY,
@@ -127,6 +127,7 @@ final class SEB_Holidays_Page {
 
 			<h2><?php esc_html_e( 'Holiday list', 'simple-event-booking' ); ?></h2>
 			<form method="get">
+				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 				<label for="seb-holiday-year"><?php esc_html_e( 'Year', 'simple-event-booking' ); ?></label>
 				<select id="seb-holiday-year" name="year">
@@ -458,7 +459,7 @@ final class SEB_Holidays_Page {
 	 * @return void
 	 */
 	private static function redirect( array $args ) {
-		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=' . self::SLUG ) ) );
+		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
 		exit;
 	}
 }

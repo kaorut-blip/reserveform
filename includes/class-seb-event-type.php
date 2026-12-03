@@ -18,6 +18,11 @@ final class SEB_Event_Type {
 	const POST_TYPE = 'seb_event';
 
 	/**
+	 * Slug of the "Booking Events" admin menu, the parent of the other settings screens.
+	 */
+	const MENU_SLUG = 'edit.php?post_type=' . self::POST_TYPE;
+
+	/**
 	 * Prefix for the event settings meta keys (e.g. `_seb_capacity`).
 	 */
 	const META_PREFIX = '_seb_';
