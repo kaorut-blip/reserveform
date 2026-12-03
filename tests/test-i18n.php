@@ -55,6 +55,21 @@ class SEB_I18n_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Email placeholders have Japanese names, and the Japanese templates use them.
+	 */
+	public function test_mail_placeholders() {
+		$this->assertSame( '{店舗電話番号}', SEB_Mailer::tag( 'shop_phone' ) );
+		$this->assertSame( '山田 様 / 山田', SEB_Mailer::merge( '{氏名} 様 / {name}', array( 'name' => '山田' ) ) );
+
+		$templates = SEB_Mailer::default_templates();
+		$this->assertStringContainsString( '{店舗電話番号}', $templates['approved']['body'] );
+		$this->assertSame( array(), SEB_Mailer::sanitize_templates( $templates )['errors'] );
+		foreach ( $templates as $template ) {
+			$this->assertDoesNotMatchRegularExpression( '/\{[a-z_]+\}/', $template['subject'] . $template['body'], 'Japanese templates use Japanese placeholders.' );
+		}
+	}
+
+	/**
 	 * The staff role is stored in English and shown in Japanese on the users screen.
 	 */
 	public function test_staff_role_name() {

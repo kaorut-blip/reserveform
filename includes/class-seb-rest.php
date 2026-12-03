@@ -272,7 +272,7 @@ final class SEB_Rest {
 	 * @return string
 	 */
 	public static function display_status( array $session ): string {
-		if ( SEB_Schedule::STATUS_AVAILABLE === $session['status'] && $session['remaining'] <= (int) get_option( self::FEW_SEATS_OPTION, self::DEFAULT_FEW_SEATS ) ) {
+		if ( SEB_Schedule::STATUS_AVAILABLE === $session['status'] && $session['remaining'] <= SEB_Settings::few_seats() ) {
 			return 'few';
 		}
 

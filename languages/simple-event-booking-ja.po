@@ -203,7 +203,7 @@ msgstr "人数区分と料金"
 msgid "Name"
 msgstr "名称"
 
-#: admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:124
+#: admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:193 includes/class-seb-mailer.php:322
 msgid "Price"
 msgstr "料金"
 
@@ -315,7 +315,7 @@ msgstr "項目を追加"
 msgid "The name and email address are always shown and required, because confirmation emails need them."
 msgstr "氏名とメールアドレスは確定メールに必要なため、常に表示・必須になります。"
 
-#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182
+#: admin/class-seb-form-fields-page.php:113 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:178
 msgid "Save"
 msgstr "保存"
 
@@ -420,7 +420,7 @@ msgstr "年"
 msgid "No holidays are registered for this year."
 msgstr "この年の祝日は登録されていません。"
 
-#: admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179
+#: admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:104
 msgid "Date"
 msgstr "日付"
 
@@ -526,7 +526,7 @@ msgstr "日付ごとの変更（個別上書き）"
 msgid "Add an extra session or stop a session on one date. Only today and later are shown."
 msgstr "特定の日だけ回を追加・停止します。今日以降の分だけを表示しています。"
 
-#: admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182
+#: admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:105
 msgid "Start time"
 msgstr "開始時刻"
 
@@ -604,77 +604,221 @@ msgstr "スケジュールルール %1$d行目：%2$s"
 msgid "Date change row %1$d: %2$s"
 msgstr "日付ごとの変更 %1$d行目：%2$s"
 
-#: includes/class-seb-booking.php:76
+#: admin/class-seb-settings-page.php:49 admin/class-seb-settings-page.php:50 admin/class-seb-settings-page.php:71
+msgid "Settings"
+msgstr "設定"
+
+#: admin/class-seb-settings-page.php:78
+msgid "Shop"
+msgstr "店舗"
+
+#: admin/class-seb-settings-page.php:81 includes/class-seb-mailer.php:109
+msgid "Shop name"
+msgstr "店舗名"
+
+#: admin/class-seb-settings-page.php:84
+msgid "Used in emails. If empty, the site title is used."
+msgstr "メールに記載します。空欄のときはサイトのタイトルを使います。"
+
+#: admin/class-seb-settings-page.php:88 includes/class-seb-mailer.php:110
+msgid "Shop phone number"
+msgstr "店舗の電話番号"
+
+#: admin/class-seb-settings-page.php:91
+msgid "Required. Customers call this number to cancel, so it is written in the confirmation email."
+msgstr "必須です。キャンセルのご連絡先として、確定メールに記載します。"
+
+#: admin/class-seb-settings-page.php:96
+msgid "Sending emails"
+msgstr "メールの送信"
+
+#: admin/class-seb-settings-page.php:99
+msgid "Sender name"
+msgstr "差出人名"
+
+#: admin/class-seb-settings-page.php:103
+msgid "Sender email address"
+msgstr "差出人メールアドレス"
+
+#: admin/class-seb-settings-page.php:106
+msgid "If empty, the WordPress default is used. An SMTP plugin may replace the sender."
+msgstr "空欄のときは WordPress の初期値を使います。SMTPプラグインの設定で差出人が置き換わる場合があります。"
+
+#: admin/class-seb-settings-page.php:110
+msgid "New booking notifications to"
+msgstr "新着予約の通知先"
+
+#. translators: 1: most addresses, 2: administration email address.
+#: admin/class-seb-settings-page.php:117
+msgid "One email address per line, up to %1$d. If empty, notifications go to %2$s."
+msgstr "1行に1つずつ、%1$d件まで入力できます。空欄のときは %2$s に送ります。"
+
+#: admin/class-seb-settings-page.php:127
+msgid "Calendar"
+msgstr "カレンダー"
+
+#: admin/class-seb-settings-page.php:130
+msgid "\"Few seats left\" at"
+msgstr "「残りわずか」の表示"
+
+#: admin/class-seb-settings-page.php:133
+msgid "seats or fewer"
+msgstr "席以下"
+
+#: admin/class-seb-settings-page.php:138
+msgid "Email templates"
+msgstr "メールの文面"
+
+#: admin/class-seb-settings-page.php:139
+msgid "These words in braces are replaced with the booking details. To go back to the initial wording, empty both the subject and the body and save."
+msgstr "{ } で囲んだ言葉は、予約の内容に置き換わります。初期の文面に戻すには、件名と本文を両方とも空にして保存してください。"
+
+#: admin/class-seb-settings-page.php:155
+msgid "Subject"
+msgstr "件名"
+
+#: admin/class-seb-settings-page.php:159
+msgid "Body"
+msgstr "本文"
+
+#. translators: %s: placeholder for the shop phone number.
+#: admin/class-seb-settings-page.php:167
+msgid "Must include %s, so customers know whom to call to cancel."
+msgstr "キャンセルのご連絡先がわかるよう、%s を必ず入れてください。"
+
+#: admin/class-seb-settings-page.php:197
+msgid "The settings were saved."
+msgstr "設定を保存しました。"
+
+#: admin/class-seb-settings-page.php:200
+msgid "Some items were not saved and kept their previous values."
+msgstr "保存できなかった項目があります。これらの項目は以前の値のままです。"
+
+#: admin/class-seb-settings-page.php:206
+msgid "Enter the shop phone number. It is written in the confirmation email."
+msgstr "店舗の電話番号を入力してください。確定メールに記載します。"
+
+#: admin/class-seb-settings-page.php:218
+msgid "Use up to 100 characters for the shop name."
+msgstr "店舗名は100文字以内で入力してください。"
+
+#: admin/class-seb-settings-page.php:219
+msgid "Enter the shop phone number, up to 100 characters."
+msgstr "店舗の電話番号を100文字以内で入力してください。"
+
+#: admin/class-seb-settings-page.php:220
+msgid "Use up to 100 characters for the sender name."
+msgstr "差出人名は100文字以内で入力してください。"
+
+#: admin/class-seb-settings-page.php:221
+msgid "Enter a valid sender email address."
+msgstr "差出人メールアドレスを正しく入力してください。"
+
+#. translators: %d: most addresses.
+#: admin/class-seb-settings-page.php:223
+msgid "Enter valid email addresses for notifications, up to %d."
+msgstr "通知先のメールアドレスを正しく入力してください（%d件まで）。"
+
+#: admin/class-seb-settings-page.php:224
+msgid "Enter a number from 1 to 99 for \"few seats left\"."
+msgstr "「残りわずか」の席数は1〜99で入力してください。"
+
+#. translators: %d: most characters.
+#: admin/class-seb-settings-page.php:228
+msgid "Enter a subject of up to %d characters."
+msgstr "件名を%d文字以内で入力してください。"
+
+#. translators: %s: most characters.
+#: admin/class-seb-settings-page.php:230
+msgid "Enter a body of up to %s characters."
+msgstr "本文を%s文字以内で入力してください。"
+
+#. translators: %s: placeholder for the shop phone number.
+#: admin/class-seb-settings-page.php:232
+msgid "Include %s in the body, so customers know whom to call to cancel."
+msgstr "キャンセルのご連絡先がわかるよう、本文に %s を入れてください。"
+
+#. translators: 1: kind of email, 2: reason.
+#. translators: 1: item such as "Full name", 2: answer.
+#: admin/class-seb-settings-page.php:246 includes/class-seb-mailer.php:341
+msgid "%1$s: %2$s"
+msgstr "%1$s：%2$s"
+
+#: admin/class-seb-settings-page.php:273
+msgid "Sorry, you are not allowed to change the settings."
+msgstr "設定を変更する権限がありません。"
+
+#: includes/class-seb-booking.php:77
 msgid "The site is busy. Please try again in a moment."
 msgstr "ただいま混み合っています。少し待ってから、もう一度お試しください。"
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:116
+#: includes/class-seb-booking.php:146
 msgid "%1$s: %2$d"
 msgstr "%1$s：%2$d名"
 
-#: includes/class-seb-booking.php:121
+#: includes/class-seb-booking.php:190 includes/class-seb-mailer.php:319
 msgid "Event"
 msgstr "イベント"
 
-#: includes/class-seb-booking.php:122
+#: includes/class-seb-booking.php:191 includes/class-seb-mailer.php:320
 msgid "Date and time"
 msgstr "日時"
 
-#: includes/class-seb-booking.php:123 templates/booking-form.php:46
+#: includes/class-seb-booking.php:192 includes/class-seb-mailer.php:321 templates/booking-form.php:46
 msgid "Number of people"
 msgstr "人数"
 
-#: includes/class-seb-booking.php:129
+#: includes/class-seb-booking.php:198 includes/class-seb-mailer.php:331
 msgid "No"
 msgstr "いいえ"
 
-#: includes/class-seb-booking.php:129
+#: includes/class-seb-booking.php:198 includes/class-seb-mailer.php:331
 msgid "Yes"
 msgstr "はい"
 
-#: includes/class-seb-booking.php:148
+#: includes/class-seb-booking.php:217
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr "申し訳ありません。この回は満席になりました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:150
+#: includes/class-seb-booking.php:219
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr "この回の受付は終了しました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:152
+#: includes/class-seb-booking.php:221
 msgid "This session is not available. Please choose another date or time."
 msgstr "この回は予約できません。別の日時をお選びください。"
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:164
+#: includes/class-seb-booking.php:233
 msgid "%s yen"
 msgstr "%s円"
 
-#: includes/class-seb-booking.php:204
+#: includes/class-seb-booking.php:285
 msgid "Please check the highlighted fields."
 msgstr "入力内容をご確認ください。"
 
-#: includes/class-seb-booking.php:244
+#: includes/class-seb-booking.php:325
 msgid "Enter the number of people as a number."
 msgstr "人数は数字で入力してください。"
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:263
+#: includes/class-seb-booking.php:344
 msgid "Enter at least 1 person for: %s"
 msgstr "1名以上入力してください：%s"
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:266
+#: includes/class-seb-booking.php:347
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr "こちらから予約できるのは%d名までです。それより多い場合はお問い合わせください。"
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:292
+#: includes/class-seb-booking.php:373
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] "この回の残りは%d席です。"
 
-#: includes/class-seb-booking.php:347 includes/class-seb-rest.php:150
+#: includes/class-seb-booking.php:428 includes/class-seb-rest.php:150
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
@@ -771,6 +915,171 @@ msgstr "選択肢から選んでください。"
 msgctxt "User role"
 msgid "Booking Staff"
 msgstr "予約スタッフ"
+
+#: includes/class-seb-mailer.php:64
+msgid "Booking received (to the customer)"
+msgstr "受付（お客様へ）"
+
+#: includes/class-seb-mailer.php:65
+msgid "New booking (to the shop)"
+msgstr "新着通知（店舗へ）"
+
+#: includes/class-seb-mailer.php:66
+msgid "Booking confirmed (to the customer)"
+msgstr "確定（お客様へ）"
+
+#: includes/class-seb-mailer.php:67
+msgid "Booking declined (to the customer)"
+msgstr "お断り（お客様へ）"
+
+#: includes/class-seb-mailer.php:68
+msgid "Booking cancelled (to the customer)"
+msgstr "キャンセル（お客様へ）"
+
+#: includes/class-seb-mailer.php:79
+msgctxt "mail placeholder"
+msgid "name"
+msgstr "氏名"
+
+#: includes/class-seb-mailer.php:80
+msgctxt "mail placeholder"
+msgid "event"
+msgstr "イベント名"
+
+#: includes/class-seb-mailer.php:81
+msgctxt "mail placeholder"
+msgid "date"
+msgstr "日付"
+
+#: includes/class-seb-mailer.php:82
+msgctxt "mail placeholder"
+msgid "time"
+msgstr "開始時間"
+
+#: includes/class-seb-mailer.php:83
+msgctxt "mail placeholder"
+msgid "people"
+msgstr "人数"
+
+#: includes/class-seb-mailer.php:84
+msgctxt "mail placeholder"
+msgid "price"
+msgstr "料金"
+
+#: includes/class-seb-mailer.php:85
+msgctxt "mail placeholder"
+msgid "number"
+msgstr "予約番号"
+
+#: includes/class-seb-mailer.php:86
+msgctxt "mail placeholder"
+msgid "shop"
+msgstr "店舗名"
+
+#: includes/class-seb-mailer.php:87
+msgctxt "mail placeholder"
+msgid "shop_phone"
+msgstr "店舗電話番号"
+
+#: includes/class-seb-mailer.php:88
+msgctxt "mail placeholder"
+msgid "message"
+msgstr "追記"
+
+#: includes/class-seb-mailer.php:89
+msgctxt "mail placeholder"
+msgid "details"
+msgstr "予約内容"
+
+#: includes/class-seb-mailer.php:90
+msgctxt "mail placeholder"
+msgid "duration"
+msgstr "所要時間"
+
+#: includes/class-seb-mailer.php:91
+msgctxt "mail placeholder"
+msgid "notes"
+msgstr "注意事項"
+
+#: includes/class-seb-mailer.php:102
+msgid "Customer name"
+msgstr "お客様の氏名"
+
+#: includes/class-seb-mailer.php:103
+msgid "Event name"
+msgstr "イベント名"
+
+#: includes/class-seb-mailer.php:106
+msgid "Number of people per category"
+msgstr "区分ごとの人数"
+
+#: includes/class-seb-mailer.php:107
+msgid "Total price"
+msgstr "料金の合計"
+
+#: includes/class-seb-mailer.php:108 templates/booking-form.php:109
+msgid "Booking number"
+msgstr "予約番号"
+
+#: includes/class-seb-mailer.php:111
+msgid "Message written by staff when approving, declining or cancelling"
+msgstr "承認・お断り・キャンセルのときにスタッフが書く追記"
+
+#: includes/class-seb-mailer.php:112
+msgid "Everything the customer entered, one item per line"
+msgstr "お客様が入力したすべての内容（1行に1項目）"
+
+#: includes/class-seb-mailer.php:113
+msgid "Duration of the event"
+msgstr "イベントの所要時間"
+
+#: includes/class-seb-mailer.php:114
+msgid "Notes of the event"
+msgstr "イベントの注意事項"
+
+#: includes/class-seb-mailer.php:136
+msgid "[{shop}] We have received your booking request (No. {number})"
+msgstr "【{店舗名}】仮予約を受け付けました（予約番号 {予約番号}）"
+
+#: includes/class-seb-mailer.php:137
+msgid "Dear {name},\n\nThank you for your booking request.\nYour booking is not confirmed yet. We will email you again after checking it.\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nPeople: {people}\nPrice: {price}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
+msgstr "{氏名} 様\n\nこのたびはお申し込みいただき、ありがとうございます。\n現在は仮予約の状態です。内容を確認のうえ、あらためて確定のご連絡をお送りします。\n\n予約番号：{予約番号}\nイベント：{イベント名}\n日時：{日付} {開始時間}\n人数：{人数}\n料金：{料金}\n\nご不明な点は、{店舗名}（電話 {店舗電話番号}）までお問い合わせください。\n\n{店舗名}"
+
+#: includes/class-seb-mailer.php:140
+msgid "New booking: {event} {date} {time} (No. {number})"
+msgstr "【新着予約】{イベント名} {日付} {開始時間}（予約番号 {予約番号}）"
+
+#: includes/class-seb-mailer.php:141
+msgid "A new booking has been received.\nPlease approve or decline it in the admin screen.\n\nBooking number: {number}\n{details}"
+msgstr "新しい予約が入りました。\n管理画面で承認またはお断りをしてください。\n\n予約番号：{予約番号}\n{予約内容}"
+
+#: includes/class-seb-mailer.php:144
+msgid "[{shop}] Your booking is confirmed (No. {number})"
+msgstr "【{店舗名}】ご予約が確定しました（予約番号 {予約番号}）"
+
+#: includes/class-seb-mailer.php:145
+msgid "Dear {name},\n\nYour booking is confirmed. We look forward to seeing you.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
+msgstr "{氏名} 様\n\nご予約が確定しました。当日のお越しをお待ちしております。\n\n{追記}\n\n予約番号：{予約番号}\nイベント：{イベント名}\n日時：{日付} {開始時間}\n所要時間：{所要時間}\n人数：{人数}\n料金：{料金}\n\n{注意事項}\n\nキャンセル・変更のご連絡は、お電話でお願いいたします。\n{店舗名}　電話 {店舗電話番号}"
+
+#: includes/class-seb-mailer.php:148
+msgid "[{shop}] We could not accept your booking (No. {number})"
+msgstr "【{店舗名}】ご予約をお受けできませんでした（予約番号 {予約番号}）"
+
+#: includes/class-seb-mailer.php:149
+msgid "Dear {name},\n\nThank you for your booking request.\nWe are sorry, but we could not accept this booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
+msgstr "{氏名} 様\n\nこのたびはお申し込みいただき、ありがとうございました。\n申し訳ございませんが、今回のご予約はお受けできませんでした。\n\n{追記}\n\n予約番号：{予約番号}\nイベント：{イベント名}\n日時：{日付} {開始時間}\n\nご不明な点は、{店舗名}（電話 {店舗電話番号}）までお問い合わせください。\n\n{店舗名}"
+
+#: includes/class-seb-mailer.php:152
+msgid "[{shop}] Your booking has been cancelled (No. {number})"
+msgstr "【{店舗名}】ご予約をキャンセルしました（予約番号 {予約番号}）"
+
+#: includes/class-seb-mailer.php:153
+msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
+msgstr "{氏名} 様\n\n次のご予約をキャンセルしました。\n\n{追記}\n\n予約番号：{予約番号}\nイベント：{イベント名}\n日時：{日付} {開始時間}\n\nまたのご利用をお待ちしております。\n{店舗名}　電話 {店舗電話番号}"
+
+#: includes/class-seb-mailer.php:442
+msgid "The email could not be sent."
+msgstr "メールを送信できませんでした。"
 
 #: includes/class-seb-rest.php:164
 msgid "Too many bookings were sent. Please try again later."
@@ -875,10 +1184,6 @@ msgstr "仮予約を受け付けました。"
 #: templates/booking-form.php:108
 msgid "We will email you to confirm it."
 msgstr "確定のご連絡をメールでお送りします。"
-
-#: templates/booking-form.php:109
-msgid "Booking number"
-msgstr "予約番号"
 
 #: templates/calendar.php:31
 msgid "Please turn on JavaScript to see the booking calendar."

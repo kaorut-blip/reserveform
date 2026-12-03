@@ -31,7 +31,7 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 	 * Administrators see the settings screens under "Booking Events".
 	 */
 	public function test_administrator_menu() {
-		$this->assertSame( array( 'seb-closures', 'seb-holidays', 'seb-form-fields' ), $this->get_submenu_slugs( 'administrator' ) );
+		$this->assertSame( array( 'seb-closures', 'seb-holidays', 'seb-form-fields', 'seb-settings' ), $this->get_submenu_slugs( 'administrator' ) );
 		$this->assertSame( array(), $GLOBALS['menu'], 'No separate top-level menu is added.' );
 	}
 
@@ -54,6 +54,7 @@ class SEB_Admin_Menu_Test extends WP_UnitTestCase {
 		SEB_Closures_Page::add_menu();
 		SEB_Holidays_Page::add_menu();
 		SEB_Form_Fields_Page::add_menu();
+		SEB_Settings_Page::add_menu();
 
 		return array_column( $GLOBALS['submenu'][ SEB_Event_Type::MENU_SLUG ] ?? array(), 2 );
 	}
