@@ -30,7 +30,8 @@ final class SEB_Settings {
 	/**
 	 * Settings with their initial values.
 	 *
-	 * `notify_to` is a list of email addresses and `pending_notice` a boolean; the others are strings.
+	 * `notify_to` is a list of email addresses, `pending_notice` and `reminder` are booleans and
+	 * `reminder_hour` is the hour (0 to 23) from which reminders are sent; the others are strings.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -42,6 +43,8 @@ final class SEB_Settings {
 			'from_email'           => '',
 			'notify_to'            => array(),
 			'pending_notice'       => true,
+			'reminder'             => false,
+			'reminder_hour'        => 10,
 			'turnstile_site_key'   => '',
 			'turnstile_secret_key' => '',
 		);
@@ -166,8 +169,15 @@ final class SEB_Settings {
 		}
 
 		// The form always sends it (a hidden "0" before the checkbox); missing means "keep".
-		if ( array_key_exists( 'pending_notice', $raw ) ) {
-			$values['pending_notice'] = '1' === (string) $raw['pending_notice'];
+		foreach ( array( 'pending_notice', 'reminder' ) as $key ) {
+			if ( array_key_exists( $key, $raw ) ) {
+				$values[ $key ] = '1' === (string) $raw[ $key ];
+			}
+		}
+		// A list on the screen, so a wrong value is not a mistake of the user: it is ignored.
+		$hour = SEB_Event_Type::parse_int( $raw['reminder_hour'] ?? '' );
+		if ( null !== $hour && $hour >= 0 && $hour <= 23 ) {
+			$values['reminder_hour'] = $hour;
 		}
 
 		$few_seats = SEB_Event_Type::parse_int( $raw['few_seats'] ?? '' );

@@ -134,6 +134,25 @@ final class SEB_Settings_Page {
 							<p class="description"><?php esc_html_e( 'Sent once per booking to the addresses above. WordPress checks every hour when someone visits the site, so on a quiet site the email can be late. To make it reliable, ask your server administrator to run wp-cron.php regularly.', 'simple-event-booking' ); ?></p>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Reminder the day before', 'simple-event-booking' ); ?></th>
+						<td>
+							<input type="hidden" name="seb_settings[reminder]" value="0">
+							<label>
+								<input type="checkbox" name="seb_settings[reminder]" value="1" <?php checked( '1', $settings['reminder'] ); ?>>
+								<?php esc_html_e( 'Send a reminder to customers with confirmed bookings the day before the event', 'simple-event-booking' ); ?>
+							</label>
+							<p>
+								<label for="seb-reminder-hour"><?php esc_html_e( 'Send from', 'simple-event-booking' ); ?></label>
+								<select id="seb-reminder-hour" name="seb_settings[reminder_hour]">
+									<?php for ( $hour = 0; $hour <= 23; $hour++ ) : ?>
+										<option value="<?php echo esc_attr( (string) $hour ); ?>" <?php selected( (string) $hour, $settings['reminder_hour'] ); ?>><?php echo esc_html( sprintf( '%02d:00', $hour ) ); ?></option>
+									<?php endfor; ?>
+								</select>
+							</p>
+							<p class="description"><?php esc_html_e( 'Sent once per booking, from this time on the day before the event. Bookings confirmed after this time do not get it, as the customer has just had the confirmation. Like the notice above, the email can be up to about an hour late, or later on a quiet site.', 'simple-event-booking' ); ?></p>
+						</td>
+					</tr>
 				</table>
 
 				<h2><?php esc_html_e( 'Calendar', 'simple-event-booking' ); ?></h2>
@@ -238,6 +257,8 @@ final class SEB_Settings_Page {
 				'from_email'         => $saved['from_email'],
 				'notify_to'          => implode( "\n", $saved['notify_to'] ),
 				'pending_notice'     => $saved['pending_notice'] ? '1' : '',
+				'reminder'           => $saved['reminder'] ? '1' : '',
+				'reminder_hour'      => (string) $saved['reminder_hour'],
 				'few_seats'          => (string) SEB_Settings::few_seats(),
 				'turnstile_site_key' => $saved['turnstile_site_key'],
 			),
@@ -279,11 +300,13 @@ final class SEB_Settings_Page {
 			'templates' => array(),
 		);
 
-		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'turnstile_site_key' ) as $key ) {
+		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'reminder_hour', 'turnstile_site_key' ) as $key ) {
 			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
 		}
-		$draft['settings']['notify_to']      = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
-		$draft['settings']['pending_notice'] = '1' === (string) ( $settings['pending_notice'] ?? '' ) ? '1' : '';
+		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
+		foreach ( array( 'pending_notice', 'reminder' ) as $key ) {
+			$draft['settings'][ $key ] = '1' === (string) ( $settings[ $key ] ?? '' ) ? '1' : '';
+		}
 
 		foreach ( SEB_Mailer::TYPES as $type ) {
 			if ( is_array( $templates[ $type ] ?? null ) ) {
