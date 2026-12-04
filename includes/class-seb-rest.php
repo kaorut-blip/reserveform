@@ -291,7 +291,9 @@ final class SEB_Rest {
 			return new WP_Error( 'seb_invalid_month', __( 'This month cannot be shown.', 'simple-event-booking' ), array( 'status' => 400 ) );
 		}
 
-		$event_ids = array_filter( wp_parse_id_list( $request['events'] ), array( 'SEB_Schedule', 'is_bookable_event' ) );
+		// The display order set by the administrator, whatever order the page sent.
+		$event_ids = SEB_Event_Type::sort_by_display_order( wp_parse_id_list( $request['events'] ) );
+		$event_ids = array_filter( $event_ids, array( 'SEB_Schedule', 'is_bookable_event' ) );
 		$event_ids = array_slice( array_values( $event_ids ), 0, self::MAX_EVENTS );
 
 		$response = new WP_REST_Response( self::build_month( $event_ids, $month, $now ) );

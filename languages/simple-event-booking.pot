@@ -593,55 +593,73 @@ msgstr ""
 msgid "Sorry, you are not allowed to change closures."
 msgstr ""
 
-#: admin/class-seb-event-list.php:46
+#: admin/class-seb-event-list.php:107
+msgid "Sorry, you are not allowed to change the order of events."
+msgstr ""
+
+#: admin/class-seb-event-list.php:177
+msgid "Display order"
+msgstr ""
+
+#. translators: %s: event title.
+#: admin/class-seb-event-list.php:213
+msgid "Move \"%s\" up"
+msgstr ""
+
+#. translators: %s: event title.
+#: admin/class-seb-event-list.php:219
+msgid "Move \"%s\" down"
+msgstr ""
+
+#: admin/class-seb-event-list.php:249
 msgid "Copied. Paste it into a \"Shortcode\" block."
 msgstr ""
 
-#: admin/class-seb-event-list.php:47
+#: admin/class-seb-event-list.php:250
 msgid "The shortcode is selected. Press Ctrl+C (Command+C on a Mac) to copy it."
 msgstr ""
 
-#: admin/class-seb-event-list.php:50
+#: admin/class-seb-event-list.php:253
 msgid "Shortcode"
 msgstr ""
 
-#: admin/class-seb-event-list.php:51
+#: admin/class-seb-event-list.php:254
 msgid "Copy"
 msgstr ""
 
-#: admin/class-seb-event-list.php:64
+#: admin/class-seb-event-list.php:267
 msgid "Main booking calendar"
 msgstr ""
 
-#: admin/class-seb-event-list.php:67
+#: admin/class-seb-event-list.php:270
 msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
 msgstr ""
 
-#: admin/class-seb-event-list.php:106
+#: admin/class-seb-event-list.php:312
 msgid "Calendar of every published event that can take bookings."
 msgstr ""
 
-#: admin/class-seb-event-list.php:107
+#: admin/class-seb-event-list.php:313
 msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
 msgstr ""
 
-#: admin/class-seb-event-list.php:108
+#: admin/class-seb-event-list.php:314
 msgid "Booking form. Put it on the same page as the calendar, or on its own page."
 msgstr ""
 
-#: admin/class-seb-event-list.php:109
+#: admin/class-seb-event-list.php:315
 msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:112
+#: admin/class-seb-event-list.php:318
 msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
 msgstr ""
 
-#: admin/class-seb-event-list.php:116
+#: admin/class-seb-event-list.php:322
 msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
 msgstr ""
 
-#: admin/class-seb-event-list.php:121
+#: admin/class-seb-event-list.php:327
 msgid "Shortcodes"
 msgstr ""
 
@@ -1387,51 +1405,51 @@ msgstr[1] ""
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
-#: includes/class-seb-event-type.php:61
+#: includes/class-seb-event-type.php:154
 msgctxt "post type general name"
 msgid "Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:62
+#: includes/class-seb-event-type.php:155
 msgctxt "post type singular name"
 msgid "Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:63
+#: includes/class-seb-event-type.php:156
 msgctxt "admin menu"
 msgid "Booking Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:64
+#: includes/class-seb-event-type.php:157
 msgctxt "event"
 msgid "Add New"
 msgstr ""
 
-#: includes/class-seb-event-type.php:65
+#: includes/class-seb-event-type.php:158
 msgid "Add New Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:66
+#: includes/class-seb-event-type.php:159
 msgid "Edit Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:67
+#: includes/class-seb-event-type.php:160
 msgid "New Event"
 msgstr ""
 
-#: includes/class-seb-event-type.php:68
+#: includes/class-seb-event-type.php:161
 msgid "All Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:69
+#: includes/class-seb-event-type.php:162
 msgid "Search Events"
 msgstr ""
 
-#: includes/class-seb-event-type.php:70
+#: includes/class-seb-event-type.php:163
 msgid "No events found."
 msgstr ""
 
-#: includes/class-seb-event-type.php:71
+#: includes/class-seb-event-type.php:164
 msgid "No events found in Trash."
 msgstr ""
 
@@ -1695,12 +1713,12 @@ msgstr ""
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:353
+#: includes/class-seb-rest.php:355
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:361
+#: includes/class-seb-rest.php:363
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""

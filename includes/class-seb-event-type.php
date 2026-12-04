@@ -38,12 +38,105 @@ final class SEB_Event_Type {
 	const DEFAULT_COLOR = '#2271b1';
 
 	/**
+	 * Display order of the events (menu_order), for get_posts(): events with the same number are
+	 * ordered by title, then by ID.
+	 */
+	const DISPLAY_ORDER = array(
+		'menu_order' => 'ASC',
+		'title'      => 'ASC',
+		'ID'         => 'ASC',
+	);
+
+	/**
+	 * Statuses of the events in the display order: every event except those in the trash.
+	 */
+	const ORDERED_STATUSES = array( 'publish', 'future', 'draft', 'pending', 'private' );
+
+	/**
+	 * Most events read for the display order.
+	 */
+	const MAX_ORDERED = 500;
+
+	/**
 	 * Hooks the post type registration.
 	 *
 	 * @return void
 	 */
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_filter( 'wp_insert_post_data', array( __CLASS__, 'place_new_event_last' ), 10, 4 );
+	}
+
+	/**
+	 * Every event (not in the trash) in the display order.
+	 *
+	 * @return int[] Event IDs.
+	 */
+	public static function ordered_ids(): array {
+		return array_map(
+			'intval',
+			get_posts(
+				array(
+					'post_type'      => self::POST_TYPE,
+					'post_status'    => self::ORDERED_STATUSES,
+					'posts_per_page' => self::MAX_ORDERED,
+					'orderby'        => self::DISPLAY_ORDER,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			)
+		);
+	}
+
+	/**
+	 * Events in the display order. IDs that are not events are left out.
+	 *
+	 * @param int[] $ids Event IDs in any order.
+	 * @return int[]
+	 */
+	public static function sort_by_display_order( array $ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		return array_map(
+			'intval',
+			get_posts(
+				array(
+					'post_type'      => self::POST_TYPE,
+					'post_status'    => self::ORDERED_STATUSES,
+					'post__in'       => $ids,
+					'posts_per_page' => count( $ids ),
+					'orderby'        => self::DISPLAY_ORDER,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			)
+		);
+	}
+
+	/**
+	 * Gives a new event the number after the last one, so it comes last in the display order.
+	 *
+	 * @param array<string, mixed> $data    Post data to be saved.
+	 * @param array<string, mixed> $postarr Arguments of wp_insert_post().
+	 * @param array<string, mixed> $raw     Unsanitized arguments.
+	 * @param bool                 $update  Whether an existing post is updated.
+	 * @return array<string, mixed>
+	 */
+	public static function place_new_event_last( $data, $postarr, $raw = array(), $update = false ) {
+		global $wpdb;
+
+		if ( $update || self::POST_TYPE !== ( $data['post_type'] ?? '' ) || 0 !== (int) ( $data['menu_order'] ?? 0 ) ) {
+			return $data;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Highest number among the events; runs once per new event.
+		$last               = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(menu_order) FROM %i WHERE post_type = %s', $wpdb->posts, self::POST_TYPE ) );
+		$data['menu_order'] = $last + 1;
+
+		return $data;
 	}
 
 	/**
