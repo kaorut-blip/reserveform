@@ -20,6 +20,7 @@ define( 'SEB_DB_VERSION', '1.3.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-data-registry.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-schedule.php';

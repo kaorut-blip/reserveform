@@ -15,7 +15,7 @@ final class SEB_Cron {
 	/**
 	 * Hook run every hour.
 	 */
-	const HOOK = 'seb_hourly';
+	const HOOK = SEB_Data_Registry::CRON_HOOK;
 
 	/**
 	 * Hours after which a pending booking is notified again.

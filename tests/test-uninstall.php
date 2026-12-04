@@ -22,6 +22,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 	 */
 	public static function set_up_before_class() {
 		parent::set_up_before_class();
+		require_once dirname( __DIR__ ) . '/includes/class-seb-data-registry.php';
 		require_once dirname( __DIR__ ) . '/includes/class-seb-uninstall.php';
 	}
 
@@ -62,16 +63,74 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 	 */
 	public function test_names_match_the_plugin() {
 		$this->assertSame( SEB_Install::TABLES, SEB_Uninstall::TABLES );
-		$this->assertSame( SEB_Settings::OPTION, SEB_Uninstall::SETTINGS_OPTION );
 		$this->assertSame( SEB_Event_Type::POST_TYPE, SEB_Uninstall::POST_TYPE );
 		$this->assertSame( SEB_Install::STAFF_ROLE, SEB_Uninstall::STAFF_ROLE );
 		$this->assertSame( SEB_Install::CAP_MANAGE_BOOKINGS, SEB_Uninstall::CAPABILITY );
-		$this->assertSame( SEB_Cron::HOOK, SEB_Uninstall::CRON_HOOK );
-		$this->assertSame( SEB_Transients::INDEX_PREFIX, SEB_Uninstall::TRANSIENT_INDEX );
-		$this->assertEqualsCanonicalizing(
-			array( SEB_Settings::OPTION, SEB_Mailer::OPTION, SEB_Form_Fields::OPTION, SEB_Rest::FEW_SEATS_OPTION, SEB_Install::DB_VERSION_OPTION ),
-			SEB_Uninstall::OPTIONS
+	}
+
+	/**
+	 * The registry has the five current options, and the plugin's constants refer to it.
+	 */
+	public function test_option_registry() {
+		$this->assertSame(
+			array( 'seb_settings', 'seb_mail_templates', 'seb_form_fields', 'seb_few_seats', 'seb_db_version' ),
+			array_values( SEB_Data_Registry::OPTIONS )
 		);
+		$this->assertSame( SEB_Data_Registry::OPTIONS['settings'], SEB_Settings::OPTION );
+		$this->assertSame( SEB_Data_Registry::OPTIONS['mail_templates'], SEB_Mailer::OPTION );
+		$this->assertSame( SEB_Data_Registry::OPTIONS['form_fields'], SEB_Form_Fields::OPTION );
+		$this->assertSame( SEB_Data_Registry::OPTIONS['few_seats'], SEB_Rest::FEW_SEATS_OPTION );
+		$this->assertSame( SEB_Data_Registry::OPTIONS['db_version'], SEB_Install::DB_VERSION_OPTION );
+		$this->assertSame( SEB_Data_Registry::CRON_HOOK, SEB_Cron::HOOK );
+		$this->assertSame( SEB_Data_Registry::TRANSIENT_INDEX, SEB_Transients::INDEX_PREFIX );
+		$this->assertStringStartsWith( SEB_Data_Registry::TRANSIENT_PREFIX, SEB_Data_Registry::TRANSIENT_INDEX );
+	}
+
+	/**
+	 * An option of the plugin that is missing from the registry makes this test fail: option
+	 * constants of the classes, option names written in the source, and options created in the
+	 * database while the plugin is used.
+	 */
+	public function test_no_forgotten_options() {
+		global $wpdb;
+
+		$known = array_values( SEB_Data_Registry::OPTIONS );
+
+		foreach ( get_declared_classes() as $class ) {
+			if ( 0 !== strpos( $class, 'SEB_' ) ) {
+				continue;
+			}
+			foreach ( ( new ReflectionClass( $class ) )->getConstants() as $name => $value ) {
+				if ( preg_match( '/(^|_)OPTION$/', $name ) ) {
+					$this->assertContains( $value, $known, "{$class}::{$name}" );
+				}
+			}
+		}
+
+		$root  = dirname( __DIR__ );
+		$files = array_merge( array( $root . '/simple-event-booking.php', $root . '/uninstall.php' ), glob( $root . '/includes/*.php' ), glob( $root . '/admin/*.php' ), glob( $root . '/public/*.php' ) );
+		foreach ( $files as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local source file.
+			preg_match_all( "/_option\(\s*'(seb_[a-z0-9_]*)'/", (string) file_get_contents( $file ), $matches );
+			foreach ( $matches[1] as $option ) {
+				$this->assertContains( $option, $known, basename( $file ) );
+			}
+		}
+
+		update_option( SEB_Install::DB_VERSION_OPTION, SEB_DB_VERSION, false );
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'shop_name' => 'Test Shop' ) )['values'] );
+		update_option( SEB_Rest::FEW_SEATS_OPTION, 3 );
+		SEB_Mailer::save_templates( array( 'received' => null ) );
+		SEB_Form_Fields::save( array() );
+		SEB_Transients::set( 'seb_rate_test', 1, MINUTE_IN_SECONDS );
+
+		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'seb_' ) . '%' ) );
+		$this->assertContains( SEB_Data_Registry::OPTIONS['settings'], $names );
+		foreach ( $names as $name ) {
+			if ( 0 !== strpos( $name, SEB_Data_Registry::TRANSIENT_INDEX ) ) {
+				$this->assertContains( $name, $known, 'Not in SEB_Data_Registry::OPTIONS.' );
+			}
+		}
 	}
 
 	/**
@@ -160,7 +219,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		$this->assertSame( array(), get_post_meta( $event ) );
 		$this->assertInstanceOf( WP_Post::class, get_post( $other_post ), 'Other posts stay.' );
 
-		foreach ( SEB_Uninstall::OPTIONS as $option ) {
+		foreach ( SEB_Data_Registry::OPTIONS as $option ) {
 			$this->assertFalse( get_option( $option ), $option );
 		}
 

@@ -20,9 +20,9 @@ final class SEB_Transients {
 
 	/**
 	 * Option name prefix of the recorded names: the prefix followed by the transient name.
-	 * SEB_Uninstall::TRANSIENT_INDEX repeats it.
+	 * Defined in SEB_Data_Registry.
 	 */
-	const INDEX_PREFIX = 'seb_transient_key_';
+	const INDEX_PREFIX = SEB_Data_Registry::TRANSIENT_INDEX;
 
 	/**
 	 * Records the name, then saves the transient.

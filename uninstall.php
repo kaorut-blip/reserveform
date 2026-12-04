@@ -9,6 +9,7 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+require_once __DIR__ . '/includes/class-seb-data-registry.php';
 require_once __DIR__ . '/includes/class-seb-uninstall.php';
 
 SEB_Uninstall::run();

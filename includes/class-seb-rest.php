@@ -30,7 +30,7 @@ final class SEB_Rest {
 	/**
 	 * Option: sessions with this many seats left or fewer are shown as "few seats left".
 	 */
-	const FEW_SEATS_OPTION = 'seb_few_seats';
+	const FEW_SEATS_OPTION = SEB_Data_Registry::OPTIONS['few_seats'];
 
 	/**
 	 * Cloudflare Turnstile address that checks a token.

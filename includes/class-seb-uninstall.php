@@ -3,7 +3,8 @@
  * Removing the plugin's data when the plugin is deleted.
  *
  * Used by uninstall.php. The plugin itself is not loaded then, so this file uses no other class of
- * the plugin: the names it needs are repeated here (the tests check that they still match).
+ * the plugin except SEB_Data_Registry, which uninstall.php loads first. Options and temporary data
+ * come from SEB_Data_Registry; the other names are repeated here (the tests check that they match).
  *
  * @package Simple_Event_Booking
  */
@@ -11,8 +12,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Always removes the schedule and temporary data. Removes everything else only if the site's
- * setting "Delete all data of this plugin when the plugin is deleted" is on.
+ * Always removes the temporary data: the schedule and the transients with the list of their names.
+ * Removes everything else (SEB_Data_Registry::OPTIONS, tables, events, the staff role) only if the
+ * site's setting "Delete all data of this plugin when the plugin is deleted" is on.
  */
 final class SEB_Uninstall {
 
@@ -20,16 +22,6 @@ final class SEB_Uninstall {
 	 * Table keys, as SEB_Install::TABLES.
 	 */
 	const TABLES = array( 'rules', 'overrides', 'closures', 'bookings', 'mail_log', 'holidays' );
-
-	/**
-	 * Options of the plugin.
-	 */
-	const OPTIONS = array( 'seb_settings', 'seb_mail_templates', 'seb_form_fields', 'seb_few_seats', 'seb_db_version' );
-
-	/**
-	 * Option with the settings, as SEB_Settings::OPTION.
-	 */
-	const SETTINGS_OPTION = 'seb_settings';
 
 	/**
 	 * Post type of the events, as SEB_Event_Type::POST_TYPE.
@@ -45,16 +37,6 @@ final class SEB_Uninstall {
 	 * Capability for bookings, as SEB_Install::CAP_MANAGE_BOOKINGS.
 	 */
 	const CAPABILITY = 'seb_manage_bookings';
-
-	/**
-	 * Hourly task, as SEB_Cron::HOOK.
-	 */
-	const CRON_HOOK = 'seb_hourly';
-
-	/**
-	 * Option name prefix of the recorded transient names, as SEB_Transients::INDEX_PREFIX.
-	 */
-	const TRANSIENT_INDEX = 'seb_transient_key_';
 
 	/**
 	 * Role given to booking staff who have no other role left.
@@ -91,7 +73,7 @@ final class SEB_Uninstall {
 	 * @return void
 	 */
 	public static function run_site() {
-		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_clear_scheduled_hook( SEB_Data_Registry::CRON_HOOK );
 		self::delete_transients();
 
 		if ( ! self::deletes_data() ) {
@@ -101,7 +83,7 @@ final class SEB_Uninstall {
 		// Events first: deleting them may still use the tables.
 		self::delete_events();
 		self::drop_tables();
-		foreach ( self::OPTIONS as $option ) {
+		foreach ( SEB_Data_Registry::OPTIONS as $option ) {
 			delete_option( $option );
 		}
 		self::remove_role();
@@ -113,7 +95,7 @@ final class SEB_Uninstall {
 	 * @return bool
 	 */
 	public static function deletes_data(): bool {
-		$settings = get_option( self::SETTINGS_OPTION );
+		$settings = get_option( SEB_Data_Registry::OPTIONS['settings'] );
 
 		return is_array( $settings ) && true === ( $settings['delete_on_uninstall'] ?? false );
 	}
@@ -132,9 +114,9 @@ final class SEB_Uninstall {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The list is written directly to the database.
-		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( self::TRANSIENT_INDEX ) . '%' ) );
+		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( SEB_Data_Registry::TRANSIENT_INDEX ) . '%' ) );
 		foreach ( $names as $name ) {
-			delete_transient( substr( (string) $name, strlen( self::TRANSIENT_INDEX ) ) );
+			delete_transient( substr( (string) $name, strlen( SEB_Data_Registry::TRANSIENT_INDEX ) ) );
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API deletes transients by prefix.
@@ -142,9 +124,9 @@ final class SEB_Uninstall {
 			$wpdb->prepare(
 				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
 				$wpdb->options,
-				$wpdb->esc_like( '_transient_seb_' ) . '%',
-				$wpdb->esc_like( '_transient_timeout_seb_' ) . '%',
-				$wpdb->esc_like( self::TRANSIENT_INDEX ) . '%'
+				$wpdb->esc_like( '_transient_' . SEB_Data_Registry::TRANSIENT_PREFIX ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . SEB_Data_Registry::TRANSIENT_PREFIX ) . '%',
+				$wpdb->esc_like( SEB_Data_Registry::TRANSIENT_INDEX ) . '%'
 			)
 		);
 	}
