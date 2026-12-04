@@ -236,6 +236,21 @@ final class SEB_Settings_Page {
 					</table>
 				<?php endforeach; ?>
 
+				<h2><?php esc_html_e( 'Deleting the plugin', 'simple-event-booking' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Data', 'simple-event-booking' ); ?></th>
+						<td>
+							<input type="hidden" name="seb_settings[delete_on_uninstall]" value="0">
+							<label>
+								<input type="checkbox" name="seb_settings[delete_on_uninstall]" value="1" <?php checked( '1', $settings['delete_on_uninstall'] ); ?>>
+								<?php esc_html_e( 'Delete all data of this plugin when the plugin is deleted', 'simple-event-booking' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back.', 'simple-event-booking' ); ?></p>
+						</td>
+					</tr>
+				</table>
+
 				<p class="submit"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'simple-event-booking' ); ?></button></p>
 			</form>
 		</div>
@@ -251,16 +266,17 @@ final class SEB_Settings_Page {
 		$saved  = SEB_Settings::get();
 		$values = array(
 			'settings'  => array(
-				'shop_name'          => $saved['shop_name'],
-				'shop_phone'         => $saved['shop_phone'],
-				'from_name'          => $saved['from_name'],
-				'from_email'         => $saved['from_email'],
-				'notify_to'          => implode( "\n", $saved['notify_to'] ),
-				'pending_notice'     => $saved['pending_notice'] ? '1' : '',
-				'reminder'           => $saved['reminder'] ? '1' : '',
-				'reminder_hour'      => (string) $saved['reminder_hour'],
-				'few_seats'          => (string) SEB_Settings::few_seats(),
-				'turnstile_site_key' => $saved['turnstile_site_key'],
+				'shop_name'           => $saved['shop_name'],
+				'shop_phone'          => $saved['shop_phone'],
+				'from_name'           => $saved['from_name'],
+				'from_email'          => $saved['from_email'],
+				'notify_to'           => implode( "\n", $saved['notify_to'] ),
+				'pending_notice'      => $saved['pending_notice'] ? '1' : '',
+				'reminder'            => $saved['reminder'] ? '1' : '',
+				'reminder_hour'       => (string) $saved['reminder_hour'],
+				'delete_on_uninstall' => $saved['delete_on_uninstall'] ? '1' : '',
+				'few_seats'           => (string) SEB_Settings::few_seats(),
+				'turnstile_site_key'  => $saved['turnstile_site_key'],
 			),
 			'templates' => SEB_Mailer::get_templates(),
 		);
@@ -304,7 +320,7 @@ final class SEB_Settings_Page {
 			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
 		}
 		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
-		foreach ( array( 'pending_notice', 'reminder' ) as $key ) {
+		foreach ( array( 'pending_notice', 'reminder', 'delete_on_uninstall' ) as $key ) {
 			$draft['settings'][ $key ] = '1' === (string) ( $settings[ $key ] ?? '' ) ? '1' : '';
 		}
 

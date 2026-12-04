@@ -801,7 +801,7 @@ msgstr "項目を追加"
 msgid "The name and email address are always shown and required, because confirmation emails need them."
 msgstr "氏名とメールアドレスは確定メールに必要なため、常に表示・必須になります。"
 
-#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:239
+#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:254
 msgid "Save"
 msgstr "保存"
 
@@ -1220,73 +1220,89 @@ msgstr "{ } で囲んだ言葉は、予約の内容に置き換わります。�
 msgid "Must include %s, so customers know whom to call to cancel."
 msgstr "キャンセルのご連絡先がわかるよう、%s を必ず入れてください。"
 
-#: admin/class-seb-settings-page.php:336
+#: admin/class-seb-settings-page.php:239
+msgid "Deleting the plugin"
+msgstr "プラグインの削除"
+
+#: admin/class-seb-settings-page.php:242
+msgid "Data"
+msgstr "データ"
+
+#: admin/class-seb-settings-page.php:247
+msgid "Delete all data of this plugin when the plugin is deleted"
+msgstr "プラグインを削除するときに、このプラグインのデータをすべて削除する"
+
+#: admin/class-seb-settings-page.php:249
+msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
+msgstr "予約・メールの送信履歴・イベント・スケジュール・休日・祝日・設定・メール文面が削除され、元に戻せません。予約スタッフのユーザーは削除されず、「購読者」になります。プラグインを無効化しただけでは何も削除されません。オフのときはデータが残り、プラグインを入れ直すと元の状態に戻ります。"
+
+#: admin/class-seb-settings-page.php:352
 msgid "The settings were saved."
 msgstr "設定を保存しました。"
 
-#: admin/class-seb-settings-page.php:339
+#: admin/class-seb-settings-page.php:355
 msgid "Some items were not saved. Fix them below and save again."
 msgstr "保存できなかった項目があります。入力した内容を残しているので、直してからもう一度保存してください。"
 
-#: admin/class-seb-settings-page.php:345
+#: admin/class-seb-settings-page.php:361
 msgid "Enter the shop phone number. It is written in the confirmation email."
 msgstr "店舗の電話番号を入力してください。確定メールに記載します。"
 
-#: admin/class-seb-settings-page.php:357
+#: admin/class-seb-settings-page.php:373
 msgid "Use up to 100 characters for the shop name."
 msgstr "店舗名は100文字以内で入力してください。"
 
-#: admin/class-seb-settings-page.php:358
+#: admin/class-seb-settings-page.php:374
 msgid "Enter the shop phone number, up to 100 characters."
 msgstr "店舗の電話番号を100文字以内で入力してください。"
 
-#: admin/class-seb-settings-page.php:359
+#: admin/class-seb-settings-page.php:375
 msgid "Use up to 100 characters for the sender name."
 msgstr "差出人名は100文字以内で入力してください。"
 
-#: admin/class-seb-settings-page.php:360
+#: admin/class-seb-settings-page.php:376
 msgid "Enter a valid sender email address."
 msgstr "差出人メールアドレスを正しく入力してください。"
 
 #. translators: %d: most addresses.
-#: admin/class-seb-settings-page.php:362
+#: admin/class-seb-settings-page.php:378
 msgid "Enter valid email addresses for notifications, up to %d."
 msgstr "通知先のメールアドレスを正しく入力してください（%d件まで）。"
 
-#: admin/class-seb-settings-page.php:363
+#: admin/class-seb-settings-page.php:379
 msgid "Enter a number from 1 to 99 for \"few seats left\"."
 msgstr "「残りわずか」の席数は1〜99で入力してください。"
 
-#: admin/class-seb-settings-page.php:364
+#: admin/class-seb-settings-page.php:380
 msgid "Enter the Turnstile site key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
 msgstr "Turnstile のサイトキーを、Cloudflare に表示されたとおりに入力してください（英数字・「-」・「_」）。"
 
-#: admin/class-seb-settings-page.php:365
+#: admin/class-seb-settings-page.php:381
 msgid "Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
 msgstr "Turnstile のシークレットキーを、Cloudflare に表示されたとおりに入力してください（英数字・「-」・「_」）。"
 
 #. translators: %d: most characters.
-#: admin/class-seb-settings-page.php:369
+#: admin/class-seb-settings-page.php:385
 msgid "Enter a subject of up to %d characters."
 msgstr "件名を%d文字以内で入力してください。"
 
 #. translators: %s: most characters.
-#: admin/class-seb-settings-page.php:371
+#: admin/class-seb-settings-page.php:387
 msgid "Enter a body of up to %s characters."
 msgstr "本文を%s文字以内で入力してください。"
 
 #. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:373
+#: admin/class-seb-settings-page.php:389
 msgid "Include %s in the body, so customers know whom to call to cancel."
 msgstr "キャンセルのご連絡先がわかるよう、本文に %s を入れてください。"
 
 #. translators: 1: kind of email, 2: reason.
 #. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:387 includes/class-seb-mailer.php:340
+#: admin/class-seb-settings-page.php:403 includes/class-seb-mailer.php:340
 msgid "%1$s: %2$s"
 msgstr "%1$s：%2$s"
 
-#: admin/class-seb-settings-page.php:414
+#: admin/class-seb-settings-page.php:430
 msgid "Sorry, you are not allowed to change the settings."
 msgstr "設定を変更する権限がありません。"
 
