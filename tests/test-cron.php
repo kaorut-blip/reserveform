@@ -154,6 +154,77 @@ class SEB_Cron_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Approves a booking at the given time.
+	 *
+	 * @param int    $id       Booking ID.
+	 * @param string $approved When it was approved, Y-m-d H:i.
+	 * @return void
+	 */
+	private function approve( int $id, string $approved ) {
+		$this->assertIsArray( SEB_Booking::change_status( $id, 'approved', '', 0, new DateTimeImmutable( $approved, wp_timezone() ) ) );
+		reset_phpmailer_instance();
+	}
+
+	/**
+	 * Reminders go to bookings for tomorrow that were confirmed before the reminder hour.
+	 */
+	public function test_reminders_to_send() {
+		$early = $this->book( '2027-01-07', '2027-01-04 09:00' );
+		$this->approve( $early, '2027-01-05 09:00' );
+		$just_before = $this->book( '2027-01-07', '2027-01-05 09:00' );
+		$this->approve( $just_before, '2027-01-06 09:59' );
+		$at_hour = $this->book( '2027-01-07', '2027-01-05 09:00' );
+		$this->approve( $at_hour, '2027-01-06 10:00' );
+		$this->book( '2027-01-07', '2027-01-05 09:00' );
+		$later = $this->book( '2027-01-08', '2027-01-04 09:00' );
+		$this->approve( $later, '2027-01-05 09:00' );
+		$today = $this->book( '2027-01-06', '2027-01-04 09:00' );
+		$this->approve( $today, '2027-01-05 09:00' );
+		$cancelled = $this->book( '2027-01-07', '2027-01-04 09:00' );
+		$this->approve( $cancelled, '2027-01-05 09:00' );
+		SEB_Booking::change_status( $cancelled, 'cancelled' );
+
+		$this->assertSame( array( $early, $just_before ), SEB_Cron::reminders_to_send( $this->now ), 'At the hour, the booking confirmed at that time is left out.' );
+		$this->assertSame( array(), SEB_Cron::reminders_to_send( new DateTimeImmutable( '2027-01-06 09:59', wp_timezone() ) ), 'Not before the hour.' );
+		$this->assertSame( array( $early, $just_before ), SEB_Cron::reminders_to_send( new DateTimeImmutable( '2027-01-06 23:59', wp_timezone() ) ) );
+		$this->assertSame( array( $later ), SEB_Cron::reminders_to_send( new DateTimeImmutable( '2027-01-07 10:00', wp_timezone() ) ), 'Not on the day itself.' );
+
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'reminder_hour' => '13' ) )['values'] );
+		$this->assertSame( 13, SEB_Settings::get()['reminder_hour'] );
+		$this->assertSame( array(), SEB_Cron::reminders_to_send( $this->now ) );
+		$this->assertSame( array( $early, $just_before, $at_hour ), SEB_Cron::reminders_to_send( new DateTimeImmutable( '2027-01-06 13:00', wp_timezone() ) ) );
+
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'reminder_hour' => '24' ) )['values'] );
+		$this->assertSame( 13, SEB_Settings::get()['reminder_hour'], 'A wrong hour is ignored.' );
+	}
+
+	/**
+	 * The reminder is off at first, and goes to the customer once per booking.
+	 */
+	public function test_send_reminder_once() {
+		$id = $this->book( '2027-01-07', '2027-01-04 09:00' );
+		$this->approve( $id, '2027-01-05 09:00' );
+
+		$this->assertFalse( SEB_Settings::get()['reminder'] );
+		$this->assertSame( 0, SEB_Cron::send_reminders( $this->now ), 'Off at first.' );
+
+		SEB_Settings::save( SEB_Settings::sanitize( array( 'reminder' => '1' ) )['values'] );
+		$this->assertSame( 1, SEB_Cron::send_reminders( $this->now ) );
+		$mailer = tests_retrieve_phpmailer_instance();
+		$mail   = $mailer->get_sent( 0 );
+		$this->assertSame( 'customer@example.com', $mailer->get_recipient( 'to', 0 )->address );
+		$this->assertStringContainsString( 'Reminder: your booking tomorrow', $mail->subject );
+		$this->assertStringContainsString( 'Test tour', $mail->body );
+		$this->assertStringContainsString( '000-1111-2222', $mail->body );
+		$this->assertFalse( $mailer->get_sent( 1 ) );
+		$this->assertContains( 'reminder', array_column( SEB_Mailer::get_log( $id ), 'mail_type' ) );
+
+		reset_phpmailer_instance();
+		$this->assertSame( 0, SEB_Cron::send_reminders( $this->now->modify( '+1 hour' ) ), 'Sent only once.' );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ) );
+	}
+
+	/**
 	 * Nothing is sent when the setting is off, or while another run holds the lock.
 	 */
 	public function test_setting_and_lock() {
