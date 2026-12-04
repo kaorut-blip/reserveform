@@ -44,15 +44,37 @@ final class SEB_Uninstall {
 	const FALLBACK_ROLE = 'subscriber';
 
 	/**
+	 * User settings of the event screens only (closed and hidden boxes, box order, columns, events
+	 * per page). Deleted by exact name; settings of other screens are kept.
+	 */
+	const USER_META = array(
+		'closedpostboxes_seb_event',
+		'metaboxhidden_seb_event',
+		'meta-box-order_seb_event',
+		'screen_layout_seb_event',
+		'manageedit-seb_eventcolumnshidden',
+		'edit_seb_event_per_page',
+	);
+
+	/**
 	 * Runs for this site, or for every site of a multisite network.
+	 *
+	 * User settings are shared by all sites of a network, so the event screens' user settings are
+	 * deleted only if every site deletes its data.
 	 *
 	 * @return void
 	 */
 	public static function run() {
 		if ( ! is_multisite() ) {
+			$delete_user_meta = self::deletes_data();
 			self::run_site();
+			if ( $delete_user_meta ) {
+				self::delete_user_meta();
+			}
 			return;
 		}
+
+		$delete_user_meta = true;
 
 		$site_ids = get_sites(
 			array(
@@ -62,8 +84,12 @@ final class SEB_Uninstall {
 		);
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( (int) $site_id );
+			$delete_user_meta = self::deletes_data() && $delete_user_meta;
 			self::run_site();
 			restore_current_blog();
+		}
+		if ( $delete_user_meta ) {
+			self::delete_user_meta();
 		}
 	}
 
@@ -132,7 +158,19 @@ final class SEB_Uninstall {
 	}
 
 	/**
-	 * Deletes the events in every status, with their settings and revisions.
+	 * Deletes the event screens' user settings of every user. The users are kept.
+	 *
+	 * @return void
+	 */
+	private static function delete_user_meta() {
+		foreach ( self::USER_META as $key ) {
+			delete_metadata( 'user', 0, $key, '', true );
+		}
+	}
+
+	/**
+	 * Deletes the events in every status, with their settings and revisions. Images used by the
+	 * events (such as featured images) stay in the media library.
 	 *
 	 * @return void
 	 */
