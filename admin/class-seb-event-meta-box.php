@@ -250,9 +250,9 @@ final class SEB_Event_Meta_Box {
 		SEB_Event_Type::save_settings( (int) $post_id, $result['values'] );
 
 		if ( array() === $result['errors'] ) {
-			delete_transient( self::errors_transient_key() );
+			SEB_Transients::delete( self::errors_transient_key() );
 		} else {
-			set_transient( self::errors_transient_key(), $result['errors'], MINUTE_IN_SECONDS );
+			SEB_Transients::set( self::errors_transient_key(), $result['errors'], MINUTE_IN_SECONDS );
 		}
 	}
 
@@ -271,7 +271,7 @@ final class SEB_Event_Meta_Box {
 		if ( ! is_array( $errors ) || array() === $errors ) {
 			return;
 		}
-		delete_transient( self::errors_transient_key() );
+		SEB_Transients::delete( self::errors_transient_key() );
 
 		$messages = self::error_messages();
 		?>

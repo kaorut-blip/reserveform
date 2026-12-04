@@ -95,6 +95,7 @@ final class SEB_Cron {
 		try {
 			self::send_pending_notices( $now );
 			self::send_reminders( $now );
+			SEB_Transients::forget_expired();
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );

@@ -28,6 +28,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-closures.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-holidays.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-form-fields.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-transients.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-query.php';

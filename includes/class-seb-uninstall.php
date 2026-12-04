@@ -52,6 +52,11 @@ final class SEB_Uninstall {
 	const CRON_HOOK = 'seb_hourly';
 
 	/**
+	 * Option name prefix of the recorded transient names, as SEB_Transients::INDEX_PREFIX.
+	 */
+	const TRANSIENT_INDEX = 'seb_transient_key_';
+
+	/**
 	 * Role given to booking staff who have no other role left.
 	 */
 	const FALLBACK_ROLE = 'subscriber';
@@ -114,20 +119,32 @@ final class SEB_Uninstall {
 	}
 
 	/**
-	 * Deletes the plugin's transients (saved form input, rate limits, error messages).
+	 * Deletes the plugin's transients (saved form input, rate limits, error messages) and the list of
+	 * their names.
+	 *
+	 * The names recorded by SEB_Transients are deleted one by one with delete_transient(), which also
+	 * removes them from an external object cache; nothing else of the cache is touched. Then the rows
+	 * left in the options table are deleted by prefix, in case the site used no object cache before.
 	 *
 	 * @return void
 	 */
 	private static function delete_transients() {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The list is written directly to the database.
+		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( self::TRANSIENT_INDEX ) . '%' ) );
+		foreach ( $names as $name ) {
+			delete_transient( substr( (string) $name, strlen( self::TRANSIENT_INDEX ) ) );
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API deletes transients by prefix.
 		$wpdb->query(
 			$wpdb->prepare(
-				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
 				$wpdb->options,
 				$wpdb->esc_like( '_transient_seb_' ) . '%',
-				$wpdb->esc_like( '_transient_timeout_seb_' ) . '%'
+				$wpdb->esc_like( '_transient_timeout_seb_' ) . '%',
+				$wpdb->esc_like( self::TRANSIENT_INDEX ) . '%'
 			)
 		);
 	}
