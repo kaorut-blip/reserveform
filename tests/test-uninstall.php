@@ -398,7 +398,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 			SEB_Uninstall::run();
 
 			$this->assert_screen_settings( $user, ! $delete_data );
-			$this->assertSame( $delete_data, null === get_post( $event ) );
+			$this->assertSame( ! $delete_data, get_post( $event ) instanceof WP_Post );
 			$this->assertInstanceOf( WP_Post::class, get_post( $image ), 'The featured image stays in the media library.' );
 		}
 	}
