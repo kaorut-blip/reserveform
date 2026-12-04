@@ -486,9 +486,11 @@ final class SEB_Mailer {
 	 * Mail log of a booking, oldest first.
 	 *
 	 * Each row gets `resent` (bool): true for a failed email that was later sent
-	 * to the same address successfully.
+	 * to the same address successfully; and `resendable` (bool): true for a failed email that was
+	 * not resent yet and can be sent again now (see can_resend()).
 	 *
-	 * @param int $booking_id Booking ID.
+	 * @param int                    $booking_id Booking ID.
+	 * @param DateTimeImmutable|null $now        Current time (for tests).
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_log( int $booking_id, ?DateTimeImmutable $now = null ): array {
