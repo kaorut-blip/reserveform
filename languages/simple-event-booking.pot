@@ -275,7 +275,7 @@ msgstr ""
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:604
+#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:607
 msgid "This email cannot be sent again."
 msgstr ""
 
@@ -1671,7 +1671,7 @@ msgstr ""
 msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
 msgstr ""
 
-#: includes/class-seb-mailer.php:482
+#: includes/class-seb-mailer.php:485
 msgid "The email could not be sent."
 msgstr ""
 
@@ -1747,6 +1747,11 @@ msgstr ""
 
 #: public/class-seb-shortcodes.php:189
 msgid "The calendar could not be loaded. Please reload the page."
+msgstr ""
+
+#. translators: %s: names such as "SEB_Settings, SEB_VERSION".
+#: simple-event-booking.php:28
+msgid "Simple Event Booking is not running, because another plugin already uses these names: %s. Deactivate one of the two plugins."
 msgstr ""
 
 #. translators: %d: number of seats.

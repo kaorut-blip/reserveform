@@ -1,2 +1,18 @@
 * text=auto eol=lf
 *.mo binary
+
+# Not in the plugin ZIP (node bin/build-zip.mjs): tests, development tools and documents.
+/.gemini export-ignore
+/.github export-ignore
+/bin export-ignore
+/docs export-ignore
+/tests export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/GEMINI.md export-ignore
+/README.md export-ignore
+/composer.json export-ignore
+/phpcs.xml.dist export-ignore
+/phpunit.xml.dist export-ignore

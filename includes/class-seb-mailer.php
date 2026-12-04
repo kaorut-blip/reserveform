@@ -438,21 +438,24 @@ final class SEB_Mailer {
 			$mail['to'] = $recipients;
 		}
 
+		// Only for these emails: removed again even if another plugin throws an exception while sending.
 		add_filter( 'wp_mail_from', $from );
 		add_filter( 'wp_mail_from_name', $name );
 		add_action( 'wp_mail_failed', $catch );
 
 		$all_sent = true;
-		foreach ( $mail['to'] as $recipient ) {
-			$error = '';
-			$sent  = wp_mail( $recipient, $mail['subject'], $mail['body'], $mail['headers'] );
-			self::log( $booking_id, $type, $recipient, $sent, $error, $message );
-			$all_sent = $all_sent && $sent;
+		try {
+			foreach ( $mail['to'] as $recipient ) {
+				$error = '';
+				$sent  = wp_mail( $recipient, $mail['subject'], $mail['body'], $mail['headers'] );
+				self::log( $booking_id, $type, $recipient, $sent, $error, $message );
+				$all_sent = $all_sent && $sent;
+			}
+		} finally {
+			remove_filter( 'wp_mail_from', $from );
+			remove_filter( 'wp_mail_from_name', $name );
+			remove_action( 'wp_mail_failed', $catch );
 		}
-
-		remove_filter( 'wp_mail_from', $from );
-		remove_filter( 'wp_mail_from_name', $name );
-		remove_action( 'wp_mail_failed', $catch );
 
 		return $all_sent;
 	}

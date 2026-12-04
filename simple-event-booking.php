@@ -9,11 +9,38 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       simple-event-booking
  * Domain Path:       /languages
+ * Update URI:        false
  *
  * @package Simple_Event_Booking
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// If another plugin (or a second copy of this one) already uses this plugin's class or constant
+// names, loading would stop the site with a fatal error. Stop here instead and say why.
+$seb_conflicts = ( require __DIR__ . '/includes/seb-find-conflicts.php' )( __DIR__ );
+if ( array() !== $seb_conflicts ) {
+	$seb_conflict_message = static function () use ( $seb_conflicts ): string {
+		load_plugin_textdomain( 'simple-event-booking', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+
+		return sprintf(
+			/* translators: %s: names such as "SEB_Settings, SEB_VERSION". */
+			__( 'Simple Event Booking is not running, because another plugin already uses these names: %s. Deactivate one of the two plugins.', 'simple-event-booking' ),
+			implode( ', ', $seb_conflicts )
+		);
+	};
+
+	$seb_conflict_notice = static function () use ( $seb_conflict_message ) {
+		if ( current_user_can( 'activate_plugins' ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html( $seb_conflict_message() ) . '</p></div>';
+		}
+	};
+	// Activating fails with the message, so the plugin is not marked active.
+	register_activation_hook( __FILE__, static fn() => wp_die( esc_html( $seb_conflict_message() ), '', array( 'back_link' => true ) ) );
+	add_action( 'admin_notices', $seb_conflict_notice );
+	add_action( 'network_admin_notices', $seb_conflict_notice );
+	return;
+}
 
 define( 'SEB_VERSION', '0.1.0' );
 define( 'SEB_DB_VERSION', '1.3.0' );
@@ -21,6 +48,7 @@ define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-data-registry.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-i18n.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-schedule.php';
@@ -50,6 +78,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-calendar-page.php';
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'SEB_Cron', 'unschedule' ) );
 
+SEB_I18n::init();
 SEB_Install::init();
 SEB_Event_Type::init();
 SEB_Event_Meta_Box::init();
@@ -68,31 +97,4 @@ SEB_Bookings_Page::init();
 SEB_Bookings_Export::init();
 SEB_Calendar_Page::init();
 
-add_action( 'init', 'seb_load_textdomain', 1 );
-add_action( 'change_locale', 'seb_reload_textdomain' );
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
-
-/**
- * Loads the plugin translations.
- *
- * @return void
- */
-function seb_load_textdomain() {
-	load_plugin_textdomain( 'simple-event-booking', false, dirname( plugin_basename( SEB_PLUGIN_FILE ) ) . '/languages' );
-}
-
-/**
- * Loads the plugin translations again after switch_to_locale(), such as when an email is
- * written in the site language from an admin screen in another language.
- *
- * @param string $locale New locale.
- * @return void
- */
-function seb_reload_textdomain( $locale ) {
-	$file = 'simple-event-booking-' . $locale . '.mo';
-
-	unload_textdomain( 'simple-event-booking', true );
-	if ( ! load_textdomain( 'simple-event-booking', WP_LANG_DIR . '/plugins/' . $file, $locale ) ) {
-		load_textdomain( 'simple-event-booking', SEB_PLUGIN_DIR . 'languages/' . $file, $locale );
-	}
-}

@@ -4,6 +4,7 @@
 
 # ビルド・テスト結果
 /build/
+/dist/
 /coverage/
 .phpunit.result.cache
 
