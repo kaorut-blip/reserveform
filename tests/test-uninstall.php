@@ -5,8 +5,6 @@
  * @package Simple_Event_Booking
  */
 
-require_once dirname( __DIR__ ) . '/includes/class-seb-uninstall.php';
-
 /**
  * SEB_Uninstall.
  */
@@ -18,6 +16,14 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 	 * @var string[]
 	 */
 	private $dropped = array();
+
+	/**
+	 * Loads the class that uninstall.php uses; the plugin does not load it.
+	 */
+	public static function set_up_before_class() {
+		parent::set_up_before_class();
+		require_once dirname( __DIR__ ) . '/includes/class-seb-uninstall.php';
+	}
 
 	/**
 	 * Stops DROP TABLE queries: the tests share the tables, and the transaction cannot undo them.
@@ -129,6 +135,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		global $wpdb;
 
 		list( $event, $staff, $draft ) = $this->make_data();
+
 		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
 		$both   = new WP_User( $editor );
 		$both->add_role( SEB_Install::STAFF_ROLE );
