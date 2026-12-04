@@ -93,15 +93,16 @@ final class SEB_Booking_Query {
 
 		$table   = SEB_Install::table_name( 'bookings' );
 		$where   = self::where( $filters );
+		$values  = array_merge( array( $table ), $where[1] );
 		$orderby = in_array( $orderby, self::ORDER_COLUMNS, true ) ? $orderby : 'created_at';
 		$order   = 'asc' === strtolower( $order ) ? 'ASC' : 'DESC';
 		$sort    = 'event_date' === $orderby ? "event_date {$order}, start_time {$order}, id {$order}" : "created_at {$order}, id {$order}";
 		$offset  = max( 0, $page - 1 ) * $per_page;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; $where is built with prepare() and $sort from a fixed list.
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$where}" );
-		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY {$sort} LIMIT %d OFFSET %d", $per_page, $offset ), ARRAY_A );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1], and $sort comes from a fixed list.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where[0]}", $values ) );
+		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$where[0]} ORDER BY {$sort} LIMIT %d OFFSET %d", array_merge( $values, array( $per_page, $offset ) ) ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
 
 		return array(
 			'items' => is_array( $items ) ? $items : array(),
@@ -130,10 +131,9 @@ final class SEB_Booking_Query {
 	public static function count_by_status( array $filters ): array {
 		global $wpdb;
 
-		$table = SEB_Install::table_name( 'bookings' );
 		$where = self::where( array( 'status' => '' ) + $filters );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; $where is built with prepare().
-		$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} WHERE {$where} GROUP BY status", ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1].
+		$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) AS total FROM %i WHERE {$where[0]} GROUP BY status", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) ), ARRAY_A );
 		$counts = array_fill_keys( self::STATUSES, 0 );
 
 		foreach ( (array) $rows as $row ) {
@@ -204,48 +204,56 @@ final class SEB_Booking_Query {
 	}
 
 	/**
-	 * SQL condition for the filters. Every value is passed through prepare().
+	 * SQL condition for the filters, with placeholders, and the values for them.
+	 *
+	 * The condition is passed to prepare() together with the rest of the query, so every value stays
+	 * a parameter.
 	 *
 	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
-	 * @return string
+	 * @return array{0: string, 1: array<int, string|int>}
 	 */
-	private static function where( array $filters ): string {
+	private static function where( array $filters ): array {
 		global $wpdb;
 
-		$where = array( '1=1' );
+		$where  = array( '1=1' );
+		$values = array();
 		if ( '' !== $filters['status'] ) {
-			$where[] = $wpdb->prepare( 'status = %s', $filters['status'] );
+			$where[]  = 'status = %s';
+			$values[] = $filters['status'];
 		}
 		if ( $filters['event'] > 0 ) {
-			$where[] = $wpdb->prepare( 'event_id = %d', $filters['event'] );
+			$where[]  = 'event_id = %d';
+			$values[] = $filters['event'];
 		}
 		if ( '' !== $filters['from'] ) {
-			$where[] = $wpdb->prepare( 'event_date >= %s', $filters['from'] );
+			$where[]  = 'event_date >= %s';
+			$values[] = $filters['from'];
 		}
 		if ( '' !== $filters['to'] ) {
-			$where[] = $wpdb->prepare( 'event_date <= %s', $filters['to'] );
+			$where[]  = 'event_date <= %s';
+			$values[] = $filters['to'];
 		}
 		if ( '' !== $filters['time'] ) {
-			$where[] = $wpdb->prepare( 'start_time = %s', $filters['time'] . ':00' );
+			$where[]  = 'start_time = %s';
+			$values[] = $filters['time'] . ':00';
 		}
 		if ( '' !== $filters['search'] ) {
 			$like  = '%' . $wpdb->esc_like( $filters['search'] ) . '%';
-			$terms = array(
-				$wpdb->prepare( 'name LIKE %s', $like ),
-				$wpdb->prepare( 'name_kana LIKE %s', $like ),
-				$wpdb->prepare( 'email LIKE %s', $like ),
-				$wpdb->prepare( 'booking_number LIKE %s', $like ),
-				$wpdb->prepare( 'phone LIKE %s', $like ),
-			);
+			$terms = array();
+			foreach ( array( 'name', 'name_kana', 'email', 'booking_number', 'phone' ) as $column ) {
+				$terms[]  = "{$column} LIKE %s";
+				$values[] = $like;
+			}
 
 			// Find "09012345678" in "090-1234-5678" and the other way round.
 			$digits = preg_replace( '/\D/', '', $filters['search'] );
 			if ( strlen( $digits ) >= 4 ) {
-				$terms[] = $wpdb->prepare( "REPLACE(REPLACE(REPLACE(phone, '-', ''), ' ', ''), '+', '') LIKE %s", '%' . $digits . '%' );
+				$terms[]  = "REPLACE(REPLACE(REPLACE(phone, '-', ''), ' ', ''), '+', '') LIKE %s";
+				$values[] = '%' . $digits . '%';
 			}
 			$where[] = '(' . implode( ' OR ', $terms ) . ')';
 		}
 
-		return implode( ' AND ', $where );
+		return array( implode( ' AND ', $where ), $values );
 	}
 }

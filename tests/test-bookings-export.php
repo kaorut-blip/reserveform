@@ -259,6 +259,61 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Counts, the list and the CSV agree, also for search words with symbols, spaces and Japanese.
+	 */
+	public function test_counts_and_search_words() {
+		$names = array( '山田 花子', 'A&B #1', '100% Tour', 'C+D', 'Plain Name' );
+		$ids   = array();
+		foreach ( $names as $name ) {
+			$ids[ $name ] = $this->book( 'tour', array( 'adult' => 1 ), $name )['id'];
+		}
+		$night = $this->book( 'night', array( 'grown' => 1 ), 'Night Guest' )['id'];
+		SEB_Booking::change_status( $ids['C+D'], 'declined' );
+
+		$none = SEB_Booking_Query::sanitize_filters( array() );
+		$this->assertSame( 6, SEB_Booking_Query::find( $none )['total'] );
+		$this->assertSame( 6, SEB_Booking_Query::count_by_status( $none )['all'] );
+
+		$many = SEB_Booking_Query::sanitize_filters(
+			array(
+				'status' => 'pending',
+				'event'  => $this->events['tour'],
+				'from'   => '2027-01-10',
+				'to'     => '2027-01-10',
+				'time'   => '11:00',
+			)
+		);
+		$this->assertSame( 4, SEB_Booking_Query::find( $many )['total'] );
+		$this->assertSame( 5, SEB_Booking_Query::count_by_status( $many )['all'], 'The status counts ignore the status filter.' );
+		$this->assertNotContains( $night, array_column( SEB_Booking_Query::find_all( $many ), 'id' ) );
+
+		$words = array(
+			'山田 花子'  => array( $ids['山田 花子'] ),
+			'A&B #1' => array( $ids['A&B #1'] ),
+			'100%'   => array( $ids['100% Tour'] ),
+			'C+D'    => array( $ids['C+D'] ),
+			'_'      => array(),
+		);
+		foreach ( $words as $word => $expected ) {
+			$url = SEB_Bookings_Export::url( array( 's' => $word ) );
+			wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+			$this->assertSame( $word, $query['s'], 'The link keeps the search word.' );
+
+			$filters = SEB_Booking_Query::sanitize_filters( $query );
+			$list    = SEB_Booking_Query::find( $filters, 1, 20, 'created_at', 'asc' );
+			$this->assertSame( $expected, array_map( 'intval', array_column( $list['items'], 'id' ) ), $word );
+			$this->assertSame( count( $expected ), $list['total'], $word );
+			$this->assertSame( $expected, array_column( SEB_Booking_Query::find_all( $filters, 'created_at', 'asc' ), 'id' ), $word );
+			$this->assertCount( count( $expected ) + 1, SEB_Bookings_Export::rows( SEB_Booking_Query::find_all( $filters ) ), $word );
+		}
+
+		foreach ( array( array( 'created_at', 'desc' ), array( 'event_date', 'asc' ) ) as $sort ) {
+			$list = SEB_Booking_Query::find( $none, 1, 20, $sort[0], $sort[1] );
+			$this->assertSame( array_map( 'intval', array_column( $list['items'], 'id' ) ), array_column( SEB_Booking_Query::find_all( $none, $sort[0], $sort[1] ), 'id' ), implode( ' ', $sort ) );
+		}
+	}
+
+	/**
 	 * People who cannot see bookings, and links without a valid nonce, get no file.
 	 */
 	public function test_permissions() {
