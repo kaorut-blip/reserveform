@@ -132,10 +132,17 @@ final class SEB_Booking {
 		$table = SEB_Install::table_name( 'bookings' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
-		if ( ! is_array( $row ) ) {
-			return null;
-		}
 
+		return is_array( $row ) ? self::decode( $row ) : null;
+	}
+
+	/**
+	 * Converts a row of the bookings table as get() returns it.
+	 *
+	 * @param array<string, mixed> $row Table row.
+	 * @return array<string, mixed>
+	 */
+	public static function decode( array $row ): array {
 		foreach ( array( 'id', 'event_id', 'total_people', 'counted_people' ) as $column ) {
 			$row[ $column ] = (int) $row[ $column ];
 		}

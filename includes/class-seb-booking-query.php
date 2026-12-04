@@ -110,6 +110,18 @@ final class SEB_Booking_Query {
 	}
 
 	/**
+	 * Every booking that matches the filters, converted as SEB_Booking::get() returns them.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
+	 * @param string                                                                                    $orderby One of ORDER_COLUMNS.
+	 * @param string                                                                                    $order   "asc" or "desc".
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function find_all( array $filters, string $orderby = 'created_at', string $order = 'desc' ): array {
+		return array_map( array( 'SEB_Booking', 'decode' ), self::find( $filters, 1, PHP_INT_MAX, $orderby, $order )['items'] );
+	}
+
+	/**
 	 * Number of bookings per status, with every filter but the status.
 	 *
 	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().

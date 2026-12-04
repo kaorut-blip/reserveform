@@ -399,6 +399,8 @@ final class SEB_Bookings_Page {
 		$table->prepare_items();
 		?>
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'simple-event-booking' ); ?></h1>
+		<a href="<?php echo esc_url( SEB_Bookings_Export::url( self::current_filter_args() ) ); ?>" class="page-title-action"><?php esc_html_e( 'Download CSV', 'simple-event-booking' ); ?></a>
+		<p class="description"><?php esc_html_e( 'The CSV file has every booking that matches the filters below, on all pages.', 'simple-event-booking' ); ?></p>
 		<hr class="wp-header-end">
 		<?php self::render_phone_notice(); ?>
 		<?php self::render_bulk_notice(); ?>
