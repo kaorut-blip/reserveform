@@ -343,6 +343,96 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Gives a user settings of the event screens and of other screens.
+	 *
+	 * @return int User ID.
+	 */
+	private function user_with_screen_settings(): int {
+		$user = self::factory()->user->create( array( 'role' => 'editor' ) );
+		foreach ( SEB_Uninstall::USER_META as $key ) {
+			update_user_meta( $user, $key, array( 'test' ) );
+		}
+		update_user_meta( $user, 'closedpostboxes_post', array( 'postexcerpt' ) );
+		update_user_meta( $user, 'manageedit-postcolumnshidden', array( 'tags' ) );
+		update_user_meta( $user, 'edit_post_per_page', 50 );
+
+		return $user;
+	}
+
+	/**
+	 * Checks which screen settings a user still has.
+	 *
+	 * @param int  $user       User ID.
+	 * @param bool $event_meta Whether the event screens' settings should still be there.
+	 * @return void
+	 */
+	private function assert_screen_settings( int $user, bool $event_meta ) {
+		$this->assertInstanceOf( WP_User::class, get_userdata( $user ), 'The user is kept.' );
+		foreach ( SEB_Uninstall::USER_META as $key ) {
+			$this->assertSame( $event_meta, metadata_exists( 'user', $user, $key ), $key );
+		}
+		$this->assertSame( array( 'postexcerpt' ), get_user_meta( $user, 'closedpostboxes_post', true ), 'Other screens keep their settings.' );
+		$this->assertSame( array( 'tags' ), get_user_meta( $user, 'manageedit-postcolumnshidden', true ) );
+		$this->assertSame( '50', get_user_meta( $user, 'edit_post_per_page', true ) );
+	}
+
+	/**
+	 * The event screens' user settings are deleted only with the setting on; the featured image of
+	 * an event always stays.
+	 */
+	public function test_event_screen_settings() {
+		foreach ( array( false, true ) as $delete_data ) {
+			$user  = $this->user_with_screen_settings();
+			$event = self::factory()->post->create( array( 'post_type' => SEB_Event_Type::POST_TYPE ) );
+			$image = self::factory()->attachment->create_object(
+				'tour.jpg',
+				$event,
+				array(
+					'post_mime_type' => 'image/jpeg',
+					'post_type'      => 'attachment',
+				)
+			);
+			update_post_meta( $event, '_thumbnail_id', $image );
+			SEB_Settings::save( SEB_Settings::sanitize( array( 'delete_on_uninstall' => $delete_data ? '1' : '0' ) )['values'] );
+
+			SEB_Uninstall::run();
+
+			$this->assert_screen_settings( $user, ! $delete_data );
+			$this->assertSame( $delete_data, null === get_post( $event ) );
+			$this->assertInstanceOf( WP_Post::class, get_post( $image ), 'The featured image stays in the media library.' );
+		}
+	}
+
+	/**
+	 * On a multisite network the shared user settings are kept while any site keeps its data.
+	 */
+	public function test_event_screen_settings_on_multisite() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Runs with WP_MULTISITE=1.' );
+		}
+
+		$user  = $this->user_with_screen_settings();
+		$site  = self::factory()->blog->create();
+		$on    = SEB_Settings::sanitize( array( 'delete_on_uninstall' => '1' ) )['values'];
+		$off   = SEB_Settings::sanitize( array( 'delete_on_uninstall' => '0' ) )['values'];
+		$cases = array(
+			array( $on, $off, true ),
+			array( $off, $on, true ),
+			array( $on, $on, false ),
+		);
+		foreach ( $cases as list( $main, $sub, $kept ) ) {
+			SEB_Settings::save( $main );
+			switch_to_blog( $site );
+			SEB_Settings::save( $sub );
+			restore_current_blog();
+
+			SEB_Uninstall::run();
+
+			$this->assert_screen_settings( $user, $kept );
+		}
+	}
+
+	/**
 	 * The setting can be turned off again, and a missing value keeps the saved one.
 	 */
 	public function test_setting() {
