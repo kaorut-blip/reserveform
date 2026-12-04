@@ -362,6 +362,7 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 			$this->extra( 'custom_flag', 'Flag', 'checkbox', '1' ),
 			$this->extra( 'custom_old', 'Old', null, '1' ),
 		);
+
 		$rows = SEB_Bookings_Export::rows( array( $booking ) );
 		$csv  = array_combine( $rows[0], $rows[1] );
 
