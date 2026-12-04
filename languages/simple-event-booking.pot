@@ -16,47 +16,47 @@ msgstr ""
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:49 admin/class-seb-bookings-page.php:82
+#: admin/class-seb-bookings-export.php:52 admin/class-seb-bookings-page.php:82
 msgid "Sorry, you are not allowed to see bookings."
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:128 admin/class-seb-bookings-page.php:652 includes/class-seb-mailer.php:117 templates/booking-form.php:117
+#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:652 includes/class-seb-mailer.php:117 templates/booking-form.php:117
 msgid "Booking number"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:129 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:670
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:670
 msgid "Status"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:130 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 includes/class-seb-booking.php:168 includes/class-seb-booking.php:340
+#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 includes/class-seb-booking.php:168 includes/class-seb-booking.php:340
 msgid "Event"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:131 admin/class-seb-bookings-list-table.php:174 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:113
+#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:174 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:113
 msgid "Date"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:132 admin/class-seb-bookings-list-table.php:178 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:114
+#: admin/class-seb-bookings-export.php:181 admin/class-seb-bookings-list-table.php:178 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:114
 msgid "Start time"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:137
+#: admin/class-seb-bookings-export.php:186
 msgid "Total people"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:138
+#: admin/class-seb-bookings-export.php:187
 msgid "People counted toward capacity"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:139 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:171 includes/class-seb-booking.php:343
+#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:171 includes/class-seb-booking.php:343
 msgid "Price"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:145 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:656
+#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:656
 msgid "Received"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:145
+#: admin/class-seb-bookings-export.php:194
 msgid "Approved at"
 msgstr ""
 
@@ -311,11 +311,11 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:663 includes/class-seb-booking-query.php:34
+#: admin/class-seb-bookings-page.php:663 includes/class-seb-booking-query.php:39
 msgid "Declined"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:663 includes/class-seb-booking-query.php:35
+#: admin/class-seb-bookings-page.php:663 includes/class-seb-booking-query.php:40
 msgid "Cancelled"
 msgstr ""
 
@@ -1308,11 +1308,11 @@ msgstr ""
 msgid "Sorry, you are not allowed to change the settings."
 msgstr ""
 
-#: includes/class-seb-booking-query.php:32
+#: includes/class-seb-booking-query.php:37
 msgid "Pending"
 msgstr ""
 
-#: includes/class-seb-booking-query.php:33
+#: includes/class-seb-booking-query.php:38
 msgid "Confirmed"
 msgstr ""
 

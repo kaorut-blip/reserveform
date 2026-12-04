@@ -381,6 +381,97 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The file written row by row is the same as the rows built at once.
+	 */
+	public function test_output_row_by_row() {
+		$this->book( 'tour', array( 'adult' => 2 ), 'Test User', 'Comma, "quote"' );
+		$plus          = $this->book( 'night', array( 'grown' => 1 ), 'Other User' );
+		$filters       = SEB_Booking_Query::sanitize_filters( array() );
+		$plus['phone'] = '+81-90-0000-1111';
+
+		ob_start();
+		SEB_Bookings_Export::output( $filters, 'event_date', 'asc' );
+		$written = ob_get_clean();
+		$this->assertSame( SEB_Bookings_Export::csv( SEB_Bookings_Export::rows( SEB_Booking_Query::find_all( $filters, 'event_date', 'asc' ) ) ), $written );
+		$this->assertStringStartsWith( "\xEF\xBB\xBF", $written );
+		$this->assertSame( 3, substr_count( $written, "\r\n" ) );
+
+		$this->assertStringContainsString( ",'+81-90-0000-1111,", SEB_Bookings_Export::csv( SEB_Bookings_Export::rows( array( $plus ) ) ), 'Phone numbers starting with + get an apostrophe too.' );
+	}
+
+	/**
+	 * 3,000 bookings with long answers are written within 128 MB, each once, in order.
+	 */
+	public function test_large_export() {
+		global $wpdb;
+
+		$extra = array();
+		for ( $i = 1; $i <= 8; $i++ ) {
+			$extra[] = array(
+				'key'   => 'custom_' . $i,
+				'label' => 'Question ' . $i,
+				'type'  => 'textarea',
+				'value' => str_repeat( 'あ', 333 ),
+			);
+		}
+		$json = wp_json_encode( $extra, JSON_UNESCAPED_UNICODE );
+		for ( $i = 0; $i < 3000; $i++ ) {
+			// Every booking received at the same time, so the order depends on the ID across batches.
+			$wpdb->insert(
+				SEB_Install::table_name( 'bookings' ),
+				array(
+					'booking_number' => sprintf( 'T%05d', $i ),
+					'event_id'       => $this->events['tour'],
+					'event_date'     => '2027-01-10',
+					'start_time'     => '11:00:00',
+					'quantities'     => '{"adult":1}',
+					'total_people'   => 1,
+					'counted_people' => 1,
+					'name'           => 'Test User',
+					'name_kana'      => 'Test Kana',
+					'email'          => 'customer@example.com',
+					'phone'          => '090-0000-1111',
+					'note'           => '',
+					'extra_fields'   => $json,
+					'status'         => 'pending',
+					'token'          => 'test',
+					'created_at'     => '2027-01-06 12:00:00',
+				)
+			);
+		}
+
+		if ( memory_get_usage() > 80 * MB_IN_BYTES ) {
+			$this->markTestSkipped( 'The test run already uses too much memory to check the limit.' );
+		}
+		$limit = (string) ini_get( 'memory_limit' );
+		ini_set( 'memory_limit', '128M' ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The limit is what this test checks.
+
+		$numbers = array();
+		$rest    = '';
+		ob_start(
+			static function ( $buffer ) use ( &$numbers, &$rest ) {
+				$lines = explode( "\r\n", $rest . $buffer );
+				$rest  = array_pop( $lines );
+				foreach ( $lines as $line ) {
+					$numbers[] = strstr( $line, ',', true );
+				}
+				return '';
+			},
+			65536
+		);
+		SEB_Bookings_Export::output( SEB_Booking_Query::sanitize_filters( array() ), 'created_at', 'asc' );
+		ob_end_flush();
+		ini_set( 'memory_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restores the limit.
+
+		$this->assertSame( '', $rest );
+		$this->assertSame( "\xEF\xBB\xBFBooking number", array_shift( $numbers ) );
+		$this->assertCount( 3000, $numbers );
+		$this->assertCount( 3000, array_unique( $numbers ), 'No booking twice.' );
+		$this->assertSame( 'T00000', $numbers[0] );
+		$this->assertSame( 'T02999', $numbers[2999] );
+	}
+
+	/**
 	 * People who cannot see bookings, and links without a valid nonce, get no file.
 	 */
 	public function test_permissions() {

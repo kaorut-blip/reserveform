@@ -23,6 +23,11 @@ final class SEB_Booking_Query {
 	const ORDER_COLUMNS = array( 'created_at', 'event_date' );
 
 	/**
+	 * Bookings read at a time by each().
+	 */
+	const BATCH = 200;
+
+	/**
 	 * Names of the statuses.
 	 *
 	 * @return array<string, string>
@@ -91,23 +96,63 @@ final class SEB_Booking_Query {
 	public static function find( array $filters, int $page = 1, int $per_page = 20, string $orderby = 'created_at', string $order = 'desc' ): array {
 		global $wpdb;
 
-		$table   = SEB_Install::table_name( 'bookings' );
+		$where = self::where( $filters );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1].
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where[0]}", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) ) );
+
+		return array(
+			'items' => self::select( $filters, $orderby, $order, $per_page, max( 0, $page - 1 ) * $per_page ),
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Every booking that matches the filters, read BATCH at a time and converted as
+	 * SEB_Booking::get() returns them. For long lists, such as the CSV file.
+	 *
+	 * The order ends with the ID, so bookings with the same date or time are neither repeated nor
+	 * skipped between batches.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
+	 * @param string                                                                                    $orderby One of ORDER_COLUMNS.
+	 * @param string                                                                                    $order   "asc" or "desc".
+	 * @return Generator<int, array<string, mixed>>
+	 */
+	public static function each( array $filters, string $orderby = 'created_at', string $order = 'desc' ): Generator {
+		for ( $offset = 0; ; $offset += self::BATCH ) {
+			$rows = self::select( $filters, $orderby, $order, self::BATCH, $offset );
+			foreach ( $rows as $row ) {
+				yield SEB_Booking::decode( $row );
+			}
+			if ( count( $rows ) < self::BATCH ) {
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Table rows of one page.
+	 *
+	 * @param array{status: string, event: int, from: string, to: string, time: string, search: string} $filters Filters from sanitize_filters().
+	 * @param string                                                                                    $orderby One of ORDER_COLUMNS.
+	 * @param string                                                                                    $order   "asc" or "desc".
+	 * @param int                                                                                       $limit   Most rows.
+	 * @param int                                                                                       $offset  Rows to skip.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function select( array $filters, string $orderby, string $order, int $limit, int $offset ): array {
+		global $wpdb;
+
 		$where   = self::where( $filters );
-		$values  = array_merge( array( $table ), $where[1] );
 		$orderby = in_array( $orderby, self::ORDER_COLUMNS, true ) ? $orderby : 'created_at';
 		$order   = 'asc' === strtolower( $order ) ? 'ASC' : 'DESC';
 		$sort    = 'event_date' === $orderby ? "event_date {$order}, start_time {$order}, id {$order}" : "created_at {$order}, id {$order}";
-		$offset  = max( 0, $page - 1 ) * $per_page;
+		$values  = array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1], array( $limit, $offset ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1], and $sort comes from a fixed list.
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where[0]}", $values ) );
-		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$where[0]} ORDER BY {$sort} LIMIT %d OFFSET %d", array_merge( $values, array( $per_page, $offset ) ) ), ARRAY_A );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1], and $sort comes from a fixed list.
+		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$where[0]} ORDER BY {$sort} LIMIT %d OFFSET %d", $values ), ARRAY_A );
 
-		return array(
-			'items' => is_array( $items ) ? $items : array(),
-			'total' => $total,
-		);
+		return is_array( $items ) ? $items : array();
 	}
 
 	/**
@@ -119,7 +164,7 @@ final class SEB_Booking_Query {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function find_all( array $filters, string $orderby = 'created_at', string $order = 'desc' ): array {
-		return array_map( array( 'SEB_Booking', 'decode' ), self::find( $filters, 1, PHP_INT_MAX, $orderby, $order )['items'] );
+		return iterator_to_array( self::each( $filters, $orderby, $order ), false );
 	}
 
 	/**
