@@ -120,7 +120,7 @@ final class SEB_Bookings_Export {
 	 * the current form in its order, then removed fields, named as they were when the booking was made.
 	 * Fields that no booking answered are left out.
 	 *
-	 * @param iterable<array<string, mixed>> $bookings Bookings, as SEB_Booking::get() returns them.
+	 * @param iterable $bookings Bookings (an array or a generator), as SEB_Booking::get() returns them.
 	 * @return array{fields: array<string, array<string, mixed>>, categories: array<int, array<string, string>>, people: array<string, true>, extras: array<string, string>}
 	 */
 	public static function columns( iterable $bookings ): array {
