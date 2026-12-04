@@ -273,7 +273,7 @@ msgstr "メールを再送しました。"
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr "メールを再送できませんでした。サイトのメール設定を確認するか、ほかの方法でお客様にご連絡ください。"
 
-#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:598
+#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:600
 msgid "This email cannot be sent again."
 msgstr "このメールは再送できません。"
 

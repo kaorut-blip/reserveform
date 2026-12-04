@@ -275,7 +275,7 @@ msgstr ""
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:598
+#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:600
 msgid "This email cannot be sent again."
 msgstr ""
 
