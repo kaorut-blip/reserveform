@@ -337,6 +337,54 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The admin link is filled in only in emails to the shop; emails to customers get nothing, with
+	 * either spelling of the placeholder. The saved templates are not changed.
+	 */
+	public function test_admin_link_only_for_the_shop() {
+		$booking = SEB_Booking::get( $this->book() );
+		$link    = SEB_Bookings_Page::open_url( (int) $booking['id'] );
+		$saved   = array_fill_keys(
+			SEB_Mailer::TYPES,
+			array(
+				'subject' => 'Subject {admin_link}',
+				'body'    => "Before\n{admin_link}\nAfter",
+			)
+		);
+		update_option( SEB_Mailer::OPTION, $saved );
+
+		foreach ( SEB_Mailer::TYPES as $type ) {
+			$mail = SEB_Mailer::compose( $booking, $type );
+			if ( in_array( $type, SEB_Mailer::SHOP_TYPES, true ) ) {
+				$this->assertStringContainsString( 'action=seb_open_booking', $mail['subject'], $type );
+				$this->assertSame( "Before\n{$link}\nAfter", $mail['body'], $type );
+			} else {
+				$this->assertSame( 'Subject', $mail['subject'], $type );
+				$this->assertSame( "Before\n\nAfter", $mail['body'], $type );
+			}
+		}
+		$this->assertSame( $saved, get_option( SEB_Mailer::OPTION ), 'Templates are kept as saved.' );
+
+		// The Japanese name of the placeholder.
+		$this->assertTrue( load_textdomain( 'simple-event-booking', SEB_PLUGIN_DIR . 'languages/simple-event-booking-ja.mo' ) );
+		try {
+			$this->assertSame( '{予約の管理画面URL}', SEB_Mailer::tag( 'admin_link' ) );
+			$template = array(
+				'subject' => '件名 {予約の管理画面URL}',
+				'body'    => '本文 {予約の管理画面URL}',
+			);
+			update_option( SEB_Mailer::OPTION, array_fill_keys( array( 'approved', 'reminder', 'pending' ), $template ) );
+
+			foreach ( array( 'approved', 'reminder' ) as $type ) {
+				$mail = SEB_Mailer::compose( $booking, $type );
+				$this->assertSame( array( '件名', '本文' ), array( $mail['subject'], $mail['body'] ), $type );
+			}
+			$this->assertSame( '本文 ' . $link, SEB_Mailer::compose( $booking, 'pending' )['body'] );
+		} finally {
+			unload_textdomain( 'simple-event-booking' );
+		}
+	}
+
+	/**
 	 * The initial confirmation email includes the shop phone number.
 	 */
 	public function test_default_confirmation_has_phone() {
