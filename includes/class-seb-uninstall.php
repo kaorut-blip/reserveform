@@ -114,7 +114,7 @@ final class SEB_Uninstall {
 	}
 
 	/**
-	 * Deletes the plugin's transients (locks, saved form input, rate limits).
+	 * Deletes the plugin's transients (saved form input, rate limits, error messages).
 	 *
 	 * @return void
 	 */

@@ -96,7 +96,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 
 		update_option( SEB_Mailer::OPTION, array( 'received' => null ) );
 		update_option( SEB_Rest::FEW_SEATS_OPTION, 5 );
-		set_transient( SEB_Cron::LOCK, 1 );
+		set_transient( 'seb_settings_draft_1', array( 'settings' => array() ), MINUTE_IN_SECONDS );
 		set_transient( 'seb_rate_test', 3, HOUR_IN_SECONDS );
 		set_transient( 'other_plugin', 'yes' );
 		SEB_Cron::schedule();
@@ -117,7 +117,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 
 		$this->assertFalse( wp_next_scheduled( SEB_Cron::HOOK ) );
 		wp_cache_flush();
-		$this->assertFalse( get_transient( SEB_Cron::LOCK ) );
+		$this->assertFalse( get_transient( 'seb_settings_draft_1' ) );
 		$this->assertFalse( get_transient( 'seb_rate_test' ) );
 		$this->assertSame( 'yes', get_transient( 'other_plugin' ), 'Other transients stay.' );
 
