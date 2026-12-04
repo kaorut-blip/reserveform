@@ -101,6 +101,8 @@ includes/
   class-seb-rest.php       … REST API
   class-seb-cron.php       … 定期処理
   class-seb-uninstall.php  … アンインストール時の削除（uninstall.php から使う）
+  class-seb-i18n.php       … 翻訳ファイルの読み込み
+  seb-find-conflicts.php   … 起動前に、ほかのプラグインとの名前の重なりを調べる
 admin/                     … 管理画面（一覧・休日設定・設定）
 public/                    … ショートコード・JS・CSS
 templates/                 … テーマで上書き可能な表示テンプレート
@@ -108,6 +110,7 @@ languages/                 … 翻訳ファイル（.pot・日本語の .po/.mo�
 tests/                     … PHPUnit
 bin/install-wp-tests.sh    … テスト用 WordPress とテストライブラリの取得
 bin/i18n.mjs               … 翻訳ファイルの作成・更新・確認（Node.js 18以上、追加パッケージなし）
+bin/build-zip.mjs          … 配布用ZIPの作成（Node.js 18以上、追加パッケージなし）
 .github/workflows/ci.yml   … GitHub Actions（PHPCS・PHPUnit・翻訳の確認）
 composer.json              … 開発用パッケージ（PHPUnit・PHPCS/WPCS）
 phpcs.xml.dist             … PHPCS 設定（WordPress ルールセット）
@@ -117,6 +120,19 @@ uninstall.php              … アンインストール時のデータ削除（�
 ```
 
 - テストと PHPCS は GitHub Actions でプッシュごとに自動実行する（PHP 8.1＋WP 6.4、PHP 8.3＋WP 最新）
+
+#### 配布用ZIPとほかのプラグインとの競合対策（2026-12-04 追加）
+
+- 配布用ZIPは `node bin/build-zip.mjs` で作る（`dist/simple-event-booking-<版>.zip`、中のフォルダ名は `simple-event-booking/`）。作業フォルダをそのままZIPにしない（テスト用の WordPress が入った `build/` や開発用の `vendor/` が入り、容量超過や不要なPHPの公開になるため）
+  - 中身はコミット済みのファイルだけ（`git archive`）。`.gitattributes` の `export-ignore` で、テスト・開発用の設定・文書（`tests/`・`bin/`・`docs/`・`.github/`・`composer.json` など）を除く
+  - 作成前に中身を確かめ、必須のファイル（本体・`uninstall.php`・日本語の `.mo`）がない、除くべきものが入っている、5MBを超える、のどれかなら作らない。CI でも同じ確認をする（`--check`）
+- 本体の見出しに `Update URI: false` を書く。WordPress.org に同じ名前のプラグインが登録されても、更新として置き換えられないようにするため
+- 起動前に、このプラグインのクラス名（`includes/`・`admin/`・`public/` の `class-seb-*.php` から求める）と定数（`SEB_VERSION` など）が、すでに使われていないか調べる
+  - 使われていれば、プラグインを読み込まずに止め、管理画面に「ほかのプラグインが同じ名前を使っているため動いていません」と名前つきで表示する（致命的エラーでサイトを止めないため）。有効化のときなら有効化しない
+  - 同じプラグインを2つのフォルダに入れて両方有効にした場合も同じ扱い
+  - 調べる処理と翻訳の読み込みは、グローバルな関数を作らない（関数名の重なりも起こさないため）
+  - このプラグインより**あとに**読み込まれるプラグインが同じ名前を使う場合は、相手側で致命的エラーになる。WordPress のリカバリーモードで相手のプラグインを止められる
+- メールの送信元の設定（`wp_mail_from` など）は送信の間だけ付け、送信中に例外が起きても必ず外す（`try / finally`）。ほかのプラグインのメールの送信元を変えないため
 
 ## 5. データ設計
 

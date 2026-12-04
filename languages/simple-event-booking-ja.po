@@ -273,7 +273,7 @@ msgstr "メールを再送しました。"
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr "メールを再送できませんでした。サイトのメール設定を確認するか、ほかの方法でお客様にご連絡ください。"
 
-#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:604
+#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:607
 msgid "This email cannot be sent again."
 msgstr "このメールは再送できません。"
 
@@ -1660,7 +1660,7 @@ msgstr "【{店舗名}】ご予約をキャンセルしました（予約番号 
 msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
 msgstr "{氏名} 様\n\n次のご予約をキャンセルしました。\n\n{追記}\n\n予約番号：{予約番号}\nイベント：{イベント名}\n日時：{日付} {開始時間}\n\nまたのご利用をお待ちしております。\n{店舗名}　電話 {店舗電話番号}"
 
-#: includes/class-seb-mailer.php:482
+#: includes/class-seb-mailer.php:485
 msgid "The email could not be sent."
 msgstr "メールを送信できませんでした。"
 
@@ -1737,6 +1737,11 @@ msgstr "この月に開催はありません。"
 #: public/class-seb-shortcodes.php:189
 msgid "The calendar could not be loaded. Please reload the page."
 msgstr "カレンダーを読み込めませんでした。ページを再読み込みしてください。"
+
+#. translators: %s: names such as "SEB_Settings, SEB_VERSION".
+#: simple-event-booking.php:28
+msgid "Simple Event Booking is not running, because another plugin already uses these names: %s. Deactivate one of the two plugins."
+msgstr "Simple Event Booking は動いていません。ほかのプラグインが同じ名前（%s）を使っているためです。どちらかのプラグインを無効化してください。"
 
 #. translators: %d: number of seats.
 #: templates/booking-form.php:28

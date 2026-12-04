@@ -22,7 +22,7 @@ const ROOT = join( dirname( fileURLToPath( import.meta.url ) ), '..' );
 const DOMAIN = 'simple-event-booking';
 const LANG_DIR = join( ROOT, 'languages' );
 const POT_PATH = join( LANG_DIR, `${ DOMAIN }.pot` );
-const SKIP_DIRS = new Set( [ 'vendor', 'node_modules', 'tests', '.git', '.github', 'languages', 'docs', 'bin' ] );
+const SKIP_DIRS = new Set( [ 'vendor', 'node_modules', 'build', 'dist', 'tests', '.git', '.github', 'languages', 'docs', 'bin' ] );
 
 // Function name → order of the arguments we care about.
 const FUNCTIONS = {

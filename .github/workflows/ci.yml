@@ -27,6 +27,14 @@ jobs:
       # Uses the Node.js preinstalled on the runner; the script has no dependencies.
       - run: node bin/i18n.mjs check
 
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The plugin ZIP has everything it needs and no tests, tools or documents.
+      - run: node bin/build-zip.mjs --check
+
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
     runs-on: ubuntu-latest

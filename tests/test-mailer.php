@@ -214,6 +214,31 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The sender filters are removed even when another plugin throws an exception while sending, so
+	 * other emails of the same request keep their own sender.
+	 */
+	public function test_sender_filters_removed_after_an_exception() {
+		$id    = $this->book();
+		$throw = static function () {
+			throw new RuntimeException( 'SMTP plugin failed.' );
+		};
+		add_filter( 'pre_wp_mail', $throw );
+
+		try {
+			SEB_Mailer::send( $id, 'received' );
+			$this->fail( 'The exception should reach the caller.' );
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( 'SMTP plugin failed.', $e->getMessage() );
+		} finally {
+			remove_filter( 'pre_wp_mail', $throw );
+		}
+
+		$this->assertFalse( has_filter( 'wp_mail_from' ) );
+		$this->assertFalse( has_filter( 'wp_mail_from_name' ) );
+		$this->assertFalse( has_action( 'wp_mail_failed' ) );
+	}
+
+	/**
 	 * Without a reason from WordPress, a general message is logged.
 	 */
 	public function test_failed_email_without_reason() {
