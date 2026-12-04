@@ -174,12 +174,7 @@ final class SEB_Bookings_Export {
 
 			$answers = array_fill_keys( array_keys( $extras ), '' );
 			foreach ( $booking['extra_fields'] as $extra ) {
-				$key   = (string) ( $extra['key'] ?? '' );
-				$value = (string) ( $extra['value'] ?? '' );
-				if ( 'checkbox' === ( $fields[ $key ]['type'] ?? '' ) ) {
-					$value = '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
-				}
-				$answers[ $key ] = $value;
+				$answers[ (string) ( $extra['key'] ?? '' ) ] = SEB_Booking::extra_value( $extra );
 			}
 			$row = array_merge( $row, array_values( $answers ) );
 

@@ -30,7 +30,7 @@ msgstr "予約番号"
 msgid "Status"
 msgstr "状態"
 
-#: admin/class-seb-bookings-export.php:130 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 includes/class-seb-booking.php:168 includes/class-seb-booking.php:323
+#: admin/class-seb-bookings-export.php:130 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 includes/class-seb-booking.php:168 includes/class-seb-booking.php:340
 msgid "Event"
 msgstr "イベント"
 
@@ -50,7 +50,7 @@ msgstr "合計人数"
 msgid "People counted toward capacity"
 msgstr "定員対象人数"
 
-#: admin/class-seb-bookings-export.php:139 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:171 includes/class-seb-booking.php:326
+#: admin/class-seb-bookings-export.php:139 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:171 includes/class-seb-booking.php:343
 msgid "Price"
 msgstr "料金"
 
@@ -62,23 +62,15 @@ msgstr "受付日時"
 msgid "Approved at"
 msgstr "承認日時"
 
-#: admin/class-seb-bookings-export.php:180 includes/class-seb-booking.php:180 includes/class-seb-booking.php:331
-msgid "No"
-msgstr "いいえ"
-
-#: admin/class-seb-bookings-export.php:180 includes/class-seb-booking.php:180 includes/class-seb-booking.php:331
-msgid "Yes"
-msgstr "はい"
-
 #: admin/class-seb-bookings-list-table.php:86 admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
 msgid "Name"
 msgstr "名称"
 
-#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:169 includes/class-seb-booking.php:324
+#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:169 includes/class-seb-booking.php:341
 msgid "Date and time"
 msgstr "日時"
 
-#: admin/class-seb-bookings-list-table.php:90 includes/class-seb-booking.php:170 includes/class-seb-booking.php:325 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 includes/class-seb-booking.php:170 includes/class-seb-booking.php:342 templates/booking-form.php:47
 msgid "Number of people"
 msgstr "人数"
 
@@ -204,7 +196,7 @@ msgstr "予約の詳細"
 msgid "Back to the list"
 msgstr "一覧に戻る"
 
-#: admin/class-seb-bookings-page.php:499 includes/class-seb-booking.php:217
+#: admin/class-seb-bookings-page.php:499 includes/class-seb-booking.php:234
 msgid "This booking was not found."
 msgstr "この予約は見つかりません。"
 
@@ -358,7 +350,7 @@ msgstr "お断りしてメールを送る"
 msgid "Cancel and send the email"
 msgstr "キャンセルしてメールを送る"
 
-#: admin/class-seb-bookings-page.php:728 includes/class-seb-booking.php:220 includes/class-seb-booking.php:249
+#: admin/class-seb-bookings-page.php:728 includes/class-seb-booking.php:237 includes/class-seb-booking.php:266
 msgid "This operation is not available for the current status."
 msgstr "現在の状態では、この操作はできません。"
 
@@ -1318,57 +1310,65 @@ msgstr "確定"
 msgid "The site is busy. Please try again in a moment."
 msgstr "ただいま混み合っています。少し待ってから、もう一度お試しください。"
 
-#: includes/class-seb-booking.php:224
+#: includes/class-seb-booking.php:202 includes/class-seb-booking.php:348
+msgid "No"
+msgstr "いいえ"
+
+#: includes/class-seb-booking.php:202 includes/class-seb-booking.php:348
+msgid "Yes"
+msgstr "はい"
+
+#: includes/class-seb-booking.php:241
 msgid "Bookings cannot be approved until the shop phone number is set in Settings."
 msgstr "「設定」で店舗の電話番号を入力するまで、予約を承認できません。"
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:279
+#: includes/class-seb-booking.php:296
 msgid "%1$s: %2$d"
 msgstr "%1$s：%2$d名"
 
-#: includes/class-seb-booking.php:350
+#: includes/class-seb-booking.php:367
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr "申し訳ありません。この回は満席になりました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:352
+#: includes/class-seb-booking.php:369
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr "この回の受付は終了しました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:354
+#: includes/class-seb-booking.php:371
 msgid "This session is not available. Please choose another date or time."
 msgstr "この回は予約できません。別の日時をお選びください。"
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:366
+#: includes/class-seb-booking.php:383
 msgid "%s yen"
 msgstr "%s円"
 
-#: includes/class-seb-booking.php:418
+#: includes/class-seb-booking.php:435
 msgid "Please check the highlighted fields."
 msgstr "入力内容をご確認ください。"
 
-#: includes/class-seb-booking.php:458
+#: includes/class-seb-booking.php:475
 msgid "Enter the number of people as a number."
 msgstr "人数は数字で入力してください。"
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:477
+#: includes/class-seb-booking.php:494
 msgid "Enter at least 1 person for: %s"
 msgstr "1名以上入力してください：%s"
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:480
+#: includes/class-seb-booking.php:497
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr "こちらから予約できるのは%d名までです。それより多い場合はお問い合わせください。"
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:506
+#: includes/class-seb-booking.php:523
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] "この回の残りは%d席です。"
 
-#: includes/class-seb-booking.php:561 includes/class-seb-rest.php:203
+#: includes/class-seb-booking.php:580 includes/class-seb-rest.php:203
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
