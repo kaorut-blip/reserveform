@@ -251,7 +251,7 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 				'paged'  => 3,
 			)
 		);
-		$this->assertStringContainsString( 'wp-admin/admin-post.php?action=seb_export_bookings&status=pending&s=Test%20User&_wpnonce=', $url );
+		$this->assertStringContainsString( 'wp-admin/admin-post.php?action=seb_export_bookings&status=pending&s=Test+User&_wpnonce=', $url );
 		$this->assertStringNotContainsString( 'paged', $url );
 		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
 		$this->assertSame( 'Test User', $query['s'] );
