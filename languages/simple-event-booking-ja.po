@@ -1229,8 +1229,8 @@ msgid "Delete all data of this plugin when the plugin is deleted"
 msgstr "プラグインを削除するときに、このプラグインのデータをすべて削除する"
 
 #: admin/class-seb-settings-page.php:249
-msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
-msgstr "予約・メールの送信履歴・イベント・スケジュール・休日・祝日・設定・メール文面が削除され、元に戻せません。予約スタッフのユーザーは削除されず、「購読者」になります。プラグインを無効化しただけでは何も削除されません。オフのときはデータが残り、プラグインを入れ直すと元の状態に戻ります。"
+msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff accounts are kept: they lose the booking staff role, users with no other role become subscribers, and users with other roles keep those roles. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
+msgstr "予約・メールの送信履歴・イベント・スケジュール・休日・祝日・設定・メール文面が削除され、元に戻せません。予約スタッフのアカウントは削除されません。役割「予約スタッフ」は外れ、ほかに役割がないユーザーは「購読者」になり、ほかの役割も持つユーザーはその役割のまま残ります。プラグインを無効化しただけでは何も削除されません。オフのときはデータが残り、プラグインを入れ直すと元の状態に戻ります。"
 
 #: admin/class-seb-settings-page.php:352
 msgid "The settings were saved."

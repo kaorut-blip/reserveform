@@ -246,7 +246,7 @@ final class SEB_Settings_Page {
 								<input type="checkbox" name="seb_settings[delete_on_uninstall]" value="1" <?php checked( '1', $settings['delete_on_uninstall'] ); ?>>
 								<?php esc_html_e( 'Delete all data of this plugin when the plugin is deleted', 'simple-event-booking' ); ?>
 							</label>
-							<p class="description"><?php esc_html_e( 'Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back.', 'simple-event-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff accounts are kept: they lose the booking staff role, users with no other role become subscribers, and users with other roles keep those roles. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back.', 'simple-event-booking' ); ?></p>
 						</td>
 					</tr>
 				</table>
