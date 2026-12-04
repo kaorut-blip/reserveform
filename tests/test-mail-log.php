@@ -217,6 +217,111 @@ class SEB_Mail_Log_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A failed reminder can be sent again only on the day before the event (site time), while the
+	 * booking is confirmed. Other emails keep their rule.
+	 */
+	public function test_reminder_resend_window() {
+		$id = $this->book();
+		SEB_Booking::change_status( $id, 'approved' );
+		$reminder = $this->failed_reminder( $id );
+
+		$at = static fn( string $time ) => new DateTimeImmutable( $time, wp_timezone() );
+		foreach ( array( '2027-01-08 23:59', '2027-01-10 00:00', '2027-01-10 11:00' ) as $time ) {
+			$this->assertFalse( $this->log_row( $id, $reminder, $at( $time ) )['resendable'], $time );
+			$this->assertWPError( SEB_Mailer::resend( $reminder, $id, $at( $time ) ), $time );
+		}
+		$this->assertWPError( SEB_Mailer::resend( $reminder, $id, new DateTimeImmutable( '2027-01-09 15:00', new DateTimeZone( 'UTC' ) ) ), 'Midnight of the event day in Tokyo.' );
+		$this->assertTrue( $this->log_row( $id, $reminder, $at( '2027-01-09 00:00' ) )['resendable'] );
+		$this->assertTrue( $this->log_row( $id, $reminder, $at( '2027-01-09 23:59' ) )['resendable'] );
+
+		reset_phpmailer_instance();
+		$this->assertTrue( SEB_Mailer::resend( $reminder, $id, $at( '2027-01-09 08:00' ) ) );
+		$this->assertSame( 'customer@example.com', tests_retrieve_phpmailer_instance()->get_recipient( 'to', 0 )->address );
+
+		$filter = $this->fail_for( array( 'customer@example.com' ) );
+		SEB_Booking::change_status( $id, 'cancelled' );
+		remove_filter( 'pre_wp_mail', $filter );
+		$this->assertWPError( SEB_Mailer::resend( $reminder, $id, $at( '2027-01-09 12:00' ) ), 'Cancelled.' );
+
+		$log       = SEB_Mailer::get_log( $id, $at( '2027-01-11 09:00' ) );
+		$cancelled = end( $log );
+		$this->assertSame( 'cancelled', $cancelled['mail_type'] );
+		$this->assertTrue( $cancelled['resendable'], 'Other emails can be sent again after the event day.' );
+		$this->assertTrue( SEB_Mailer::resend( $cancelled['id'], $id, $at( '2027-01-11 09:00' ) ) );
+	}
+
+	/**
+	 * The screen shows the button only on the day before the event, and an old screen's request is
+	 * refused.
+	 */
+	public function test_reminder_resend_on_screen() {
+		global $wpdb;
+
+		$id = $this->book();
+		SEB_Booking::change_status( $id, 'approved' );
+		$reminder = $this->failed_reminder( $id );
+		$table    = SEB_Install::table_name( 'bookings' );
+		$today    = new DateTimeImmutable( 'now', wp_timezone() );
+
+		$wpdb->update( $table, array( 'event_date' => $today->format( 'Y-m-d' ) ), array( 'id' => $id ) );
+		$html = $this->mail_log_html( $id );
+		$this->assertStringNotContainsString( 'name="seb_resend"', $html );
+		$this->assertStringContainsString( 'A reminder can be sent again only on the day before the event', $html );
+		$this->assertSame( 'invalid', SEB_Bookings_Page::process_resend( $reminder, $id )['seb_resent'] );
+
+		$wpdb->update( $table, array( 'event_date' => $today->modify( '+1 day' )->format( 'Y-m-d' ) ), array( 'id' => $id ) );
+		$html = $this->mail_log_html( $id );
+		$this->assertStringContainsString( 'name="seb_resend" value="' . $reminder . '"', $html );
+		$this->assertStringNotContainsString( 'A reminder can be sent again only', $html );
+		$this->assertSame( 'sent', SEB_Bookings_Page::process_resend( $reminder, $id )['seb_resent'] );
+	}
+
+	/**
+	 * Sends the reminder of a booking so that it fails.
+	 *
+	 * @param int $id Booking ID.
+	 * @return int Log row of the failed reminder.
+	 */
+	private function failed_reminder( int $id ): int {
+		$filter = $this->fail_for( array( 'customer@example.com' ) );
+		$this->assertFalse( SEB_Mailer::send( $id, 'reminder' ) );
+		remove_filter( 'pre_wp_mail', $filter );
+
+		$log = SEB_Mailer::get_log( $id );
+		$row = end( $log );
+		$this->assertSame( array( 'reminder', 'failed' ), array( $row['mail_type'], $row['result'] ) );
+
+		return $row['id'];
+	}
+
+	/**
+	 * One row of the mail log.
+	 *
+	 * @param int               $id     Booking ID.
+	 * @param int               $log_id Log row.
+	 * @param DateTimeImmutable $now    Current time.
+	 * @return array<string, mixed>
+	 */
+	private function log_row( int $id, int $log_id, DateTimeImmutable $now ): array {
+		$log = SEB_Mailer::get_log( $id, $now );
+
+		return $log[ array_search( $log_id, array_column( $log, 'id' ), true ) ];
+	}
+
+	/**
+	 * HTML of the emails section of the booking screen.
+	 *
+	 * @param int $id Booking ID.
+	 * @return string
+	 */
+	private function mail_log_html( int $id ): string {
+		ob_start();
+		( new ReflectionMethod( 'SEB_Bookings_Page', 'render_mail_log' ) )->invoke( null, SEB_Booking::get( $id ) );
+
+		return (string) ob_get_clean();
+	}
+
+	/**
 	 * Without IDs there is nothing to check.
 	 */
 	public function test_failed_booking_ids_without_ids() {

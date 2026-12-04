@@ -491,8 +491,10 @@ final class SEB_Mailer {
 	 * @param int $booking_id Booking ID.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function get_log( int $booking_id ): array {
+	public static function get_log( int $booking_id, ?DateTimeImmutable $now = null ): array {
 		global $wpdb;
+
+		$booking = SEB_Booking::get( $booking_id );
 
 		$table = SEB_Install::table_name( 'mail_log' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
@@ -500,8 +502,9 @@ final class SEB_Mailer {
 		$rows = is_array( $rows ) ? $rows : array();
 
 		foreach ( $rows as $index => $row ) {
-			$rows[ $index ]['id']     = (int) $row['id'];
-			$rows[ $index ]['resent'] = false;
+			$rows[ $index ]['id']         = (int) $row['id'];
+			$rows[ $index ]['resent']     = false;
+			$rows[ $index ]['resendable'] = false;
 			if ( 'failed' !== $row['result'] ) {
 				continue;
 			}
@@ -511,6 +514,7 @@ final class SEB_Mailer {
 					break;
 				}
 			}
+			$rows[ $index ]['resendable'] = ! $rows[ $index ]['resent'] && self::can_resend( $row, $booking, $now );
 		}
 
 		return $rows;
@@ -551,21 +555,46 @@ final class SEB_Mailer {
 	}
 
 	/**
+	 * Whether a failed email may be sent again now.
+	 *
+	 * The reminder says "tomorrow", so it can be sent again only on the day before the event (in the
+	 * site's time zone) and while the booking is confirmed. Other emails can be sent again at any time.
+	 *
+	 * @param array<string, mixed>      $row     Row of the mail log.
+	 * @param array<string, mixed>|null $booking The booking, as SEB_Booking::get() returns it.
+	 * @param DateTimeImmutable|null    $now     Current time (for tests).
+	 * @return bool
+	 */
+	public static function can_resend( array $row, ?array $booking, ?DateTimeImmutable $now = null ): bool {
+		if ( null === $booking || 'failed' !== $row['result'] || ! in_array( $row['mail_type'], self::TYPES, true ) ) {
+			return false;
+		}
+		if ( 'reminder' !== $row['mail_type'] ) {
+			return true;
+		}
+
+		$now = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->setTimezone( wp_timezone() );
+
+		return 'approved' === $booking['status'] && $now->modify( '+1 day' )->format( 'Y-m-d' ) === (string) $booking['event_date'];
+	}
+
+	/**
 	 * Sends a failed email again, to the same address, with the same message.
 	 *
 	 * The email is built from the current template and booking, so it may differ from the first try.
 	 *
-	 * @param int $log_id     Row of the mail log.
-	 * @param int $booking_id Booking the row must belong to.
+	 * @param int                    $log_id     Row of the mail log.
+	 * @param int                    $booking_id Booking the row must belong to.
+	 * @param DateTimeImmutable|null $now        Current time (for tests).
 	 * @return bool|WP_Error Whether it was sent; an error if the row cannot be resent.
 	 */
-	public static function resend( int $log_id, int $booking_id ) {
+	public static function resend( int $log_id, int $booking_id, ?DateTimeImmutable $now = null ) {
 		global $wpdb;
 
 		$table = SEB_Install::table_name( 'mail_log' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table; the name is not user input.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d AND booking_id = %d", $log_id, $booking_id ), ARRAY_A );
-		if ( ! is_array( $row ) || 'failed' !== $row['result'] || ! in_array( $row['mail_type'], self::TYPES, true ) ) {
+		if ( ! is_array( $row ) || ! self::can_resend( $row, SEB_Booking::get( $booking_id ), $now ) ) {
 			return new WP_Error( 'seb_not_resendable', __( 'This email cannot be sent again.', 'simple-event-booking' ), array( 'status' => 400 ) );
 		}
 
