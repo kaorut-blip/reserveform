@@ -585,55 +585,73 @@ msgstr "選んだイベントが見つかりません。"
 msgid "Sorry, you are not allowed to change closures."
 msgstr "休日を変更する権限がありません。"
 
-#: admin/class-seb-event-list.php:46
+#: admin/class-seb-event-list.php:107
+msgid "Sorry, you are not allowed to change the order of events."
+msgstr "イベントの表示順を変更する権限がありません。"
+
+#: admin/class-seb-event-list.php:177
+msgid "Display order"
+msgstr "表示順"
+
+#. translators: %s: event title.
+#: admin/class-seb-event-list.php:213
+msgid "Move \"%s\" up"
+msgstr "「%s」を上へ移動"
+
+#. translators: %s: event title.
+#: admin/class-seb-event-list.php:219
+msgid "Move \"%s\" down"
+msgstr "「%s」を下へ移動"
+
+#: admin/class-seb-event-list.php:249
 msgid "Copied. Paste it into a \"Shortcode\" block."
 msgstr "コピーしました。「ショートコード」ブロックに貼り付けてください。"
 
-#: admin/class-seb-event-list.php:47
+#: admin/class-seb-event-list.php:250
 msgid "The shortcode is selected. Press Ctrl+C (Command+C on a Mac) to copy it."
 msgstr "ショートコードを選択しました。Ctrl+C（Mac は Command+C）でコピーしてください。"
 
-#: admin/class-seb-event-list.php:50
+#: admin/class-seb-event-list.php:253
 msgid "Shortcode"
 msgstr "ショートコード"
 
-#: admin/class-seb-event-list.php:51
+#: admin/class-seb-event-list.php:254
 msgid "Copy"
 msgstr "コピー"
 
-#: admin/class-seb-event-list.php:64
+#: admin/class-seb-event-list.php:267
 msgid "Main booking calendar"
 msgstr "メインカレンダー"
 
-#: admin/class-seb-event-list.php:67
+#: admin/class-seb-event-list.php:270
 msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
 msgstr "このショートコードを固定ページに1つ貼り付けてください。予約を受け付けられる公開中のイベントが、イベントごとの予約ボタンとともに同じカレンダーに表示されます。"
 
-#: admin/class-seb-event-list.php:106
+#: admin/class-seb-event-list.php:312
 msgid "Calendar of every published event that can take bookings."
 msgstr "予約を受け付けられる公開中のイベントすべてのカレンダー。"
 
-#: admin/class-seb-event-list.php:107
+#: admin/class-seb-event-list.php:313
 msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
 msgstr "複数のイベントを1つのカレンダーに表示します（イベントごとに色分け）。イベントIDをカンマで区切ってください。"
 
-#: admin/class-seb-event-list.php:108
+#: admin/class-seb-event-list.php:314
 msgid "Booking form. Put it on the same page as the calendar, or on its own page."
 msgstr "予約フォーム。カレンダーと同じページにも、別のページにも置けます。"
 
-#: admin/class-seb-event-list.php:109
+#: admin/class-seb-event-list.php:315
 msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
 msgstr "予約フォームを別のページに置くときは、そのページのIDを「form」に指定します。省略すると、カレンダーと同じページに予約フォームがあるものとして動きます。"
 
-#: admin/class-seb-event-list.php:112
+#: admin/class-seb-event-list.php:318
 msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
 msgstr "次のショートコードを固定ページ（「ショートコード」ブロックなど）に貼り付けると、カレンダーと予約フォームが表示されます。"
 
-#: admin/class-seb-event-list.php:116
+#: admin/class-seb-event-list.php:322
 msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
 msgstr "公開されていないイベントや、標準定員・1予約の最大人数・人数区分がまだ設定されていないイベントは、カレンダーに表示されません。"
 
-#: admin/class-seb-event-list.php:121
+#: admin/class-seb-event-list.php:327
 msgid "Shortcodes"
 msgstr "ショートコード"
 
@@ -1376,51 +1394,51 @@ msgstr[0] "この回の残りは%d席です。"
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
-#: includes/class-seb-event-type.php:61
+#: includes/class-seb-event-type.php:154
 msgctxt "post type general name"
 msgid "Events"
 msgstr "イベント"
 
-#: includes/class-seb-event-type.php:62
+#: includes/class-seb-event-type.php:155
 msgctxt "post type singular name"
 msgid "Event"
 msgstr "イベント"
 
-#: includes/class-seb-event-type.php:63
+#: includes/class-seb-event-type.php:156
 msgctxt "admin menu"
 msgid "Booking Events"
 msgstr "予約イベント"
 
-#: includes/class-seb-event-type.php:64
+#: includes/class-seb-event-type.php:157
 msgctxt "event"
 msgid "Add New"
 msgstr "新規追加"
 
-#: includes/class-seb-event-type.php:65
+#: includes/class-seb-event-type.php:158
 msgid "Add New Event"
 msgstr "イベントを追加"
 
-#: includes/class-seb-event-type.php:66
+#: includes/class-seb-event-type.php:159
 msgid "Edit Event"
 msgstr "イベントを編集"
 
-#: includes/class-seb-event-type.php:67
+#: includes/class-seb-event-type.php:160
 msgid "New Event"
 msgstr "新しいイベント"
 
-#: includes/class-seb-event-type.php:68
+#: includes/class-seb-event-type.php:161
 msgid "All Events"
 msgstr "イベント一覧"
 
-#: includes/class-seb-event-type.php:69
+#: includes/class-seb-event-type.php:162
 msgid "Search Events"
 msgstr "イベントを検索"
 
-#: includes/class-seb-event-type.php:70
+#: includes/class-seb-event-type.php:163
 msgid "No events found."
 msgstr "イベントが見つかりません。"
 
-#: includes/class-seb-event-type.php:71
+#: includes/class-seb-event-type.php:164
 msgid "No events found in Trash."
 msgstr "ゴミ箱にイベントはありません。"
 
@@ -1684,12 +1702,12 @@ msgstr "送信の確認ができませんでした。少し待ってから、も
 msgid "This month cannot be shown."
 msgstr "この月は表示できません。"
 
-#: includes/class-seb-rest.php:353
+#: includes/class-seb-rest.php:355
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr "n月j日(D)"
 
-#: includes/class-seb-rest.php:361
+#: includes/class-seb-rest.php:363
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr "Y年n月"

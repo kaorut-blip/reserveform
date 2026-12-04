@@ -1,6 +1,6 @@
 <?php
 /**
- * Events list: the shared calendar shortcode and help on installing it.
+ * Events list: the shared calendar shortcode, help on installing it, and the display order.
  *
  * @package Simple_Event_Booking
  */
@@ -8,7 +8,8 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows how to install the main booking calendar on the "Booking Events" list.
+ * Shows how to install the main booking calendar on the "Booking Events" list, and lets
+ * administrators change the display order of the events with up and down buttons.
  */
 final class SEB_Event_List {
 
@@ -23,12 +24,214 @@ final class SEB_Event_List {
 	const HELP_TAB = 'seb-shortcodes';
 
 	/**
+	 * Action for admin-post.php that moves an event up or down.
+	 */
+	const MOVE_ACTION = 'seb_move_event';
+
+	/**
+	 * Column of the display order.
+	 */
+	const ORDER_COLUMN = 'seb_order';
+
+	/**
+	 * Whether the list is shown in the display order (no other sorting was chosen).
+	 *
+	 * @var bool
+	 */
+	private static $in_display_order = false;
+
+	/**
+	 * Every event in the display order, read once for the column.
+	 *
+	 * @var int[]|null
+	 */
+	private static $ordered_ids = null;
+
+	/**
 	 * Hooks the events list.
 	 *
 	 * @return void
 	 */
 	public static function init() {
 		add_action( 'load-edit.php', array( __CLASS__, 'load' ) );
+		add_action( 'admin_post_' . self::MOVE_ACTION, array( __CLASS__, 'handle_move' ) );
+	}
+
+	/**
+	 * Moves an event one place up or down in the display order. Every event is numbered again
+	 * from 1, so events that still have the same number get their own place.
+	 *
+	 * @param int    $event_id  Event to move.
+	 * @param string $direction "up" or "down".
+	 * @return bool Whether the order changed.
+	 */
+	public static function move( int $event_id, string $direction ): bool {
+		global $wpdb;
+
+		$ids   = SEB_Event_Type::ordered_ids();
+		$index = array_search( $event_id, $ids, true );
+		if ( false === $index ) {
+			return false;
+		}
+		$target = 'down' === $direction ? $index + 1 : $index - 1;
+		if ( ! isset( $ids[ $target ] ) ) {
+			return false;
+		}
+
+		$ids[ $index ]  = $ids[ $target ];
+		$ids[ $target ] = $event_id;
+		foreach ( $ids as $position => $id ) {
+			if ( (int) get_post_field( 'menu_order', $id ) !== $position + 1 ) {
+				// Only the number changes, so the save hooks of the event (and of other plugins) do not run.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Cache cleared below.
+				$wpdb->update( $wpdb->posts, array( 'menu_order' => $position + 1 ), array( 'ID' => $id ), array( '%d' ), array( '%d' ) );
+				clean_post_cache( $id );
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Handles the up and down buttons, then goes back to the list at the moved event.
+	 *
+	 * @return void
+	 */
+	public static function handle_move() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Checked below with check_admin_referer().
+		$event_id  = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$direction = isset( $_GET['direction'] ) && 'down' === sanitize_key( wp_unslash( $_GET['direction'] ) ) ? 'down' : 'up';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( SEB_Event_Type::POST_TYPE !== get_post_type( $event_id ) || ! current_user_can( 'edit_post', $event_id ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change the order of events.', 'simple-event-booking' ), 403 );
+		}
+		check_admin_referer( self::move_nonce_action( $event_id ) );
+
+		self::move( $event_id, $direction );
+
+		$back = wp_get_referer();
+		$back = $back ? strtok( $back, '#' ) : admin_url( SEB_Event_Type::MENU_SLUG );
+		wp_safe_redirect( $back . '#post-' . $event_id );
+		exit;
+	}
+
+	/**
+	 * Nonce action of the buttons of one event.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return string
+	 */
+	public static function move_nonce_action( int $event_id ): string {
+		return self::MOVE_ACTION . '_' . $event_id;
+	}
+
+	/**
+	 * Link of an up or down button.
+	 *
+	 * @param int    $event_id  Event ID.
+	 * @param string $direction "up" or "down".
+	 * @return string Not escaped for HTML.
+	 */
+	public static function move_url( int $event_id, string $direction ): string {
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'    => self::MOVE_ACTION,
+					'id'        => $event_id,
+					'direction' => $direction,
+				),
+				admin_url( 'admin-post.php' )
+			),
+			self::move_nonce_action( $event_id )
+		);
+	}
+
+	/**
+	 * Shows the list in the display order, unless another sorting was chosen.
+	 *
+	 * @param WP_Query $query Query of the list.
+	 * @return void
+	 */
+	public static function sort_list( WP_Query $query ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view parameter.
+		if ( ! $query->is_main_query() || isset( $_GET['orderby'] ) ) {
+			return;
+		}
+
+		$query->set( 'orderby', SEB_Event_Type::DISPLAY_ORDER );
+		self::$in_display_order = true;
+	}
+
+	/**
+	 * Adds the display order column after the title.
+	 *
+	 * @param array<string, string> $columns Columns.
+	 * @return array<string, string>
+	 */
+	public static function add_order_column( $columns ) {
+		$result = array();
+		foreach ( $columns as $key => $label ) {
+			$result[ $key ] = $label;
+			if ( 'title' === $key ) {
+				$result[ self::ORDER_COLUMN ] = __( 'Display order', 'simple-event-booking' );
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Prints the number and the up and down buttons of an event.
+	 *
+	 * @param string $column  Column key.
+	 * @param int    $post_id Event ID.
+	 * @return void
+	 */
+	public static function render_order_column( $column, $post_id ) {
+		if ( self::ORDER_COLUMN !== $column ) {
+			return;
+		}
+
+		self::$ordered_ids = self::$ordered_ids ?? SEB_Event_Type::ordered_ids();
+		$index             = array_search( (int) $post_id, self::$ordered_ids, true );
+		if ( false === $index ) {
+			echo '&mdash;';
+			return;
+		}
+
+		echo '<span class="seb-order-number">' . esc_html( number_format_i18n( $index + 1 ) ) . '</span>';
+		if ( ! self::$in_display_order ) {
+			return;
+		}
+
+		$title   = wp_strip_all_tags( get_the_title( $post_id ) );
+		$buttons = array(
+			'up'   => array(
+				'symbol'  => '↑',
+				/* translators: %s: event title. */
+				'label'   => sprintf( __( 'Move "%s" up', 'simple-event-booking' ), $title ),
+				'enabled' => $index > 0,
+			),
+			'down' => array(
+				'symbol'  => '↓',
+				/* translators: %s: event title. */
+				'label'   => sprintf( __( 'Move "%s" down', 'simple-event-booking' ), $title ),
+				'enabled' => $index < count( self::$ordered_ids ) - 1,
+			),
+		);
+		foreach ( $buttons as $direction => $button ) {
+			if ( $button['enabled'] ) {
+				printf(
+					' <a class="button button-small seb-order-button" href="%1$s" aria-label="%2$s" title="%2$s">%3$s</a>',
+					esc_url( self::move_url( (int) $post_id, $direction ) ),
+					esc_attr( $button['label'] ),
+					esc_html( $button['symbol'] )
+				);
+			} else {
+				printf( ' <span class="button button-small seb-order-button disabled" aria-hidden="true">%s</span>', esc_html( $button['symbol'] ) );
+			}
+		}
 	}
 
 	/**
@@ -83,6 +286,9 @@ final class SEB_Event_List {
 		self::add_help_tab( $screen );
 		add_action( 'admin_notices', array( __CLASS__, 'render_main_calendar' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_copy' ) );
+		add_action( 'pre_get_posts', array( __CLASS__, 'sort_list' ) );
+		add_filter( 'manage_' . SEB_Event_Type::POST_TYPE . '_posts_columns', array( __CLASS__, 'add_order_column' ) );
+		add_action( 'manage_' . SEB_Event_Type::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_order_column' ), 10, 2 );
 	}
 
 	/**

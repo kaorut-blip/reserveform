@@ -221,7 +221,32 @@ class SEB_Calendar_Test extends WP_UnitTestCase {
 		$this->assertTrue( wp_script_is( 'seb-calendar', 'enqueued' ) );
 
 		$all = $this->get_config( do_shortcode( '[seb_calendar]' ) );
-		$this->assertSame( array( $other, $this->event_id ), $all['events'], 'Every event, by title.' );
+		$this->assertSame( array( $this->event_id, $other ), $all['events'], 'Every event, in the display order: a new event comes last.' );
+	}
+
+	/**
+	 * The calendar follows the display order, also when the shortcode lists the events in another
+	 * order. Events that were never moved (number 0) are ordered by title.
+	 */
+	public function test_calendar_follows_the_display_order() {
+		global $wpdb;
+
+		$other = $this->create_event( 'Other' );
+		$this->assertTrue( SEB_Event_List::move( $other, 'up' ) );
+
+		$this->assertSame( array( $other, $this->event_id ), $this->get_config( do_shortcode( '[seb_calendar]' ) )['events'] );
+		$this->assertSame( array( $other, $this->event_id ), $this->get_config( do_shortcode( '[seb_calendar events="' . $this->event_id . ',' . $other . '"]' ) )['events'] );
+
+		$request = new WP_REST_Request( 'GET', '/seb/v1/availability' );
+		$request->set_param( 'events', $this->event_id . ',' . $other );
+		$this->assertSame( array( $other, $this->event_id ), array_column( rest_do_request( $request )->get_data()['events'], 'id' ) );
+
+		// Events saved before the display order existed.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET menu_order = 0 WHERE post_type = %s', $wpdb->posts, SEB_Event_Type::POST_TYPE ) );
+		clean_post_cache( $other );
+		clean_post_cache( $this->event_id );
+		$this->assertSame( array( $other, $this->event_id ), $this->get_config( do_shortcode( '[seb_calendar events="' . $this->event_id . ',' . $other . '"]' ) )['events'], 'By title: "Other" before "Tour".' );
 	}
 
 	/**
@@ -240,9 +265,9 @@ class SEB_Calendar_Test extends WP_UnitTestCase {
 		);
 
 		$sessions = $data['days'][9]['sessions'];
-		$this->assertSame( array( $other, $this->event_id ), array_column( $sessions, 'event' ) );
+		$this->assertSame( array( $this->event_id, $other ), array_column( $sessions, 'event' ), 'Sessions at the same time, in the display order.' );
 		$this->assertSame( array( '11:00', '11:00' ), array_column( $sessions, 'time' ) );
-		$this->assertSame( array( 8, 3 ), array_column( $sessions, 'remaining' ) );
+		$this->assertSame( array( 3, 8 ), array_column( $sessions, 'remaining' ) );
 	}
 
 	/**
