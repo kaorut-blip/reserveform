@@ -18,7 +18,7 @@ final class SEB_Form_Fields {
 	/**
 	 * Option with the saved fields.
 	 */
-	const OPTION = 'seb_form_fields';
+	const OPTION = SEB_Data_Registry::OPTIONS['form_fields'];
 
 	/**
 	 * Most fields a form may have.

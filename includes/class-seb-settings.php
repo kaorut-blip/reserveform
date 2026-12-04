@@ -15,7 +15,7 @@ final class SEB_Settings {
 	/**
 	 * Option with the settings.
 	 */
-	const OPTION = 'seb_settings';
+	const OPTION = SEB_Data_Registry::OPTIONS['settings'];
 
 	/**
 	 * Most addresses that receive new booking notifications.

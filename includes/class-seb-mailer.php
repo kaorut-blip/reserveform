@@ -17,7 +17,7 @@ final class SEB_Mailer {
 	/**
 	 * Option with the saved templates.
 	 */
-	const OPTION = 'seb_mail_templates';
+	const OPTION = SEB_Data_Registry::OPTIONS['mail_templates'];
 
 	/**
 	 * Kinds of email. SHOP_TYPES go to the shop; the others go to the customer.

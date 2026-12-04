@@ -15,7 +15,7 @@ final class SEB_Install {
 	/**
 	 * Option that stores the installed database schema version.
 	 */
-	const DB_VERSION_OPTION = 'seb_db_version';
+	const DB_VERSION_OPTION = SEB_Data_Registry::OPTIONS['db_version'];
 
 	/**
 	 * Capability required for booking operations (approve, decline, cancel, closures).
