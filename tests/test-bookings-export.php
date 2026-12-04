@@ -217,7 +217,7 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 		);
 
 		$this->assertSame(
-			"\xEF\xBB\xBF" . 'Name,"a,b","say ""hi""",予約' . "\r\n" . "12,'=1+2,'-x,'@y,\"'+1\nz\",\"line\r\nbreak\",\r\n",
+			"\xEF\xBB\xBF" . 'Name,"a,b","say ""hi""",予約' . "\r\n12,'=1+2,'-x,'@y,\"'+1\nz\",\"line\r\nbreak\",\r\n",
 			$csv
 		);
 		$this->assertSame( 'bookings-20270106-0905.csv', SEB_Bookings_Export::filename( new DateTimeImmutable( '2027-01-06 09:05', wp_timezone() ) ) );
@@ -233,7 +233,13 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 
 		$all = SEB_Booking_Query::find_all( SEB_Booking_Query::sanitize_filters( array() ), 'created_at', 'asc' );
 		$this->assertSame( array( $first['id'], $second['id'] ), array_column( $all, 'id' ) );
-		$this->assertSame( array( 'adult' => 1 ), $all[0]['quantities'] );
+		$this->assertSame(
+			array(
+				'adult' => 1,
+				'child' => 0,
+			),
+			$all[0]['quantities']
+		);
 
 		$pending = SEB_Booking_Query::find_all( SEB_Booking_Query::sanitize_filters( array( 'status' => 'pending' ) ) );
 		$this->assertSame( array( $first['id'] ), array_column( $pending, 'id' ) );
