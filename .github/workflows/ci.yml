@@ -70,6 +70,14 @@ jobs:
         run: |
           set -o pipefail
           vendor/bin/phpunit 2>&1 | tee phpunit.log
+      # Deleting the plugin works site by site, so those tests also run on a multisite network.
+      - name: Run PHPUnit (multisite, uninstall)
+        shell: bash
+        env:
+          WP_MULTISITE: '1'
+        run: |
+          set -o pipefail
+          vendor/bin/phpunit --filter SEB_Uninstall_Test 2>&1 | tee phpunit.log
       # Show the end of the output as an annotation so it can be read without opening the log.
       - name: Report PHPUnit failure
         if: failure()

@@ -67,6 +67,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		$this->assertSame( SEB_Install::STAFF_ROLE, SEB_Uninstall::STAFF_ROLE );
 		$this->assertSame( SEB_Install::CAP_MANAGE_BOOKINGS, SEB_Uninstall::CAPABILITY );
 		$this->assertSame( SEB_Cron::HOOK, SEB_Uninstall::CRON_HOOK );
+		$this->assertSame( SEB_Transients::INDEX_PREFIX, SEB_Uninstall::TRANSIENT_INDEX );
 		$this->assertEqualsCanonicalizing(
 			array( SEB_Settings::OPTION, SEB_Mailer::OPTION, SEB_Form_Fields::OPTION, SEB_Rest::FEW_SEATS_OPTION, SEB_Install::DB_VERSION_OPTION ),
 			SEB_Uninstall::OPTIONS
@@ -96,8 +97,10 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 
 		update_option( SEB_Mailer::OPTION, array( 'received' => null ) );
 		update_option( SEB_Rest::FEW_SEATS_OPTION, 5 );
-		set_transient( 'seb_settings_draft_1', array( 'settings' => array() ), MINUTE_IN_SECONDS );
-		set_transient( 'seb_rate_test', 3, HOUR_IN_SECONDS );
+		SEB_Transients::set( 'seb_settings_draft_1', array( 'settings' => array() ), MINUTE_IN_SECONDS );
+		SEB_Transients::set( 'seb_rate_test', 3, HOUR_IN_SECONDS );
+		// Saved before the names were recorded: still deleted from the database.
+		set_transient( 'seb_old_unrecorded', 1, MINUTE_IN_SECONDS );
 		set_transient( 'other_plugin', 'yes' );
 		SEB_Cron::schedule();
 
@@ -119,7 +122,9 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		wp_cache_flush();
 		$this->assertFalse( get_transient( 'seb_settings_draft_1' ) );
 		$this->assertFalse( get_transient( 'seb_rate_test' ) );
+		$this->assertFalse( get_transient( 'seb_old_unrecorded' ) );
 		$this->assertSame( 'yes', get_transient( 'other_plugin' ), 'Other transients stay.' );
+		$this->assertSame( array(), SEB_Transients::recorded() );
 
 		$this->assertSame( array(), $this->dropped );
 		$this->assertInstanceOf( WP_Post::class, get_post( $event ) );
@@ -164,6 +169,118 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		$this->assertSame( array( 'subscriber' ), ( new WP_User( $staff ) )->roles );
 		$this->assertSame( array( 'editor' ), array_values( ( new WP_User( $editor ) )->roles ), 'Staff with another role keep only that role.' );
 		$this->assertFalse( user_can( $staff, SEB_Install::CAP_MANAGE_BOOKINGS ) );
+	}
+
+	/**
+	 * With and without an external object cache, and with the setting on and off.
+	 *
+	 * @return array<string, array{0: bool, 1: bool}>
+	 */
+	public function transient_cases(): array {
+		return array(
+			'database, keep data'     => array( false, false ),
+			'database, delete data'   => array( false, true ),
+			'object cache, keep data' => array( true, false ),
+			'object cache, delete'    => array( true, true ),
+		);
+	}
+
+	/**
+	 * The recorded transients are deleted from the cache or the database, with the list of their
+	 * names; transients of other plugins stay.
+	 *
+	 * @dataProvider transient_cases
+	 *
+	 * @param bool $object_cache Whether an external object cache is used.
+	 * @param bool $delete_data  Whether the setting to delete the data is on.
+	 */
+	public function test_transients( bool $object_cache, bool $delete_data ) {
+		global $wpdb;
+
+		if ( $delete_data ) {
+			SEB_Settings::save( SEB_Settings::sanitize( array( 'delete_on_uninstall' => '1' ) )['values'] );
+		}
+		$was_using_cache = wp_using_ext_object_cache( $object_cache );
+
+		try {
+			$this->assertTrue( SEB_Transients::set( 'seb_rate_test', 3, 600 ) );
+			$this->assertTrue( SEB_Transients::set( 'seb_settings_draft_7', array( 'shop_name' => 'Draft' ), 600 ) );
+			$this->assertTrue( SEB_Transients::set( 'seb_rate_test', 4, 600 ), 'Saving again keeps one record.' );
+			set_transient( 'other_plugin', 'yes', 600 );
+
+			$this->assertSame( array( 'seb_rate_test', 'seb_settings_draft_7' ), SEB_Transients::recorded() );
+			$this->assertSame( 4, get_transient( 'seb_rate_test' ) );
+			$in_database = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name = %s', $wpdb->options, '_transient_seb_rate_test' ) );
+			$this->assertSame( $object_cache ? 0 : 1, $in_database, 'With an object cache, transients are only in the cache.' );
+
+			SEB_Uninstall::run();
+
+			$this->assertFalse( get_transient( 'seb_rate_test' ) );
+			$this->assertFalse( get_transient( 'seb_settings_draft_7' ) );
+			$this->assertSame( 'yes', get_transient( 'other_plugin' ), 'Other transients stay.' );
+			$this->assertSame( array(), SEB_Transients::recorded() );
+		} finally {
+			wp_using_ext_object_cache( $was_using_cache );
+		}
+	}
+
+	/**
+	 * Expired records are removed by the hourly task; deleting a transient removes its record.
+	 */
+	public function test_records_expire() {
+		$now = time();
+		SEB_Transients::set( 'seb_rate_short', 1, 60 );
+		SEB_Transients::set( 'seb_rate_long', 1, 600 );
+		SEB_Transients::set( 'seb_settings_draft_8', array(), 600 );
+
+		SEB_Transients::forget_expired( $now + 59 );
+		$this->assertSame( array( 'seb_rate_long', 'seb_rate_short', 'seb_settings_draft_8' ), SEB_Transients::recorded() );
+		SEB_Transients::forget_expired( $now + 300 );
+		$this->assertSame( array( 'seb_rate_long', 'seb_settings_draft_8' ), SEB_Transients::recorded() );
+
+		SEB_Transients::delete( 'seb_settings_draft_8' );
+		$this->assertSame( array( 'seb_rate_long' ), SEB_Transients::recorded() );
+		$this->assertFalse( get_transient( 'seb_settings_draft_8' ) );
+
+		SEB_Cron::run();
+		$this->assertSame( array( 'seb_rate_long' ), SEB_Transients::recorded(), 'Not expired yet.' );
+	}
+
+	/**
+	 * On a multisite network every site has its own list, and every site's transients are deleted.
+	 */
+	public function test_transients_on_multisite() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Runs with WP_MULTISITE=1.' );
+		}
+
+		$site = self::factory()->blog->create();
+		foreach ( array( false, true ) as $object_cache ) {
+			$was_using_cache = wp_using_ext_object_cache( $object_cache );
+			try {
+				SEB_Transients::set( 'seb_rate_main', 1, 600 );
+				set_transient( 'other_plugin', 'main', 600 );
+				switch_to_blog( $site );
+				SEB_Transients::set( 'seb_rate_sub', 2, 600 );
+				set_transient( 'other_plugin', 'sub', 600 );
+				$this->assertSame( array( 'seb_rate_sub' ), SEB_Transients::recorded() );
+				restore_current_blog();
+				$this->assertSame( array( 'seb_rate_main' ), SEB_Transients::recorded() );
+
+				SEB_Uninstall::run();
+
+				$this->assertFalse( get_transient( 'seb_rate_main' ) );
+				$this->assertSame( 'main', get_transient( 'other_plugin' ) );
+				$this->assertSame( array(), SEB_Transients::recorded() );
+				switch_to_blog( $site );
+				$this->assertFalse( get_transient( 'seb_rate_sub' ) );
+				$this->assertSame( 'sub', get_transient( 'other_plugin' ) );
+				$this->assertSame( array(), SEB_Transients::recorded() );
+				restore_current_blog();
+			} finally {
+				wp_using_ext_object_cache( $was_using_cache );
+			}
+		}
 	}
 
 	/**

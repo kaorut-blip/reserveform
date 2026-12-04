@@ -226,7 +226,7 @@ final class SEB_Rest {
 		if ( is_wp_error( $number ) ) {
 			return $number;
 		}
-		set_transient( $key, $count + 1, self::RATE_PERIOD );
+		SEB_Transients::set( $key, $count + 1, self::RATE_PERIOD );
 
 		return new WP_REST_Response( array( 'number' => $number ), 201 );
 	}

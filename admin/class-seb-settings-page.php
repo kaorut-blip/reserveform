@@ -284,7 +284,7 @@ final class SEB_Settings_Page {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view parameter.
 		if ( isset( $_GET['seb_errors'] ) ) {
 			$draft = get_transient( self::draft_key() );
-			delete_transient( self::draft_key() );
+			SEB_Transients::delete( self::draft_key() );
 			if ( is_array( $draft ) ) {
 				$values = array_replace_recursive( $values, $draft );
 			}
@@ -449,7 +449,7 @@ final class SEB_Settings_Page {
 		if ( array() !== $errors ) {
 			$args['seb_errors'] = implode( ',', $errors );
 			// Show what was typed again, so nothing has to be written twice.
-			set_transient( self::draft_key(), self::draft( $request ), 10 * MINUTE_IN_SECONDS );
+			SEB_Transients::set( self::draft_key(), self::draft( $request ), 10 * MINUTE_IN_SECONDS );
 		}
 
 		return $args;
