@@ -347,9 +347,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 			SEB_Mailer::TYPES,
 			array(
 				'subject' => 'Subject {admin_link}',
-				'body'    => "Before
-{admin_link}
-After",
+				'body'    => "Before\n{admin_link}\nAfter",
 			)
 		);
 		update_option( SEB_Mailer::OPTION, $saved );
@@ -358,14 +356,10 @@ After",
 			$mail = SEB_Mailer::compose( $booking, $type );
 			if ( in_array( $type, SEB_Mailer::SHOP_TYPES, true ) ) {
 				$this->assertStringContainsString( 'action=seb_open_booking', $mail['subject'], $type );
-				$this->assertSame( "Before
-{$link}
-After", $mail['body'], $type );
+				$this->assertSame( "Before\n{$link}\nAfter", $mail['body'], $type );
 			} else {
 				$this->assertSame( 'Subject', $mail['subject'], $type );
-				$this->assertSame( "Before
-
-After", $mail['body'], $type );
+				$this->assertSame( "Before\n\nAfter", $mail['body'], $type );
 			}
 		}
 		$this->assertSame( $saved, get_option( SEB_Mailer::OPTION ), 'Templates are kept as saved.' );
