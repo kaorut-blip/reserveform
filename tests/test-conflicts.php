@@ -6,7 +6,7 @@
  */
 
 /**
- * includes/seb-find-conflicts.php and the stop in simple-event-booking.php.
+ * The check in includes/seb-find-conflicts.php and the stop in simple-event-booking.php.
  */
 class SEB_Conflicts_Test extends WP_UnitTestCase {
 
