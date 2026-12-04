@@ -238,10 +238,81 @@ class SEB_Cron_Test extends WP_UnitTestCase {
 		$this->assertTrue( SEB_Settings::get()['pending_notice'] );
 		$this->assertArrayNotHasKey( 'pending_notice', SEB_Settings::sanitize( array() )['values'], 'Missing means keep.' );
 
-		set_transient( SEB_Cron::LOCK, 1 );
-		SEB_Cron::run();
-		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ) );
-		delete_transient( SEB_Cron::LOCK );
+		$other = $this->other_connection();
+		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', SEB_Cron::lock_name() ) ) );
+		SEB_Cron::run( $this->now );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'Not while another process holds the lock.' );
+
+		$other->get_var( $other->prepare( 'SELECT RELEASE_LOCK(%s)', SEB_Cron::lock_name() ) );
+		SEB_Cron::run( $this->now );
+		$this->assertNotFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ) );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 1 ) );
+		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT IS_FREE_LOCK(%s)', SEB_Cron::lock_name() ) ), 'Released after the run.' );
+
+		reset_phpmailer_instance();
+		SEB_Cron::run( $this->now );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'Not sent twice.' );
+		$other->close();
+	}
+
+	/**
+	 * The lock is released when sending fails with an error.
+	 */
+	public function test_lock_released_after_error() {
+		$this->book( '2027-01-10', '2027-01-05 11:00' );
+		$fail = static function () {
+			throw new RuntimeException( 'Mail server stopped.' );
+		};
+		add_filter( 'pre_wp_mail', $fail );
+		try {
+			SEB_Cron::run( $this->now );
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( 'Mail server stopped.', $e->getMessage() );
+		}
+		remove_filter( 'pre_wp_mail', $fail );
+
+		$other = $this->other_connection();
+		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT IS_FREE_LOCK(%s)', SEB_Cron::lock_name() ) ) );
+		$other->close();
+	}
+
+	/**
+	 * Each booking is checked again just before sending.
+	 */
+	public function test_checked_again_before_sending() {
+		$first  = $this->book( '2027-01-10', '2027-01-05 09:00' );
+		$second = $this->book( '2027-01-10', '2027-01-05 10:00' );
+		$this->assertSame( array( $first ), SEB_Cron::pending_to_notify( $this->now, $first ) );
+		$this->assertSame( array( $first, $second ), SEB_Cron::pending_to_notify( $this->now ) );
+
+		// Staff approve the second booking while the first notice is being sent.
+		$done    = false;
+		$approve = static function ( $value ) use ( $second, &$done ) {
+			if ( ! $done ) {
+				$done = true;
+				SEB_Booking::change_status( $second, 'approved' );
+			}
+			return $value;
+		};
+		add_filter( 'pre_wp_mail', $approve );
+		$this->assertSame( 1, SEB_Cron::send_pending_notices( $this->now ) );
+		remove_filter( 'pre_wp_mail', $approve );
+		$this->assertContains( 'pending', array_column( SEB_Mailer::get_log( $first ), 'mail_type' ) );
+		$this->assertNotContains( 'pending', array_column( SEB_Mailer::get_log( $second ), 'mail_type' ) );
+
+		$day_before = new DateTimeImmutable( '2027-01-09 10:00', wp_timezone() );
+		$this->assertSame( array( $second ), SEB_Cron::reminders_to_send( $day_before, $second ) );
+		SEB_Booking::change_status( $second, 'cancelled' );
+		$this->assertSame( array(), SEB_Cron::reminders_to_send( $day_before, $second ) );
+	}
+
+	/**
+	 * A second connection to the database, as another PHP process would have.
+	 *
+	 * @return wpdb
+	 */
+	private function other_connection(): wpdb {
+		return new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
 	}
 
 	/**

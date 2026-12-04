@@ -33,9 +33,14 @@ final class SEB_Cron {
 	const REMINDER_BATCH = 50;
 
 	/**
-	 * Transient that stops two runs at the same time.
+	 * Name of the database lock that stops two runs at the same time, even in different processes.
+	 * Locks are shared by every site on the database server, so it includes this site's table name.
+	 *
+	 * @return string
 	 */
-	const LOCK = 'seb_cron_lock';
+	public static function lock_name(): string {
+		return 'seb_cron_' . md5( DB_NAME . SEB_Install::table_name( 'bookings' ) );
+	}
 
 	/**
 	 * Hooks the task and keeps it scheduled.
@@ -69,21 +74,30 @@ final class SEB_Cron {
 	}
 
 	/**
-	 * Runs the hourly task.
+	 * Runs the hourly task, unless another run holds the lock.
 	 *
+	 * The lock is taken before the bookings are looked up and kept until the emails are logged.
+	 * MySQL releases it when the connection ends, so it is not left behind if PHP stops.
+	 *
+	 * @param DateTimeImmutable|mixed $now Current time (for tests). WP-Cron passes nothing usable.
 	 * @return void
 	 */
-	public static function run() {
-		if ( get_transient( self::LOCK ) ) {
+	public static function run( $now = null ) {
+		global $wpdb;
+
+		$now = $now instanceof DateTimeImmutable ? $now : null;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::lock_name() ) );
+		if ( 1 !== (int) $locked ) {
 			return;
 		}
-		set_transient( self::LOCK, 1, 10 * MINUTE_IN_SECONDS );
 
 		try {
-			self::send_pending_notices();
-			self::send_reminders();
+			self::send_pending_notices( $now );
+			self::send_reminders( $now );
 		} finally {
-			delete_transient( self::LOCK );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
 		}
 	}
 
@@ -98,12 +112,16 @@ final class SEB_Cron {
 			return 0;
 		}
 
-		$ids = self::pending_to_notify( $now );
-		foreach ( $ids as $id ) {
-			SEB_Mailer::send( $id, 'pending' );
+		$sent = 0;
+		foreach ( self::pending_to_notify( $now ) as $id ) {
+			// Checked again just before sending, in case the booking changed in the meantime.
+			if ( array( $id ) === self::pending_to_notify( $now, $id ) ) {
+				SEB_Mailer::send( $id, 'pending' );
+				++$sent;
+			}
 		}
 
-		return count( $ids );
+		return $sent;
 	}
 
 	/**
@@ -117,12 +135,16 @@ final class SEB_Cron {
 			return 0;
 		}
 
-		$ids = self::reminders_to_send( $now );
-		foreach ( $ids as $id ) {
-			SEB_Mailer::send( $id, 'reminder' );
+		$sent = 0;
+		foreach ( self::reminders_to_send( $now ) as $id ) {
+			// Checked again just before sending, in case the booking changed in the meantime.
+			if ( array( $id ) === self::reminders_to_send( $now, $id ) ) {
+				SEB_Mailer::send( $id, 'reminder' );
+				++$sent;
+			}
 		}
 
-		return count( $ids );
+		return $sent;
 	}
 
 	/**
@@ -130,10 +152,11 @@ final class SEB_Cron {
 	 * reminder hour on. Bookings confirmed after the reminder hour are left out, as the customer has
 	 * just had the confirmation.
 	 *
-	 * @param DateTimeImmutable|null $now Current time (for tests).
+	 * @param DateTimeImmutable|null $now  Current time (for tests).
+	 * @param int                    $only Booking ID to check alone, or 0 for all.
 	 * @return int[] Booking IDs, at most REMINDER_BATCH, earliest session first.
 	 */
-	public static function reminders_to_send( ?DateTimeImmutable $now = null ): array {
+	public static function reminders_to_send( ?DateTimeImmutable $now = null, int $only = 0 ): array {
 		global $wpdb;
 
 		$now       = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->setTimezone( wp_timezone() );
@@ -147,6 +170,7 @@ final class SEB_Cron {
 			$wpdb->prepare(
 				'SELECT b.id FROM %i b
 				WHERE b.status = %s AND b.event_date = %s AND b.approved_at < %s
+				AND ( %d = 0 OR b.id = %d )
 				AND NOT EXISTS ( SELECT 1 FROM %i l WHERE l.booking_id = b.id AND l.mail_type = %s )
 				ORDER BY b.start_time ASC, b.id ASC
 				LIMIT %d',
@@ -154,6 +178,8 @@ final class SEB_Cron {
 				'approved',
 				$now->modify( '+1 day' )->format( 'Y-m-d' ),
 				$send_from->format( 'Y-m-d H:i:s' ),
+				$only,
+				$only,
 				SEB_Install::table_name( 'mail_log' ),
 				'reminder',
 				self::REMINDER_BATCH
@@ -167,10 +193,11 @@ final class SEB_Cron {
 	 * Bookings that have been pending for PENDING_HOURS, whose date has not passed and that have
 	 * not had the notice yet (sent or failed), oldest first.
 	 *
-	 * @param DateTimeImmutable|null $now Current time (for tests).
+	 * @param DateTimeImmutable|null $now  Current time (for tests).
+	 * @param int                    $only Booking ID to check alone, or 0 for all.
 	 * @return int[] Booking IDs, at most BATCH.
 	 */
-	public static function pending_to_notify( ?DateTimeImmutable $now = null ): array {
+	public static function pending_to_notify( ?DateTimeImmutable $now = null, int $only = 0 ): array {
 		global $wpdb;
 
 		$now = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
@@ -180,6 +207,7 @@ final class SEB_Cron {
 			$wpdb->prepare(
 				'SELECT b.id FROM %i b
 				WHERE b.status = %s AND b.created_at <= %s AND b.event_date >= %s
+				AND ( %d = 0 OR b.id = %d )
 				AND NOT EXISTS ( SELECT 1 FROM %i l WHERE l.booking_id = b.id AND l.mail_type = %s )
 				ORDER BY b.created_at ASC, b.id ASC
 				LIMIT %d',
@@ -187,6 +215,8 @@ final class SEB_Cron {
 				'pending',
 				$now->modify( '-' . self::PENDING_HOURS . ' hours' )->format( 'Y-m-d H:i:s' ),
 				$now->format( 'Y-m-d' ),
+				$only,
+				$only,
 				SEB_Install::table_name( 'mail_log' ),
 				'pending',
 				self::BATCH
