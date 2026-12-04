@@ -275,7 +275,7 @@ msgstr ""
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:598
+#: admin/class-seb-bookings-page.php:616 includes/class-seb-mailer.php:602
 msgid "This email cannot be sent again."
 msgstr ""
 
@@ -1304,7 +1304,7 @@ msgstr ""
 
 #. translators: 1: kind of email, 2: reason.
 #. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:403 includes/class-seb-mailer.php:340
+#: admin/class-seb-settings-page.php:403 includes/class-seb-mailer.php:344
 msgid "%1$s: %2$s"
 msgstr ""
 
@@ -1612,7 +1612,7 @@ msgid "Notes of the event"
 msgstr ""
 
 #: includes/class-seb-mailer.php:124
-msgid "Link to the booking in the admin screen (for emails to the shop; staff must log in)"
+msgid "Link to the booking in the admin screen (only in emails to the shop, empty in emails to customers; staff must log in)"
 msgstr ""
 
 #: includes/class-seb-mailer.php:146
@@ -1671,7 +1671,7 @@ msgstr ""
 msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
 msgstr ""
 
-#: includes/class-seb-mailer.php:478
+#: includes/class-seb-mailer.php:482
 msgid "The email could not be sent."
 msgstr ""
 

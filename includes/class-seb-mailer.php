@@ -121,7 +121,7 @@ final class SEB_Mailer {
 			'details'    => __( 'Everything the customer entered, one item per line', 'simple-event-booking' ),
 			'duration'   => __( 'Duration of the event', 'simple-event-booking' ),
 			'notes'      => __( 'Notes of the event', 'simple-event-booking' ),
-			'admin_link' => __( 'Link to the booking in the admin screen (for emails to the shop; staff must log in)', 'simple-event-booking' ),
+			'admin_link' => __( 'Link to the booking in the admin screen (only in emails to the shop, empty in emails to customers; staff must log in)', 'simple-event-booking' ),
 		);
 	}
 
@@ -301,11 +301,15 @@ final class SEB_Mailer {
 	/**
 	 * Values for the placeholders of a booking.
 	 *
+	 * The link to the admin screen is only for the shop: in emails to customers it is empty, even if
+	 * a template has it.
+	 *
 	 * @param array<string, mixed> $booking Booking from SEB_Booking::get().
 	 * @param string               $message Message written by staff.
+	 * @param string               $type    Kind of email (see TYPES).
 	 * @return array<string, string>
 	 */
-	public static function values( array $booking, string $message = '' ): array {
+	public static function values( array $booking, string $message = '', string $type = '' ): array {
 		$event = SEB_Event_Type::get_settings( $booking['event_id'] );
 
 		return array(
@@ -322,7 +326,7 @@ final class SEB_Mailer {
 			'details'    => self::details( $booking ),
 			'duration'   => (string) $event['duration'],
 			'notes'      => trim( (string) $event['notes'] ),
-			'admin_link' => SEB_Bookings_Page::open_url( (int) $booking['id'] ),
+			'admin_link' => in_array( $type, self::SHOP_TYPES, true ) ? SEB_Bookings_Page::open_url( (int) $booking['id'] ) : '',
 		);
 	}
 
@@ -385,7 +389,7 @@ final class SEB_Mailer {
 	 */
 	private static function compose_in_current_locale( array $booking, string $type, string $message ): array {
 		$template = self::get_templates()[ $type ];
-		$values   = self::values( $booking, $message );
+		$values   = self::values( $booking, $message, $type );
 		$headers  = array();
 
 		if ( in_array( $type, self::SHOP_TYPES, true ) ) {
