@@ -132,7 +132,7 @@ class SEB_Event_Order_Test extends WP_UnitTestCase {
 		add_filter(
 			'wp_redirect',
 			static function ( $location ) {
-				throw new RuntimeException( $location );
+				throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Read by the test, never shown.
 			}
 		);
 
