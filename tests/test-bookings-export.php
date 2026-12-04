@@ -314,6 +314,72 @@ class SEB_Bookings_Export_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * One item of extra_fields.
+	 *
+	 * @param string      $key   Field key.
+	 * @param string      $label Label when the booking was made.
+	 * @param string|null $type  Type when the booking was made, or null for answers saved before types were.
+	 * @param string      $value Answer.
+	 * @return array<string, string>
+	 */
+	private function extra( string $key, string $label, ?string $type, string $value ): array {
+		$extra = array(
+			'key'   => $key,
+			'label' => $label,
+		);
+		if ( null !== $type ) {
+			$extra['type'] = $type;
+		}
+		$extra['value'] = $value;
+
+		return $extra;
+	}
+
+	/**
+	 * Answers keep the meaning they had when the booking was made, in the CSV, the details and emails.
+	 */
+	public function test_answers_keep_their_type() {
+		$booking = $this->book( 'tour', array( 'adult' => 1 ), 'Test User' );
+		$agree   = array_values( array_filter( $booking['extra_fields'], static fn( $extra ) => 'agree' === $extra['key'] ) );
+		$this->assertSame( 'checkbox', $agree[0]['type'], 'The type is saved with the answer.' );
+
+		// Later, the text field "custom_text" becomes a checkbox, and "custom_news" is deleted.
+		$saved   = array_values( SEB_Form_Fields::get_fields() );
+		$saved[] = array(
+			'key'      => 'custom_text',
+			'type'     => 'checkbox',
+			'label'    => 'Comment',
+			'required' => false,
+			'visible'  => true,
+			'options'  => array(),
+		);
+		update_option( SEB_Form_Fields::OPTION, $saved );
+
+		$booking['extra_fields'] = array(
+			$this->extra( 'agree', 'Agree', null, '1' ),
+			$this->extra( 'custom_text', 'Comment', 'text', '1' ),
+			$this->extra( 'custom_news', 'News', 'checkbox', '' ),
+			$this->extra( 'custom_flag', 'Flag', 'checkbox', '1' ),
+			$this->extra( 'custom_old', 'Old', null, '1' ),
+		);
+		$rows = SEB_Bookings_Export::rows( array( $booking ) );
+		$csv  = array_combine( $rows[0], $rows[1] );
+
+		$this->assertSame( 'Yes', $csv[ SEB_Form_Fields::get_fields()['agree']['label'] ], 'Built-in checkbox saved without a type.' );
+		$this->assertSame( '1', $csv['Comment'], 'Text then, so not turned into "Yes".' );
+		$this->assertSame( 'No', $csv['News'], 'A deleted checkbox.' );
+		$this->assertSame( 'Yes', $csv['Flag'] );
+		$this->assertSame( '1', $csv['Old'], 'No type saved: the value as it is.' );
+
+		$details = array_column( SEB_Booking::detail_rows( $booking ), 1, 0 );
+		$this->assertSame( 'Yes', $details['Agree'] );
+		$this->assertSame( '1', $details['Comment'] );
+		$this->assertSame( 'No', $details['News'] );
+		$this->assertSame( 'Yes', $details['Flag'] );
+		$this->assertSame( '1', $details['Old'] );
+	}
+
+	/**
 	 * People who cannot see bookings, and links without a valid nonce, get no file.
 	 */
 	public function test_permissions() {

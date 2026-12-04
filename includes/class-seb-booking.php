@@ -175,14 +175,31 @@ final class SEB_Booking {
 			$rows[] = array( $fields[ $column ]['label'] ?? $column, (string) $booking[ $column ] );
 		}
 		foreach ( $booking['extra_fields'] as $extra ) {
-			$value = (string) ( $extra['value'] ?? '' );
-			if ( 'checkbox' === ( $fields[ $extra['key'] ?? '' ]['type'] ?? '' ) ) {
-				$value = '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
-			}
-			$rows[] = array( (string) ( $extra['label'] ?? '' ), $value );
+			$rows[] = array( (string) ( $extra['label'] ?? '' ), self::extra_value( $extra ) );
 		}
 
 		return array_values( array_filter( $rows, static fn( $row ) => '' !== $row[1] ) );
+	}
+
+	/**
+	 * An answer from `extra_fields` as people see it: a checkbox answer is "Yes" or "No".
+	 *
+	 * The type saved with the answer is used, so changing or deleting the field later does not change
+	 * the meaning of old answers. Answers saved before the type was saved are shown as they are,
+	 * except for the built-in fields, whose type cannot change. The type is not guessed from the
+	 * current form or from the value.
+	 *
+	 * @param array<string, mixed> $extra One item of `extra_fields`.
+	 * @return string
+	 */
+	public static function extra_value( array $extra ): string {
+		$value = (string) ( $extra['value'] ?? '' );
+		$type  = $extra['type'] ?? ( SEB_Form_Fields::built_in()[ (string) ( $extra['key'] ?? '' ) ]['type'] ?? '' );
+		if ( 'checkbox' !== $type ) {
+			return $value;
+		}
+
+		return '' === $value ? __( 'No', 'simple-event-booking' ) : __( 'Yes', 'simple-event-booking' );
 	}
 
 	/**
@@ -547,9 +564,11 @@ final class SEB_Booking {
 		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
 			if ( ! in_array( $key, self::COLUMNS, true ) ) {
 				// Keep the label, so the answer stays readable after the form is changed.
+				// Keep the type too, so a checkbox answer stays "Yes" or "No" after the field is changed.
 				$extra[] = array(
 					'key'   => $key,
 					'label' => $field['label'],
+					'type'  => $field['type'],
 					'value' => $booking['answers'][ $key ],
 				);
 			}
