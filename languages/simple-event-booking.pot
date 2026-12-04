@@ -1239,7 +1239,7 @@ msgid "Delete all data of this plugin when the plugin is deleted"
 msgstr ""
 
 #: admin/class-seb-settings-page.php:249
-msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
+msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff accounts are kept: they lose the booking staff role, users with no other role become subscribers, and users with other roles keep those roles. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
 msgstr ""
 
 #: admin/class-seb-settings-page.php:352
