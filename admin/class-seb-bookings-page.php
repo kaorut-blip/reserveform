@@ -580,11 +580,13 @@ final class SEB_Bookings_Page {
 								<br><span class="seb-log-error"><?php echo esc_html( (string) $row['error_message'] ); ?></span>
 								<?php if ( $row['resent'] ) : ?>
 									<br><?php esc_html_e( 'Sent again later.', 'simple-event-booking' ); ?>
-								<?php else : ?>
+								<?php elseif ( $row['resendable'] ) : ?>
 									<form method="post" action="<?php echo esc_url( $action ); ?>">
 										<?php wp_nonce_field( self::resend_nonce_action( $row['id'] ) ); ?>
 										<button type="submit" name="seb_resend" value="<?php echo esc_attr( (string) $row['id'] ); ?>" class="button button-small"><?php esc_html_e( 'Send again', 'simple-event-booking' ); ?></button>
 									</form>
+								<?php elseif ( 'reminder' === $row['mail_type'] ) : ?>
+									<br><?php esc_html_e( 'A reminder can be sent again only on the day before the event, while the booking is confirmed.', 'simple-event-booking' ); ?>
 								<?php endif; ?>
 							<?php endif; ?>
 						</td>
