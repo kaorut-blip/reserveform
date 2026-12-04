@@ -30,7 +30,7 @@ final class SEB_Settings {
 	/**
 	 * Settings with their initial values.
 	 *
-	 * `notify_to` is a list of email addresses, `pending_notice` and `reminder` are booleans and
+	 * `notify_to` is a list of email addresses, `pending_notice`, `reminder` and `delete_on_uninstall` are booleans and
 	 * `reminder_hour` is the hour (0 to 23) from which reminders are sent; the others are strings.
 	 *
 	 * @return array<string, mixed>
@@ -45,6 +45,7 @@ final class SEB_Settings {
 			'pending_notice'       => true,
 			'reminder'             => false,
 			'reminder_hour'        => 10,
+			'delete_on_uninstall'  => false,
 			'turnstile_site_key'   => '',
 			'turnstile_secret_key' => '',
 		);
@@ -169,7 +170,7 @@ final class SEB_Settings {
 		}
 
 		// The form always sends it (a hidden "0" before the checkbox); missing means "keep".
-		foreach ( array( 'pending_notice', 'reminder' ) as $key ) {
+		foreach ( array( 'pending_notice', 'reminder', 'delete_on_uninstall' ) as $key ) {
 			if ( array_key_exists( $key, $raw ) ) {
 				$values[ $key ] = '1' === (string) $raw[ $key ];
 			}

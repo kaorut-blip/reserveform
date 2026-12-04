@@ -809,7 +809,7 @@ msgstr ""
 msgid "The name and email address are always shown and required, because confirmation emails need them."
 msgstr ""
 
-#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:239
+#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:254
 msgid "Save"
 msgstr ""
 
@@ -1230,73 +1230,89 @@ msgstr ""
 msgid "Must include %s, so customers know whom to call to cancel."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:336
+#: admin/class-seb-settings-page.php:239
+msgid "Deleting the plugin"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:242
+msgid "Data"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:247
+msgid "Delete all data of this plugin when the plugin is deleted"
+msgstr ""
+
+#: admin/class-seb-settings-page.php:249
+msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff users are kept, but become subscribers. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
+msgstr ""
+
+#: admin/class-seb-settings-page.php:352
 msgid "The settings were saved."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:339
+#: admin/class-seb-settings-page.php:355
 msgid "Some items were not saved. Fix them below and save again."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:345
+#: admin/class-seb-settings-page.php:361
 msgid "Enter the shop phone number. It is written in the confirmation email."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:357
+#: admin/class-seb-settings-page.php:373
 msgid "Use up to 100 characters for the shop name."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:358
+#: admin/class-seb-settings-page.php:374
 msgid "Enter the shop phone number, up to 100 characters."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:359
+#: admin/class-seb-settings-page.php:375
 msgid "Use up to 100 characters for the sender name."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:360
+#: admin/class-seb-settings-page.php:376
 msgid "Enter a valid sender email address."
 msgstr ""
 
 #. translators: %d: most addresses.
-#: admin/class-seb-settings-page.php:362
+#: admin/class-seb-settings-page.php:378
 msgid "Enter valid email addresses for notifications, up to %d."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:363
+#: admin/class-seb-settings-page.php:379
 msgid "Enter a number from 1 to 99 for \"few seats left\"."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:364
+#: admin/class-seb-settings-page.php:380
 msgid "Enter the Turnstile site key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
 msgstr ""
 
-#: admin/class-seb-settings-page.php:365
+#: admin/class-seb-settings-page.php:381
 msgid "Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
 msgstr ""
 
 #. translators: %d: most characters.
-#: admin/class-seb-settings-page.php:369
+#: admin/class-seb-settings-page.php:385
 msgid "Enter a subject of up to %d characters."
 msgstr ""
 
 #. translators: %s: most characters.
-#: admin/class-seb-settings-page.php:371
+#: admin/class-seb-settings-page.php:387
 msgid "Enter a body of up to %s characters."
 msgstr ""
 
 #. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:373
+#: admin/class-seb-settings-page.php:389
 msgid "Include %s in the body, so customers know whom to call to cancel."
 msgstr ""
 
 #. translators: 1: kind of email, 2: reason.
 #. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:387 includes/class-seb-mailer.php:340
+#: admin/class-seb-settings-page.php:403 includes/class-seb-mailer.php:340
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: admin/class-seb-settings-page.php:414
+#: admin/class-seb-settings-page.php:430
 msgid "Sorry, you are not allowed to change the settings."
 msgstr ""
 
