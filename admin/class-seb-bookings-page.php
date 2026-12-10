@@ -206,6 +206,12 @@ final class SEB_Bookings_Page {
 			return;
 		}
 
+		if ( SEB_Booking_Edit::VIEW === $view && $post ) {
+			// After a preview or an error the form is shown again with the input.
+			SEB_Booking_Edit::handle_post();
+			return;
+		}
+
 		if ( 'confirm' === $view && $post ) {
 			$id        = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 			$operation = isset( $_GET['operation'] ) ? sanitize_key( wp_unslash( $_GET['operation'] ) ) : '';
@@ -388,6 +394,8 @@ final class SEB_Bookings_Page {
 			self::render_booking( $booking );
 		} elseif ( SEB_Manual_Booking::VIEW === $view ) {
 			SEB_Manual_Booking::render();
+		} elseif ( SEB_Booking_Edit::VIEW === $view ) {
+			SEB_Booking_Edit::render();
 		} else {
 			self::render_list();
 		}
@@ -533,6 +541,9 @@ final class SEB_Bookings_Page {
 				printf( '<a class="button%1$s" href="%2$s">%3$s</a> ', 'approve' === $operation ? ' button-primary' : '', esc_url( $url ), esc_html( $label ) );
 			}
 		}
+		if ( SEB_Booking::can_edit( (string) $booking['status'] ) ) {
+			printf( '<a class="button" href="%1$s">%2$s</a>', esc_url( SEB_Booking_Edit::url( (int) $booking['id'] ) ), esc_html__( 'Change the booking', 'simple-event-booking' ) );
+		}
 		echo '</p>';
 
 		self::render_mail_log( $booking );
@@ -630,6 +641,7 @@ final class SEB_Bookings_Page {
 
 		$texts = array(
 			'added'       => __( 'The booking was added as confirmed. No email was sent to the customer.', 'simple-event-booking' ),
+			'changed'     => __( 'The booking was changed.', 'simple-event-booking' ),
 			'approve'     => __( 'The booking was approved.', 'simple-event-booking' ),
 			'decline'     => __( 'The booking was declined.', 'simple-event-booking' ),
 			'cancel'      => __( 'The booking was cancelled.', 'simple-event-booking' ),
@@ -647,6 +659,8 @@ final class SEB_Bookings_Page {
 			$text .= ' ' . __( 'The email was sent to the customer.', 'simple-event-booking' );
 		} elseif ( 'failed' === $mail ) {
 			$text .= ' ' . __( 'The email could not be sent. Please contact the customer in another way.', 'simple-event-booking' );
+		} elseif ( 'none' === $mail ) {
+			$text .= ' ' . __( 'No email was sent to the customer.', 'simple-event-booking' );
 		}
 
 		printf( '<div class="notice %1$s"><p>%2$s</p></div>', $error ? 'notice-error' : 'notice-success is-dismissible', esc_html( $text ) );
@@ -677,6 +691,9 @@ final class SEB_Bookings_Page {
 		);
 		if ( null !== $booking['approved_at'] ) {
 			$rows[] = array( __( 'Approved', 'simple-event-booking' ), self::by_whom( (int) $booking['approved_by'], (string) $booking['approved_at'] ) );
+		}
+		if ( null !== $booking['changed_at'] ) {
+			$rows[] = array( __( 'Details changed', 'simple-event-booking' ), self::by_whom( (int) $booking['changed_by'], (string) $booking['changed_at'] ) );
 		}
 		if ( null !== $booking['updated_at'] && in_array( $booking['status'], array( 'declined', 'cancelled' ), true ) ) {
 			$label  = 'declined' === $booking['status'] ? __( 'Declined', 'simple-event-booking' ) : __( 'Cancelled', 'simple-event-booking' );

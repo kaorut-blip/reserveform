@@ -43,7 +43,7 @@ if ( array() !== $seb_conflicts ) {
 }
 
 define( 'SEB_VERSION', '0.1.0' );
-define( 'SEB_DB_VERSION', '1.4.0' );
+define( 'SEB_DB_VERSION', '1.5.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -73,6 +73,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-form-fields-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-settings-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-page.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-manual-booking.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-booking-edit.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-export.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-calendar-page.php';
 

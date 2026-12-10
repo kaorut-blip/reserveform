@@ -150,8 +150,9 @@ final class SEB_Cron {
 
 	/**
 	 * Confirmed bookings for tomorrow that have not had the reminder yet (sent or failed), from the
-	 * reminder hour on. Bookings confirmed after the reminder hour are left out, as the customer has
-	 * just had the confirmation.
+	 * reminder hour on. Bookings confirmed or moved to another date or time after the reminder hour are
+	 * left out, as the customer has just been told. A reminder sent before the booking was moved does
+	 * not count.
 	 *
 	 * @param DateTimeImmutable|null $now  Current time (for tests).
 	 * @param int                    $only Booking ID to check alone, or 0 for all.
@@ -171,13 +172,18 @@ final class SEB_Cron {
 			$wpdb->prepare(
 				'SELECT b.id FROM %i b
 				WHERE b.status = %s AND b.event_date = %s AND b.approved_at < %s
+				AND ( b.rescheduled_at IS NULL OR b.rescheduled_at < %s )
 				AND ( %d = 0 OR b.id = %d )
-				AND NOT EXISTS ( SELECT 1 FROM %i l WHERE l.booking_id = b.id AND l.mail_type = %s )
+				AND NOT EXISTS (
+					SELECT 1 FROM %i l WHERE l.booking_id = b.id AND l.mail_type = %s
+					AND ( b.rescheduled_at IS NULL OR l.sent_at >= b.rescheduled_at )
+				)
 				ORDER BY b.start_time ASC, b.id ASC
 				LIMIT %d',
 				SEB_Install::table_name( 'bookings' ),
 				'approved',
 				$now->modify( '+1 day' )->format( 'Y-m-d' ),
+				$send_from->format( 'Y-m-d H:i:s' ),
 				$send_from->format( 'Y-m-d H:i:s' ),
 				$only,
 				$only,

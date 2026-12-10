@@ -22,7 +22,7 @@ final class SEB_Mailer {
 	/**
 	 * Kinds of email. SHOP_TYPES go to the shop; the others go to the customer.
 	 */
-	const TYPES = array( 'received', 'notify', 'pending', 'approved', 'reminder', 'declined', 'cancelled' );
+	const TYPES = array( 'received', 'notify', 'pending', 'approved', 'changed', 'reminder', 'declined', 'cancelled' );
 
 	/**
 	 * Kinds of email sent to the shop's notification addresses: the new booking, and the booking
@@ -71,6 +71,7 @@ final class SEB_Mailer {
 			'notify'    => __( 'New booking (to the shop)', 'simple-event-booking' ),
 			'pending'   => __( 'Booking still pending (to the shop)', 'simple-event-booking' ),
 			'approved'  => __( 'Booking confirmed (to the customer)', 'simple-event-booking' ),
+			'changed'   => __( 'Booking changed (to the customer)', 'simple-event-booking' ),
 			'reminder'  => __( 'Reminder the day before (to the customer)', 'simple-event-booking' ),
 			'declined'  => __( 'Booking declined (to the customer)', 'simple-event-booking' ),
 			'cancelled' => __( 'Booking cancelled (to the customer)', 'simple-event-booking' ),
@@ -117,7 +118,7 @@ final class SEB_Mailer {
 			'number'     => __( 'Booking number', 'simple-event-booking' ),
 			'shop'       => __( 'Shop name', 'simple-event-booking' ),
 			'shop_phone' => __( 'Shop phone number', 'simple-event-booking' ),
-			'message'    => __( 'Message written by staff when approving, declining or cancelling', 'simple-event-booking' ),
+			'message'    => __( 'Message written by staff when approving, declining, cancelling or changing a booking', 'simple-event-booking' ),
 			'details'    => __( 'Everything the customer entered, one item per line', 'simple-event-booking' ),
 			'duration'   => __( 'Duration of the event', 'simple-event-booking' ),
 			'notes'      => __( 'Notes of the event', 'simple-event-booking' ),
@@ -157,6 +158,10 @@ final class SEB_Mailer {
 			'approved'  => array(
 				'subject' => __( '[{shop}] Your booking is confirmed (No. {number})', 'simple-event-booking' ),
 				'body'    => __( "Dear {name},\n\nYour booking is confirmed. We look forward to seeing you.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}", 'simple-event-booking' ),
+			),
+			'changed'   => array(
+				'subject' => __( '[{shop}] Your booking has been changed (No. {number})', 'simple-event-booking' ),
+				'body'    => __( "Dear {name},\n\nWe have changed your booking as follows.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}", 'simple-event-booking' ),
 			),
 			'reminder'  => array(
 				'subject' => __( '[{shop}] Reminder: your booking tomorrow (No. {number})', 'simple-event-booking' ),
