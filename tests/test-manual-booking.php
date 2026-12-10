@@ -158,7 +158,12 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 	 */
 	public function test_saves_a_confirmed_booking_without_email() {
 		$created = did_action( 'seb_booking_created' );
-		$result  = SEB_Booking::create_manual( $this->input( array( 'quantities' => array( 'adult' => 6, 'infant' => 1 ) ) ), $this->staff_id, false, $this->now() );
+		$people  = array(
+			'adult'  => 6,
+			'infant' => 1,
+		);
+
+		$result = SEB_Booking::create_manual( $this->input( array( 'quantities' => $people ) ), $this->staff_id, false, $this->now() );
 
 		$this->assertIsArray( $result );
 		$booking = SEB_Booking::get( $result['id'] );

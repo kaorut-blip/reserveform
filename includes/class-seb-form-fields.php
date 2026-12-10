@@ -209,7 +209,7 @@ final class SEB_Form_Fields {
 	/**
 	 * Validates and sanitizes the answers of a customer.
 	 *
-	 * @param array<mixed>                              $answers Answers keyed by field key.
+	 * @param array<mixed>                             $answers Answers keyed by field key.
 	 * @param array<string, array<string, mixed>>|null $fields  Fields to check; the fields of the booking form if null.
 	 * @return array{values: array<string, string>, errors: array<string, string>} Both keyed by field key.
 	 *         A checked checkbox is '1'.

@@ -237,8 +237,14 @@ final class SEB_Manual_Booking {
 			$time = (string) ( array() === $open ? '' : reset( $open )['time'] );
 		}
 		$required = ' <span class="seb-required">' . esc_html__( '(required)', 'simple-event-booking' ) . '</span>';
+		$action   = self::url(
+			array(
+				'event' => $event_id,
+				'date'  => $date,
+			)
+		);
 		?>
-		<form method="post" action="<?php echo esc_url( self::url( array( 'event' => $event_id, 'date' => $date ) ) ); ?>" class="seb-add-form">
+		<form method="post" action="<?php echo esc_url( $action ); ?>" class="seb-add-form">
 			<?php wp_nonce_field( self::NONCE_ACTION ); ?>
 			<input type="hidden" name="seb_event" value="<?php echo esc_attr( (string) $event_id ); ?>">
 			<input type="hidden" name="seb_date" value="<?php echo esc_attr( $date ); ?>">

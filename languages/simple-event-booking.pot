@@ -68,7 +68,7 @@ msgstr ""
 msgid "Date and time"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:268 includes/class-seb-booking.php:241 includes/class-seb-booking.php:413 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:274 includes/class-seb-booking.php:241 includes/class-seb-booking.php:413 templates/booking-form.php:47
 msgid "Number of people"
 msgstr ""
 
@@ -1041,32 +1041,32 @@ msgstr ""
 msgid "(required)"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:248 admin/class-seb-manual-booking.php:251
+#: admin/class-seb-manual-booking.php:254 admin/class-seb-manual-booking.php:257
 msgid "Session"
 msgstr ""
 
 #. translators: 1: seats left, 2: capacity.
-#: admin/class-seb-manual-booking.php:258
+#: admin/class-seb-manual-booking.php:264
 msgid "%1$d of %2$d seats left"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:276
+#: admin/class-seb-manual-booking.php:282
 msgid "(not counted toward capacity)"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:307
+#: admin/class-seb-manual-booking.php:313
 msgid "I checked the warning. Save the booking anyway."
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:310
+#: admin/class-seb-manual-booking.php:316
 msgid "Save as confirmed"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:331
+#: admin/class-seb-manual-booking.php:337
 msgid "(not chosen)"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:338 includes/class-seb-booking.php:273 includes/class-seb-booking.php:419
+#: admin/class-seb-manual-booking.php:344 includes/class-seb-booking.php:273 includes/class-seb-booking.php:419
 msgid "Yes"
 msgstr ""
 
