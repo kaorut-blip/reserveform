@@ -71,6 +71,7 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		);
 		$this->staff_id = self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) );
 		wp_set_current_user( $this->staff_id );
+		SEB_Settings::save( array( 'shop_phone' => '000-1111-2222' ) );
 		reset_phpmailer_instance();
 	}
 
@@ -311,7 +312,7 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		$this->assertSame( 'Other Staff', SEB_Booking::get( $id )['name'] );
 
 		$version = SEB_Booking::version( SEB_Booking::get( $id ) );
-		SEB_Booking::change_status( $id, 'approved' );
+		$this->assertIsArray( SEB_Booking::change_status( $id, 'approved' ) );
 		$result = SEB_Booking::update( $id, $input, $version, $this->staff_id, true, $this->now() );
 		$this->assertSame( 'seb_changed', $result->get_error_code(), 'Approved in the meantime.' );
 
