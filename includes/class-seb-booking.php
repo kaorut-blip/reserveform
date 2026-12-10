@@ -117,6 +117,77 @@ final class SEB_Booking {
 	}
 
 	/**
+	 * Saves a booking that staff received in another way, such as by phone, as confirmed.
+	 *
+	 * Only the session, the people and the name are required. No email is sent. A closed day, a
+	 * passed deadline or too few seats only stop the saving until the staff member confirms it
+	 * ($confirmed); this is checked again while the session is locked. The limit per booking does
+	 * not apply.
+	 *
+	 * @param array<string, mixed>   $input     Input (see class description).
+	 * @param int                    $user_id   Staff member who adds the booking.
+	 * @param bool                   $confirmed Whether the staff member confirmed the warning.
+	 * @param DateTimeImmutable|null $now       Current time (for tests).
+	 * @return array{id: int, number: string}|WP_Error The error `seb_warning` asks for the confirmation.
+	 */
+	public static function create_manual( array $input, int $user_id, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
+		global $wpdb;
+
+		$booking = self::validate( $input, true );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		$lock = self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) );
+		if ( 1 !== (int) $locked ) {
+			return self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+		}
+
+		try {
+			$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+			if ( null === $session ) {
+				$saved = self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
+			} else {
+				$warning = self::manual_warning( $session, $booking['counted_people'] );
+				$saved   = '' !== $warning && ! $confirmed ? self::error( 'warning', $warning, 409 ) : self::insert( $booking, $now, $user_id );
+			}
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+
+		return $saved;
+	}
+
+	/**
+	 * Why staff should think twice before adding a booking to a session.
+	 *
+	 * @param array<string, mixed> $session Session from SEB_Schedule.
+	 * @param int                  $counted People who use seats.
+	 * @return string Empty if nothing stands in the way.
+	 */
+	public static function manual_warning( array $session, int $counted ): string {
+		$warnings = array();
+		if ( SEB_Schedule::STATUS_CLOSED === $session['status'] ) {
+			$warnings[] = __( 'This day is a closed day.', 'simple-event-booking' );
+		} elseif ( SEB_Schedule::STATUS_DEADLINE === $session['status'] ) {
+			$warnings[] = __( 'Booking for this session has closed (deadline or start time passed).', 'simple-event-booking' );
+		}
+		if ( $session['remaining'] < $counted ) {
+			$warnings[] = sprintf(
+				/* translators: 1: seats left, 2: capacity. */
+				_n( 'Only %1$d seat is left (capacity %2$d). Saving goes over the capacity.', 'Only %1$d seats are left (capacity %2$d). Saving goes over the capacity.', (int) $session['remaining'], 'simple-event-booking' ),
+				(int) $session['remaining'],
+				(int) $session['capacity']
+			);
+		}
+
+		return implode( ' ', $warnings );
+	}
+
+	/**
 	 * Loads a saved booking.
 	 *
 	 * Returns the table row with `id`, `event_id`, `total_people` and `counted_people` as integers,
@@ -412,18 +483,24 @@ final class SEB_Booking {
 	 * Validates everything that does not depend on the remaining seats.
 	 *
 	 * @param array<string, mixed> $input Input (see class description).
+	 * @param bool                 $staff Whether staff add the booking: only the name is required, and
+	 *                                    the limit per booking does not apply.
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private static function validate( array $input ) {
+	private static function validate( array $input, bool $staff = false ) {
 		$event_id = absint( $input['event'] ?? 0 );
-		$time     = SEB_Schedule::normalize_time( (string) ( $input['time'] ?? '' ) );
+		$time     = SEB_Schedule::normalize_time( is_scalar( $input['time'] ?? '' ) ? (string) ( $input['time'] ?? '' ) : '' );
+		$date     = is_scalar( $input['date'] ?? '' ) ? (string) ( $input['date'] ?? '' ) : '';
+		if ( $staff && ( null === $time || null === SEB_Schedule::parse_date( $date ) ) ) {
+			return self::error( 'invalid', __( 'Please check the highlighted fields.', 'simple-event-booking' ), 400, array( 'fields' => array( 'time' => __( 'Choose a session.', 'simple-event-booking' ) ) ) );
+		}
 		if ( null === $time || ! SEB_Schedule::is_bookable_event( $event_id ) ) {
 			return self::error( 'unavailable', self::status_message( null ), 409 );
 		}
 
 		$settings = SEB_Event_Type::get_settings( $event_id );
-		$answers  = SEB_Form_Fields::validate( (array) ( $input['fields'] ?? array() ) );
-		$people   = self::validate_people( (array) ( $input['quantities'] ?? array() ), $settings );
+		$answers  = SEB_Form_Fields::validate( (array) ( $input['fields'] ?? array() ), $staff ? SEB_Form_Fields::get_staff_fields() : null );
+		$people   = self::validate_people( (array) ( $input['quantities'] ?? array() ), $settings, ! $staff );
 		$errors   = $answers['errors'];
 		if ( '' !== $people['error'] ) {
 			$errors['quantities'] = $people['error'];
@@ -443,7 +520,7 @@ final class SEB_Booking {
 
 		return array(
 			'event_id'       => $event_id,
-			'event_date'     => (string) ( $input['date'] ?? '' ),
+			'event_date'     => $date,
 			'start_time'     => $time,
 			'quantities'     => $people['quantities'],
 			'total_people'   => array_sum( $people['quantities'] ),
@@ -460,9 +537,10 @@ final class SEB_Booking {
 	 *
 	 * @param array<mixed>         $raw      People keyed by category key.
 	 * @param array<string, mixed> $settings Event settings.
+	 * @param bool                 $limit    Whether the limit per booking applies.
 	 * @return array{quantities: array<string, int>, counted: int, error: string}
 	 */
-	private static function validate_people( array $raw, array $settings ): array {
+	private static function validate_people( array $raw, array $settings, bool $limit = true ): array {
 		$quantities = array();
 		$counted    = 0;
 		$error      = '';
@@ -492,7 +570,7 @@ final class SEB_Booking {
 		if ( '' === $error && 0 === $needed ) {
 			/* translators: %s: categories such as "Adult". */
 			$error = sprintf( __( 'Enter at least 1 person for: %s', 'simple-event-booking' ), implode( ', ', $labels ) );
-		} elseif ( $counted > $settings['max_per_booking'] ) {
+		} elseif ( $limit && $counted > $settings['max_per_booking'] ) {
 			/* translators: %d: number of people. */
 			$error = sprintf( __( 'Up to %d people can be booked here. Please contact us for larger groups.', 'simple-event-booking' ), $settings['max_per_booking'] );
 		}
@@ -533,9 +611,11 @@ final class SEB_Booking {
 	 *
 	 * @param array<string, mixed>   $booking Validated booking.
 	 * @param DateTimeImmutable|null $now     Current time.
+	 * @param int                    $user_id Staff member who adds a confirmed booking; 0 for a pending booking
+	 *                                        from the booking form.
 	 * @return array{id: int, number: string}|WP_Error
 	 */
-	private static function insert( array $booking, ?DateTimeImmutable $now ) {
+	private static function insert( array $booking, ?DateTimeImmutable $now, int $user_id = 0 ) {
 		global $wpdb;
 
 		$now    = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
@@ -556,13 +636,22 @@ final class SEB_Booking {
 			'token'          => bin2hex( random_bytes( 16 ) ),
 			'created_at'     => $now->format( 'Y-m-d H:i:s' ),
 		);
+		if ( $user_id > 0 ) {
+			$row['status'] = 'approved';
+			foreach ( array( 'approved', 'updated', 'created' ) as $what ) {
+				$row[ $what . '_by' ] = $user_id;
+			}
+			$row['approved_at'] = $row['created_at'];
+			$row['updated_at']  = $row['created_at'];
+		}
 		foreach ( self::COLUMNS as $column ) {
 			$row[ $column ] = $booking['answers'][ $column ] ?? '';
 		}
 
 		$extra = array();
 		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
-			if ( ! in_array( $key, self::COLUMNS, true ) ) {
+			// Fields that were not asked (the consent checkbox when staff add a booking) are left out.
+			if ( ! in_array( $key, self::COLUMNS, true ) && array_key_exists( $key, $booking['answers'] ) ) {
 				// Keep the label, so the answer stays readable after the form is changed.
 				// Keep the type too, so a checkbox answer stays "Yes" or "No" after the field is changed.
 				$extra[] = array(

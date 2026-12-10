@@ -108,7 +108,7 @@ final class SEB_Bookings_Page {
 	 *
 	 * @return bool
 	 */
-	private static function in_events_menu(): bool {
+	public static function in_events_menu(): bool {
 		return current_user_can( 'manage_options' );
 	}
 
@@ -198,6 +198,12 @@ final class SEB_Bookings_Page {
 			$log_id = absint( $_POST['seb_resend'] );
 			check_admin_referer( self::resend_nonce_action( $log_id ) );
 			self::redirect( self::process_resend( $log_id, $id ) );
+		}
+
+		if ( SEB_Manual_Booking::VIEW === $view && $post ) {
+			// After an error the form is shown again with the input.
+			SEB_Manual_Booking::handle_post();
+			return;
 		}
 
 		if ( 'confirm' === $view && $post ) {
@@ -380,6 +386,8 @@ final class SEB_Bookings_Page {
 			self::render_confirm( $booking, $operation );
 		} elseif ( in_array( $view, array( 'booking', 'confirm' ), true ) ) {
 			self::render_booking( $booking );
+		} elseif ( SEB_Manual_Booking::VIEW === $view ) {
+			SEB_Manual_Booking::render();
 		} else {
 			self::render_list();
 		}
@@ -399,6 +407,7 @@ final class SEB_Bookings_Page {
 		$table->prepare_items();
 		?>
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'simple-event-booking' ); ?></h1>
+		<a href="<?php echo esc_url( SEB_Manual_Booking::url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add manually', 'simple-event-booking' ); ?></a>
 		<a href="<?php echo esc_url( SEB_Bookings_Export::url( self::current_filter_args() ) ); ?>" class="page-title-action"><?php esc_html_e( 'Download CSV', 'simple-event-booking' ); ?></a>
 		<p class="description"><?php esc_html_e( 'The CSV file has every booking that matches the filters below, on all pages.', 'simple-event-booking' ); ?></p>
 		<hr class="wp-header-end">
@@ -620,6 +629,7 @@ final class SEB_Bookings_Page {
 		}
 
 		$texts = array(
+			'added'       => __( 'The booking was added as confirmed. No email was sent to the customer.', 'simple-event-booking' ),
 			'approve'     => __( 'The booking was approved.', 'simple-event-booking' ),
 			'decline'     => __( 'The booking was declined.', 'simple-event-booking' ),
 			'cancel'      => __( 'The booking was cancelled.', 'simple-event-booking' ),
@@ -656,6 +666,13 @@ final class SEB_Bookings_Page {
 			SEB_Booking::detail_rows( $booking ),
 			array(
 				array( __( 'Received', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', (string) $booking['created_at'] ) ),
+				array(
+					__( 'Received through', 'simple-event-booking' ),
+					empty( $booking['created_by'] )
+						? __( 'Booking form', 'simple-event-booking' )
+						/* translators: %s: date and user, such as "January 5, 2027 10:00 by Staff". */
+						: sprintf( __( 'Added manually (%s)', 'simple-event-booking' ), self::by_whom( (int) $booking['created_by'], (string) $booking['created_at'] ) ),
+				),
 			)
 		);
 		if ( null !== $booking['approved_at'] ) {
