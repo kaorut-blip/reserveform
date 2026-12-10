@@ -191,17 +191,34 @@ final class SEB_Form_Fields {
 	}
 
 	/**
+	 * Fields staff fill in when they add a booking themselves: the fields of the booking form without
+	 * the consent checkbox, and only the name required.
+	 *
+	 * @return array<string, array<string, mixed>> Fields keyed by `key`.
+	 */
+	public static function get_staff_fields(): array {
+		$fields = self::get_visible_fields();
+		unset( $fields['agree'] );
+		foreach ( $fields as $key => $field ) {
+			$fields[ $key ]['required'] = 'name' === $key;
+		}
+
+		return $fields;
+	}
+
+	/**
 	 * Validates and sanitizes the answers of a customer.
 	 *
-	 * @param array<mixed> $answers Answers keyed by field key.
+	 * @param array<mixed>                             $answers Answers keyed by field key.
+	 * @param array<string, array<string, mixed>>|null $fields  Fields to check; the fields of the booking form if null.
 	 * @return array{values: array<string, string>, errors: array<string, string>} Both keyed by field key.
 	 *         A checked checkbox is '1'.
 	 */
-	public static function validate( array $answers ): array {
+	public static function validate( array $answers, ?array $fields = null ): array {
 		$values = array();
 		$errors = array();
 
-		foreach ( self::get_visible_fields() as $key => $field ) {
+		foreach ( $fields ?? self::get_visible_fields() as $key => $field ) {
 			$raw   = self::to_string( $answers[ $key ] ?? '' );
 			$value = 'textarea' === $field['type'] ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
 

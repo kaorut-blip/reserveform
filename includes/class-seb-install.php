@@ -198,6 +198,7 @@ final class SEB_Install {
 				approved_at datetime DEFAULT NULL,
 				updated_by bigint(20) unsigned DEFAULT NULL,
 				updated_at datetime DEFAULT NULL,
+				created_by bigint(20) unsigned DEFAULT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY booking_number (booking_number),
 				KEY slot (event_id,event_date,start_time),

@@ -97,3 +97,66 @@
 	color: #646970;
 	font-size: 12px;
 }
+
+/* Adding a booking manually. */
+
+.seb-add-picker {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 16px 0;
+}
+
+.seb-add-picker label {
+	font-weight: 600;
+}
+
+.seb-add-session {
+	display: inline-block;
+	margin: 4px 0;
+}
+
+.seb-add-session strong {
+	display: inline-block;
+	min-width: 3.5em;
+}
+
+.seb-status-session-available {
+	background: #d7f0dd;
+	color: #0f5221;
+}
+
+.seb-status-session-full,
+.seb-status-session-closed {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.seb-status-session-deadline {
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.seb-add-quantity {
+	margin: 0 0 6px;
+}
+
+.seb-add-quantity label {
+	display: inline-block;
+	min-width: 8em;
+}
+
+.seb-required {
+	color: #b32d2e;
+	font-weight: 400;
+}
+
+.seb-field-error {
+	color: #b32d2e;
+	margin: 4px 0 0;
+}
+
+.seb-add-warning {
+	max-width: 800px;
+}
