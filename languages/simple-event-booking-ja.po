@@ -493,24 +493,24 @@ msgstr "現在の状態では、この操作はできません。"
 msgid "Booking Status Calendar"
 msgstr "予約状況カレンダー"
 
-#: admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:110
+#: admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:117
 msgid "Month"
 msgstr "月"
 
-#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:112 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
+#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:119 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr "表示"
 
-#: admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:153 templates/calendar.php:16
+#: admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:163 templates/calendar.php:16
 msgid "&laquo; Previous month"
 msgstr "&laquo; 前の月"
 
-#: admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:154
+#: admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:164
 msgctxt "closures calendar month"
 msgid "F Y"
 msgstr "Y年n月"
 
-#: admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:155 templates/calendar.php:18
+#: admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:165 templates/calendar.php:18
 msgid "Next month &raquo;"
 msgstr "次の月 &raquo;"
 
@@ -566,119 +566,158 @@ msgctxt "session status"
 msgid "Not in schedule"
 msgstr "予定外"
 
-#: admin/class-seb-closures-page.php:55 admin/class-seb-closures-page.php:56 admin/class-seb-closures-page.php:101
+#: admin/class-seb-closures-page.php:61 admin/class-seb-closures-page.php:62 admin/class-seb-closures-page.php:108
 msgid "Closures"
 msgstr "休日設定"
 
-#: admin/class-seb-closures-page.php:108 admin/class-seb-closures-page.php:290
+#: admin/class-seb-closures-page.php:115 admin/class-seb-closures-page.php:300
 msgid "Target"
 msgstr "対象"
 
-#: admin/class-seb-closures-page.php:117
+#: admin/class-seb-closures-page.php:124
 msgid "Add or remove closures in bulk"
 msgstr "休日の一括登録・解除"
 
-#: admin/class-seb-closures-page.php:158
+#: admin/class-seb-closures-page.php:127
+msgid "Remove all upcoming closures"
+msgstr "今日以降の休日をすべて解除"
+
+#: admin/class-seb-closures-page.php:168
 msgid "Click a date to switch it between open and closed for the selected target."
 msgstr "日付をクリックすると、選んだ対象の休日をON/OFFできます。"
 
-#: admin/class-seb-closures-page.php:229 admin/class-seb-closures-page.php:240
+#: admin/class-seb-closures-page.php:239 admin/class-seb-closures-page.php:250
 msgid "Closed (all events)"
 msgstr "休日（全イベント）"
 
 #. translators: %d: number of events
-#: admin/class-seb-closures-page.php:232
+#: admin/class-seb-closures-page.php:242
 msgid "%d event closed"
 msgid_plural "%d events closed"
 msgstr[0] "%d件のイベントが休日"
 
-#: admin/class-seb-closures-page.php:243 public/class-seb-shortcodes.php:186
+#: admin/class-seb-closures-page.php:253 public/class-seb-shortcodes.php:186
 msgid "Closed"
 msgstr "休日"
 
-#: admin/class-seb-closures-page.php:294 admin/class-seb-schedule-meta-box.php:75
+#: admin/class-seb-closures-page.php:304 admin/class-seb-schedule-meta-box.php:75
 msgid "Period"
 msgstr "期間"
 
-#: admin/class-seb-closures-page.php:298 admin/class-seb-schedule-meta-box.php:138
+#: admin/class-seb-closures-page.php:308 admin/class-seb-schedule-meta-box.php:138
 msgid "To"
 msgstr "終了日"
 
-#: admin/class-seb-closures-page.php:299
+#: admin/class-seb-closures-page.php:309
 msgid "Up to 366 days."
 msgstr "最長366日です。"
 
-#: admin/class-seb-closures-page.php:303 admin/class-seb-closures-page.php:306 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
+#: admin/class-seb-closures-page.php:313 admin/class-seb-closures-page.php:316 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
 msgid "Days"
 msgstr "曜日"
 
-#: admin/class-seb-closures-page.php:311
+#: admin/class-seb-closures-page.php:321
 msgid "Leave all unchecked to apply to every day in the period. \"Holiday\" means the public holidays in the holiday list."
 msgstr "何も選ばない場合は、期間中の毎日が対象になります。「祝」は祝日一覧にある祝日です。"
 
-#: admin/class-seb-closures-page.php:315
+#: admin/class-seb-closures-page.php:325
 msgid "Reason (optional)"
 msgstr "理由（任意）"
 
-#: admin/class-seb-closures-page.php:319
+#: admin/class-seb-closures-page.php:329
 msgid "Action"
 msgstr "操作"
 
-#: admin/class-seb-closures-page.php:322
+#: admin/class-seb-closures-page.php:332
 msgid "Close these days"
 msgstr "これらの日を休日にする"
 
-#: admin/class-seb-closures-page.php:323
+#: admin/class-seb-closures-page.php:333
 msgid "Open these days (remove closures)"
 msgstr "これらの日の休日を解除する"
 
-#: admin/class-seb-closures-page.php:328
+#: admin/class-seb-closures-page.php:338
 msgid "Apply"
 msgstr "実行"
 
-#: admin/class-seb-closures-page.php:345
+#: admin/class-seb-closures-page.php:354 admin/class-seb-closures-page.php:408
 msgid "All events"
 msgstr "全イベント共通"
 
-#: admin/class-seb-closures-page.php:348
+#: admin/class-seb-closures-page.php:355
+msgid "Removes the closures for all events from today on. Closures of individual events, past closures and the public holiday list are kept."
+msgstr "全イベント共通の今日以降の休日を解除します。イベントごとの休日、過去の休日、祝日の一覧はそのまま残ります。"
+
+#: admin/class-seb-closures-page.php:358 admin/class-seb-closures-page.php:411
 msgid "(no title)"
 msgstr "（タイトルなし）"
 
+#: admin/class-seb-closures-page.php:359
+msgid "Removes the closures of this event from today on. Closures for all events, past closures and the public holiday list are kept."
+msgstr "このイベントの今日以降の休日を解除します。全イベント共通の休日、過去の休日、祝日の一覧はそのまま残ります。"
+
+#. translators: %s: target (all events or an event title)
+#: admin/class-seb-closures-page.php:366
+msgid "Target: %s"
+msgstr "対象：%s"
+
+#: admin/class-seb-closures-page.php:371
+msgid "There are no closures from today on."
+msgstr "今日以降の休日はありません。"
+
+#. translators: %d: number of closures
+#: admin/class-seb-closures-page.php:375
+msgid "Remove %d closure. Are you sure?"
+msgid_plural "Remove %d closures. Are you sure?"
+msgstr[0] "%d件の休日を解除します。よろしいですか？"
+
+#. translators: %d: number of closures
+#: admin/class-seb-closures-page.php:386
+msgid "Remove %d upcoming closure"
+msgid_plural "Remove all %d upcoming closures"
+msgstr[0] "今日以降の休日をすべて解除（%d件）"
+
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:370
+#: admin/class-seb-closures-page.php:433
 msgid "%s is now closed."
 msgstr "%sを休日にしました。"
 
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:375
+#: admin/class-seb-closures-page.php:438
 msgid "%s is now open."
 msgstr "%sの休日を解除しました。"
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:380
+#: admin/class-seb-closures-page.php:443
 msgid "Closed %d day."
 msgid_plural "Closed %d days."
 msgstr[0] "%d日を休日にしました。"
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:385
+#: admin/class-seb-closures-page.php:448
 msgid "Opened %d day."
 msgid_plural "Opened %d days."
 msgstr[0] "%d日の休日を解除しました。"
 
-#: admin/class-seb-closures-page.php:389
+#. translators: %d: number of closures
+#: admin/class-seb-closures-page.php:453
+msgid "Removed %d closure."
+msgid_plural "Removed %d closures."
+msgstr[0] "%d件の休日を解除しました。"
+
+#: admin/class-seb-closures-page.php:457
 msgid "Enter a valid period. The start date must not be after the end date."
 msgstr "正しい期間を入力してください。開始日を終了日より後にすることはできません。"
 
-#: admin/class-seb-closures-page.php:393
+#: admin/class-seb-closures-page.php:461
 msgid "The period can be up to 366 days."
 msgstr "期間は最長366日です。"
 
-#: admin/class-seb-closures-page.php:397
+#: admin/class-seb-closures-page.php:465
 msgid "The selected event was not found."
 msgstr "選んだイベントが見つかりません。"
 
-#: admin/class-seb-closures-page.php:442
+#: admin/class-seb-closures-page.php:523
 msgid "Sorry, you are not allowed to change closures."
 msgstr "休日を変更する権限がありません。"
 

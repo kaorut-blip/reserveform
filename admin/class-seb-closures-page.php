@@ -33,6 +33,11 @@ final class SEB_Closures_Page {
 	const BULK_ACTION = 'seb_bulk_closures';
 
 	/**
+	 * Form action (admin-post.php) and nonce action for removing all upcoming closures of a target.
+	 */
+	const CLEAR_ACTION = 'seb_clear_closures';
+
+	/**
 	 * Hooks the menu, form handlers and styles.
 	 *
 	 * @return void
@@ -41,6 +46,7 @@ final class SEB_Closures_Page {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_post_' . self::TOGGLE_ACTION, array( __CLASS__, 'handle_toggle' ) );
 		add_action( 'admin_post_' . self::BULK_ACTION, array( __CLASS__, 'handle_bulk' ) );
+		add_action( 'admin_post_' . self::CLEAR_ACTION, array( __CLASS__, 'handle_clear' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
 
@@ -61,7 +67,7 @@ final class SEB_Closures_Page {
 	}
 
 	/**
-	 * Loads the screen styles.
+	 * Loads the screen styles and the script that asks before removing all upcoming closures.
 	 *
 	 * @param string $hook_suffix Current admin page.
 	 * @return void
@@ -72,6 +78,7 @@ final class SEB_Closures_Page {
 		}
 
 		wp_enqueue_style( 'seb-closures', plugins_url( 'admin/css/seb-closures.css', SEB_PLUGIN_FILE ), array(), SEB_VERSION );
+		wp_enqueue_script( 'seb-closures', plugins_url( 'admin/js/seb-closures.js', SEB_PLUGIN_FILE ), array(), SEB_VERSION, true );
 	}
 
 	/**
@@ -116,6 +123,9 @@ final class SEB_Closures_Page {
 
 			<h2><?php esc_html_e( 'Add or remove closures in bulk', 'simple-event-booking' ); ?></h2>
 			<?php self::render_bulk_form( $target, $month, $events ); ?>
+
+			<h2><?php esc_html_e( 'Remove all upcoming closures', 'simple-event-booking' ); ?></h2>
+			<?php self::render_clear_form( $target, $month ); ?>
 		</div>
 		<?php
 	}
@@ -331,6 +341,59 @@ final class SEB_Closures_Page {
 	}
 
 	/**
+	 * Renders the form that removes every closure of the target from today on.
+	 *
+	 * @param int|null          $event_id Target shown on the screen, or null for all events.
+	 * @param DateTimeImmutable $month    Month shown (to return to it).
+	 * @return void
+	 */
+	public static function render_clear_form( ?int $event_id, DateTimeImmutable $month ) {
+		$count = SEB_Closures::count_from( wp_date( 'Y-m-d' ), $event_id );
+
+		if ( null === $event_id ) {
+			$name = __( 'All events', 'simple-event-booking' );
+			$note = __( 'Removes the closures for all events from today on. Closures of individual events, past closures and the public holiday list are kept.', 'simple-event-booking' );
+		} else {
+			$title = get_the_title( $event_id );
+			$name  = '' !== $title ? $title : __( '(no title)', 'simple-event-booking' );
+			$note  = __( 'Removes the closures of this event from today on. Closures for all events, past closures and the public holiday list are kept.', 'simple-event-booking' );
+		}
+		?>
+		<div class="seb-closures-clear">
+			<p>
+				<?php
+				/* translators: %s: target (all events or an event title) */
+				echo esc_html( sprintf( __( 'Target: %s', 'simple-event-booking' ), $name ) );
+				?>
+			</p>
+			<p class="description"><?php echo esc_html( $note ); ?></p>
+			<?php if ( 0 === $count ) : ?>
+				<p><?php esc_html_e( 'There are no closures from today on.', 'simple-event-booking' ); ?></p>
+			<?php else : ?>
+				<?php
+				/* translators: %d: number of closures */
+				$question = sprintf( _n( 'Remove %d closure. Are you sure?', 'Remove %d closures. Are you sure?', $count, 'simple-event-booking' ), $count );
+				?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-seb-confirm="<?php echo esc_attr( $question ); ?>">
+					<input type="hidden" name="action" value="<?php echo esc_attr( self::CLEAR_ACTION ); ?>">
+					<input type="hidden" name="target" value="<?php echo esc_attr( null === $event_id ? 'all' : (string) $event_id ); ?>">
+					<input type="hidden" name="month" value="<?php echo esc_attr( $month->format( 'Y-m' ) ); ?>">
+					<?php wp_nonce_field( self::CLEAR_ACTION ); ?>
+					<p class="submit">
+						<button type="submit" class="button">
+							<?php
+							/* translators: %d: number of closures */
+							echo esc_html( sprintf( _n( 'Remove %d upcoming closure', 'Remove all %d upcoming closures', $count, 'simple-event-booking' ), $count ) );
+							?>
+						</button>
+					</p>
+				</form>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Renders the target select (all events or one event).
 	 *
 	 * @param string    $id       Element ID.
@@ -385,6 +448,11 @@ final class SEB_Closures_Page {
 				$text = sprintf( _n( 'Opened %d day.', 'Opened %d days.', $count, 'simple-event-booking' ), $count );
 				$type = 'success';
 				break;
+			case 'cleared':
+				/* translators: %d: number of closures */
+				$text = sprintf( _n( 'Removed %d closure.', 'Removed %d closures.', $count, 'simple-event-booking' ), $count );
+				$type = 'success';
+				break;
 			case 'error_dates':
 				$text = __( 'Enter a valid period. The start date must not be after the end date.', 'simple-event-booking' );
 				$type = 'error';
@@ -427,6 +495,19 @@ final class SEB_Closures_Page {
 		self::verify_request( self::BULK_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
 		$args = self::process_bulk( wp_unslash( $_POST ) );
+		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
+		exit;
+	}
+
+	/**
+	 * Handles "Remove all upcoming closures": checks permission and nonce, removes, and returns to the calendar.
+	 *
+	 * @return void
+	 */
+	public static function handle_clear() {
+		self::verify_request( self::CLEAR_ACTION );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
+		$args = self::process_clear( wp_unslash( $_POST ) );
 		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
 		exit;
 	}
@@ -514,6 +595,31 @@ final class SEB_Closures_Page {
 		return $args + array(
 			'seb_message' => 'add' === $action ? 'bulk_added' : 'bulk_removed',
 			'seb_count'   => $result,
+		);
+	}
+
+	/**
+	 * Removes every closure of the target from today on, from (unslashed) form data.
+	 * Permission and nonce must already be checked.
+	 *
+	 * @param array<string, mixed> $request Form data: target, month.
+	 * @return array<string, string|int> Query arguments for the redirect.
+	 */
+	public static function process_clear( array $request ): array {
+		$target = SEB_Closures::parse_target( $request['target'] ?? 'all' );
+		$month  = self::parse_month( sanitize_text_field( (string) ( $request['month'] ?? '' ) ) );
+		$args   = array(
+			'target' => null === $target || false === $target ? 'all' : $target,
+			'month'  => $month->format( 'Y-m' ),
+		);
+
+		if ( false === $target ) {
+			return $args + array( 'seb_message' => 'error_target' );
+		}
+
+		return $args + array(
+			'seb_message' => 'cleared',
+			'seb_count'   => SEB_Closures::remove_from( wp_date( 'Y-m-d' ), $target ),
 		);
 	}
 
