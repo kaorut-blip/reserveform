@@ -434,6 +434,201 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Yesterday, today and tomorrow in the site's time zone.
+	 *
+	 * @return string[] Dates, Y-m-d.
+	 */
+	private function days_around_today(): array {
+		$today = new DateTimeImmutable( 'now', wp_timezone() );
+
+		return array(
+			$today->modify( '-1 day' )->format( 'Y-m-d' ),
+			$today->format( 'Y-m-d' ),
+			$today->modify( '+1 day' )->format( 'Y-m-d' ),
+		);
+	}
+
+	/**
+	 * Closes yesterday, today and tomorrow for all events, the event under test and another event.
+	 *
+	 * @return int The other event.
+	 */
+	private function add_closures_around_today(): int {
+		$other = $this->create_event();
+		foreach ( $this->days_around_today() as $date ) {
+			SEB_Closures::add( $date, null );
+			SEB_Closures::add( $date, $this->event_id );
+			SEB_Closures::add( $date, $other );
+		}
+
+		return $other;
+	}
+
+	/**
+	 * Only closures of exactly this target from today on are counted and removed.
+	 */
+	public function test_count_and_remove_from() {
+		$days      = $this->days_around_today();
+		$yesterday = $days[0];
+		$today     = $days[1];
+		$tomorrow  = $days[2];
+		$other     = $this->add_closures_around_today();
+
+		$this->assertSame( 2, SEB_Closures::count_from( $today, null ) );
+		$this->assertSame( 2, SEB_Closures::count_from( $today, $this->event_id ) );
+		$this->assertSame( 3, SEB_Closures::count_from( $yesterday, $other ) );
+
+		$this->assertSame( 2, SEB_Closures::remove_from( $today, null ) );
+		$this->assertSame( array( $yesterday ), $this->closed_dates( null, '2000-01-01', '2100-12-31' ) );
+		$this->assertSame( array( $yesterday, $today, $tomorrow ), $this->closed_dates( $this->event_id, '2000-01-01', '2100-12-31' ) );
+		$this->assertSame( 0, SEB_Closures::count_from( $today, null ) );
+		$this->assertSame( 0, SEB_Closures::remove_from( $today, null ) );
+
+		$this->assertSame( 2, SEB_Closures::remove_from( $today, $this->event_id ) );
+		$this->assertSame( array( $yesterday ), $this->closed_dates( $this->event_id, '2000-01-01', '2100-12-31' ) );
+		$this->assertSame( array( $yesterday, $today, $tomorrow ), $this->closed_dates( $other, '2000-01-01', '2100-12-31' ) );
+	}
+
+	/**
+	 * Removing all upcoming closures keeps the public holiday list.
+	 */
+	public function test_remove_from_keeps_holidays() {
+		$today = $this->days_around_today()[1];
+		$this->add_holiday( $today );
+		SEB_Closures::bulk( 'add', $today, $today, array( 8 ), null );
+
+		$this->assertSame( 1, SEB_Closures::remove_from( $today, null ) );
+		$this->assertSame( array( $today => 'Test holiday' ), SEB_Closures::get_holiday_names( $today, $today ) );
+	}
+
+	/**
+	 * The form removes the upcoming closures of the posted target and reports the count.
+	 */
+	public function test_process_clear() {
+		$yesterday = $this->days_around_today()[0];
+		$other     = $this->add_closures_around_today();
+
+		$args = SEB_Closures_Page::process_clear(
+			array(
+				'target' => 'all',
+				'month'  => '2027-01',
+			)
+		);
+		$this->assertSame( 'cleared', $args['seb_message'] );
+		$this->assertSame( 2, $args['seb_count'] );
+		$this->assertSame( 'all', $args['target'] );
+		$this->assertSame( '2027-01', $args['month'] );
+		$this->assertSame( array( $yesterday ), $this->closed_dates( null, '2000-01-01', '2100-12-31' ) );
+		$this->assertCount( 3, $this->closed_dates( $this->event_id, '2000-01-01', '2100-12-31' ) );
+
+		$args = SEB_Closures_Page::process_clear( array( 'target' => (string) $this->event_id ) );
+		$this->assertSame( 'cleared', $args['seb_message'] );
+		$this->assertSame( 2, $args['seb_count'] );
+		$this->assertSame( $this->event_id, $args['target'] );
+		$this->assertSame( array( $yesterday ), $this->closed_dates( $this->event_id, '2000-01-01', '2100-12-31' ) );
+		$this->assertCount( 3, $this->closed_dates( $other, '2000-01-01', '2100-12-31' ) );
+
+		$args = SEB_Closures_Page::process_clear( array( 'target' => (string) $this->event_id ) );
+		$this->assertSame( 0, $args['seb_count'] );
+
+		$args = SEB_Closures_Page::process_clear( array( 'target' => '999999' ) );
+		$this->assertSame( 'error_target', $args['seb_message'] );
+		$this->assertArrayNotHasKey( 'seb_count', $args );
+		$this->assertCount( 3, $this->closed_dates( $other, '2000-01-01', '2100-12-31' ) );
+	}
+
+	/**
+	 * Booking staff and requests without the right nonce cannot remove closures.
+	 */
+	public function test_handle_clear_requires_permission_and_nonce() {
+		$this->add_closures_around_today();
+		$form = array(
+			'action' => SEB_Closures_Page::CLEAR_ACTION,
+			'target' => 'all',
+		);
+
+		$_POST    = $form;
+		$_REQUEST = $form;
+
+		// A nonce for another action of the screen is not enough.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( SEB_Closures_Page::TOGGLE_ACTION );
+		try {
+			SEB_Closures_Page::handle_clear();
+			$this->fail( 'A nonce for another action must stop the request.' );
+		} catch ( WPDieException $e ) {
+			$this->assertSame( 3, SEB_Closures::count_from( '2000-01-01', null ) );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => SEB_Install::STAFF_ROLE ) ) );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( SEB_Closures_Page::CLEAR_ACTION );
+		try {
+			SEB_Closures_Page::handle_clear();
+			$this->fail( 'Booking staff must not remove closures.' );
+		} catch ( WPDieException $e ) {
+			$this->assertSame( 3, SEB_Closures::count_from( '2000-01-01', null ) );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( SEB_Closures_Page::CLEAR_ACTION );
+		SEB_Closures_Page::verify_request( SEB_Closures_Page::CLEAR_ACTION );
+		$this->assertTrue( true, 'An administrator with a valid nonce passes.' );
+	}
+
+	/**
+	 * The clear form shows the target, the count and the confirmation, or that nothing is left.
+	 */
+	public function test_render_clear_form() {
+		$this->add_closures_around_today();
+		$month = SEB_Schedule::parse_date( '2027-01-01' );
+
+		ob_start();
+		SEB_Closures_Page::render_clear_form( null, $month );
+		$all_view = ob_get_clean();
+
+		$this->assertStringContainsString( 'Target: All events', $all_view );
+		$this->assertStringContainsString( 'Remove all 2 upcoming closures', $all_view );
+		$this->assertStringContainsString( 'data-seb-confirm="Remove 2 closures. Are you sure?"', $all_view );
+		$this->assertStringContainsString( 'name="action" value="seb_clear_closures"', $all_view );
+		$this->assertStringContainsString( 'name="target" value="all"', $all_view );
+		$this->assertStringContainsString( 'name="month" value="2027-01"', $all_view );
+		$this->assertStringContainsString( 'name="_wpnonce"', $all_view );
+
+		ob_start();
+		SEB_Closures_Page::render_clear_form( $this->event_id, $month );
+		$event_view = ob_get_clean();
+
+		$this->assertStringContainsString( 'Target: Test tour', $event_view );
+		$this->assertStringContainsString( 'name="target" value="' . $this->event_id . '"', $event_view );
+
+		SEB_Closures::remove_from( '2000-01-01', null );
+		ob_start();
+		SEB_Closures_Page::render_clear_form( null, $month );
+		$empty_view = ob_get_clean();
+
+		$this->assertStringContainsString( 'There are no closures from today on.', $empty_view );
+		$this->assertStringNotContainsString( 'seb_clear_closures', $empty_view );
+	}
+
+	/**
+	 * The screen reports how many closures were removed.
+	 */
+	public function test_render_page_cleared_message() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET = array(
+			'seb_message' => 'cleared',
+			'seb_count'   => '3',
+		);
+
+		ob_start();
+		SEB_Closures_Page::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'Removed 3 closures.', $html );
+		$this->assertStringContainsString( 'Remove all upcoming closures', $html );
+	}
+
+	/**
 	 * Invalid months fall back to the current month.
 	 */
 	public function test_parse_month() {

@@ -210,6 +210,54 @@ final class SEB_Closures {
 	}
 
 	/**
+	 * Number of closures for exactly this target on or after a date.
+	 *
+	 * @param string   $from     First date, Y-m-d.
+	 * @param int|null $event_id Event, or null for the all-events closures.
+	 * @return int
+	 */
+	public static function count_from( string $from, ?int $event_id ): int {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'closures' );
+
+		if ( null === $event_id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+			$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE closure_date >= %s AND event_id IS NULL', $table, $from ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+			$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE closure_date >= %s AND event_id = %d', $table, $from, $event_id ) );
+		}
+
+		return (int) $count;
+	}
+
+	/**
+	 * Removes every closure for exactly this target on or after a date.
+	 *
+	 * Closures of other targets (all events, or other events) are kept.
+	 *
+	 * @param string   $from     First date, Y-m-d.
+	 * @param int|null $event_id Event, or null for the all-events closures.
+	 * @return int Number of closures removed.
+	 */
+	public static function remove_from( string $from, ?int $event_id ): int {
+		global $wpdb;
+
+		$table = SEB_Install::table_name( 'closures' );
+
+		if ( null === $event_id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+			$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE closure_date >= %s AND event_id IS NULL', $table, $from ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+			$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE closure_date >= %s AND event_id = %d', $table, $from, $event_id ) );
+		}
+
+		return max( 0, (int) $deleted );
+	}
+
+	/**
 	 * Parses a target from a form: "all" (or empty) → null, an event ID → int, anything else → false.
 	 *
 	 * @param mixed $value Raw value.
