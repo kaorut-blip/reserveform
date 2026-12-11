@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Simple Event Booking
  * Description:       Event booking calendar with multiple start times, closures and staff approval.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * License:           GPL-2.0-or-later
@@ -42,7 +42,7 @@ if ( array() !== $seb_conflicts ) {
 	return;
 }
 
-define( 'SEB_VERSION', '0.1.0' );
+define( 'SEB_VERSION', '0.1.1' );
 define( 'SEB_DB_VERSION', '1.5.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
