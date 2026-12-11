@@ -85,7 +85,7 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 	 * @param string $time Date and time.
 	 * @return DateTimeImmutable
 	 */
-	private function at( string $time ): DateTimeImmutable {
+	private function site_time( string $time ): DateTimeImmutable {
 		return new DateTimeImmutable( $time, wp_timezone() );
 	}
 
@@ -133,13 +133,13 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 	 * The last date is the same day N months later, or the end of a shorter month.
 	 */
 	public function test_last_date() {
-		$this->assertNull( SEB_Booking_Window::last_date( 0, $this->at( '2026-12-11 09:00' ) ) );
-		$this->assertSame( '2027-03-11', SEB_Booking_Window::last_date( 3, $this->at( '2026-12-11 09:00' ) ) );
-		$this->assertSame( '2027-02-28', SEB_Booking_Window::last_date( 3, $this->at( '2026-11-30 09:00' ) ) );
-		$this->assertSame( '2028-02-29', SEB_Booking_Window::last_date( 3, $this->at( '2027-11-30 09:00' ) ) );
-		$this->assertSame( '2027-01-31', SEB_Booking_Window::last_date( 1, $this->at( '2026-12-31 00:00' ) ) );
-		$this->assertSame( '2027-12-11', SEB_Booking_Window::last_date( 12, $this->at( '2026-12-11 23:59' ) ) );
-		$this->assertSame( '2027-12-11', SEB_Booking_Window::last_date( 20, $this->at( '2026-12-11 09:00' ) ), 'At most 12 months.' );
+		$this->assertNull( SEB_Booking_Window::last_date( 0, $this->site_time( '2026-12-11 09:00' ) ) );
+		$this->assertSame( '2027-03-11', SEB_Booking_Window::last_date( 3, $this->site_time( '2026-12-11 09:00' ) ) );
+		$this->assertSame( '2027-02-28', SEB_Booking_Window::last_date( 3, $this->site_time( '2026-11-30 09:00' ) ) );
+		$this->assertSame( '2028-02-29', SEB_Booking_Window::last_date( 3, $this->site_time( '2027-11-30 09:00' ) ) );
+		$this->assertSame( '2027-01-31', SEB_Booking_Window::last_date( 1, $this->site_time( '2026-12-31 00:00' ) ) );
+		$this->assertSame( '2027-12-11', SEB_Booking_Window::last_date( 12, $this->site_time( '2026-12-11 23:59' ) ) );
+		$this->assertSame( '2027-12-11', SEB_Booking_Window::last_date( 20, $this->site_time( '2026-12-11 09:00' ) ), 'At most 12 months.' );
 		// The date of the site time zone counts, not UTC.
 		$this->assertSame( '2027-03-11', SEB_Booking_Window::last_date( 3, new DateTimeImmutable( '2026-12-10 16:00', new DateTimeZone( 'UTC' ) ) ) );
 	}
@@ -180,7 +180,7 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 	 * Sessions after the last date are "outside"; a closed day stays "closed".
 	 */
 	public function test_sessions_after_the_period() {
-		$now = $this->at( '2027-01-05 10:00' );
+		$now = $this->site_time( '2027-01-05 10:00' );
 		SEB_Booking_Window::save( null, 1 );
 		SEB_Closures::add( '2027-02-07', null );
 
@@ -195,7 +195,7 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 		);
 
 		// The next day, one more day opens.
-		$this->assertSame( SEB_Schedule::STATUS_AVAILABLE, $this->statuses( '2027-02-06', '2027-02-06', $this->at( '2027-01-06 00:00' ) )['2027-02-06'] );
+		$this->assertSame( SEB_Schedule::STATUS_AVAILABLE, $this->statuses( '2027-02-06', '2027-02-06', $this->site_time( '2027-01-06 00:00' ) )['2027-02-06'] );
 
 		// The event's own "no limit" wins over the window of all events.
 		SEB_Booking_Window::save( $this->event_id, 0 );
@@ -206,7 +206,7 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 	 * Customers cannot book after the period; staff get a warning.
 	 */
 	public function test_booking_after_the_period() {
-		$now = $this->at( '2027-01-05 10:00' );
+		$now = $this->site_time( '2027-01-05 10:00' );
 		SEB_Booking_Window::save( null, 1 );
 
 		$this->assertIsArray( SEB_Booking::check( $this->input( '2027-02-05' ), $now ) );
@@ -225,7 +225,7 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 	 * The booking calendar leaves out sessions after the period and stops at its month.
 	 */
 	public function test_booking_calendar() {
-		$now = $this->at( '2027-01-05 10:00' );
+		$now = $this->site_time( '2027-01-05 10:00' );
 		SEB_Booking_Window::save( null, 1 );
 
 		$february = SEB_Rest::build_month( array( $this->event_id ), SEB_Schedule::parse_date( '2027-02-01' ), $now );
