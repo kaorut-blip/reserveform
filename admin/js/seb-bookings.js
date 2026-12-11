@@ -1,5 +1,7 @@
 /**
- * Bookings list: asks before approving bookings in bulk, because emails are sent at once.
+ * Bookings list: asks before approving bookings in bulk, because emails are sent at once, and
+ * before deleting bookings, which cannot be undone.
+ * Booking details: asks before deleting the booking.
  * "Add a booking": shows the sessions of the day as soon as the event or the date is changed.
  */
 ( function () {
@@ -17,16 +19,19 @@
 	} );
 
 	document.querySelectorAll( '[data-seb-bulk-confirm]' ).forEach( ( form ) => {
-		const text = JSON.parse( form.dataset.sebBulkConfirm );
+		// Questions keyed by the bulk action.
+		const texts = JSON.parse( form.dataset.sebBulkConfirm );
 
 		form.addEventListener( 'submit', ( event ) => {
 			// The list has a bulk action menu above (action) and below (action2) the table.
 			const button = event.submitter;
 			const name = button && 'doaction2' === button.id ? 'action2' : 'action';
 			const select = form.querySelector( 'select[name="' + name + '"]' );
-			if ( ! button || ! [ 'doaction', 'doaction2' ].includes( button.id ) || ! select || select.value !== text.action ) {
+			if ( ! button || ! [ 'doaction', 'doaction2' ].includes( button.id ) || ! select || ! Object.prototype.hasOwnProperty.call( texts, select.value ) ) {
 				return;
 			}
+
+			const text = texts[ select.value ];
 
 			const count = form.querySelectorAll( 'input[name="booking[]"]:checked' ).length;
 			if ( 0 === count ) {
@@ -37,6 +42,14 @@
 
 			const question = ( 1 === count ? text.one : text.many ).replace( '%d', String( count ) );
 			if ( ! window.confirm( question ) ) {
+				event.preventDefault();
+			}
+		} );
+	} );
+
+	document.querySelectorAll( 'form[data-seb-confirm]' ).forEach( ( form ) => {
+		form.addEventListener( 'submit', ( event ) => {
+			if ( ! window.confirm( form.dataset.sebConfirm ) ) {
 				event.preventDefault();
 			}
 		} );

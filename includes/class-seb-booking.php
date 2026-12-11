@@ -503,6 +503,29 @@ final class SEB_Booking {
 	}
 
 	/**
+	 * Deletes a booking and its mail log for good. No email is sent.
+	 *
+	 * Bookings of any status can be deleted; a pending or confirmed booking frees its seats.
+	 *
+	 * @param int $id Booking ID.
+	 * @return bool True if the booking was deleted, false if there was no such booking.
+	 */
+	public static function delete( int $id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		$deleted = $wpdb->delete( SEB_Install::table_name( 'bookings' ), array( 'id' => $id ), array( '%d' ) );
+		if ( ! $deleted ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		$wpdb->delete( SEB_Install::table_name( 'mail_log' ), array( 'booking_id' => $id ), array( '%d' ) );
+
+		return true;
+	}
+
+	/**
 	 * Converts a row of the bookings table as get() returns it.
 	 *
 	 * @param array<string, mixed> $row Table row.
