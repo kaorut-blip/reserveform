@@ -348,6 +348,7 @@ class SEB_Mailer_Test extends WP_UnitTestCase {
 				),
 				'notify'   => null,
 				'pending'  => null,
+				'changed'  => null,
 				'reminder' => null,
 			),
 			$result['templates']

@@ -160,3 +160,19 @@
 .seb-add-warning {
 	max-width: 800px;
 }
+
+.seb-add-session-note {
+	margin-left: 6px;
+	color: #50575e;
+}
+
+/* Changing a booking. */
+
+.seb-edit-changes {
+	max-width: 800px;
+	margin-bottom: 16px;
+}
+
+.seb-edit-changes th[scope="row"] {
+	width: 25%;
+}

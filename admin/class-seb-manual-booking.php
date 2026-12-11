@@ -99,15 +99,7 @@ final class SEB_Manual_Booking {
 	 *                                        error (shown by render()).
 	 */
 	public static function process( array $post ): ?array {
-		$input = array(
-			'event'      => absint( $post['seb_event'] ?? 0 ),
-			'date'       => sanitize_text_field( is_scalar( $post['seb_date'] ?? '' ) ? (string) ( $post['seb_date'] ?? '' ) : '' ),
-			'time'       => sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' ),
-			// Numbers are checked by SEB_Booking, answers are sanitized by SEB_Form_Fields::validate().
-			'quantities' => is_array( $post['seb_quantities'] ?? null ) ? $post['seb_quantities'] : array(),
-			'fields'     => is_array( $post['seb_fields'] ?? null ) ? $post['seb_fields'] : array(),
-		);
-
+		$input  = self::read_input( $post );
 		$result = SEB_Booking::create_manual( $input, get_current_user_id(), ! empty( $post['seb_confirm_warning'] ) );
 		if ( is_wp_error( $result ) ) {
 			self::$error = $result;
@@ -191,12 +183,14 @@ final class SEB_Manual_Booking {
 	 * Renders the choice of the event and the date. Changing either one shows the sessions of the day
 	 * (the script submits the form; the button does the same without the script).
 	 *
-	 * @param int[]  $events   Events to choose from.
-	 * @param int    $event_id Chosen event.
-	 * @param string $date     Chosen date.
+	 * @param int[]                     $events   Events to choose from.
+	 * @param int                       $event_id Chosen event.
+	 * @param string                    $date     Chosen date.
+	 * @param array<string, string|int> $args     Query arguments of the screen (view, and the booking ID
+	 *                                            when a booking is changed).
 	 * @return void
 	 */
-	private static function render_picker( array $events, int $event_id, string $date ) {
+	public static function render_picker( array $events, int $event_id, string $date, array $args = array( 'view' => self::VIEW ) ) {
 		$in_events_menu = SEB_Bookings_Page::in_events_menu();
 		?>
 		<form method="get" action="<?php echo esc_url( admin_url( $in_events_menu ? 'edit.php' : 'admin.php' ) ); ?>" class="seb-add-picker" data-seb-auto-submit>
@@ -204,7 +198,9 @@ final class SEB_Manual_Booking {
 				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
 			<?php endif; ?>
 			<input type="hidden" name="page" value="<?php echo esc_attr( SEB_Bookings_Page::SLUG ); ?>">
-			<input type="hidden" name="view" value="<?php echo esc_attr( self::VIEW ); ?>">
+			<?php foreach ( $args as $name => $value ) : ?>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
+			<?php endforeach; ?>
 			<label for="seb-add-event"><?php esc_html_e( 'Event', 'simple-event-booking' ); ?></label>
 			<select id="seb-add-event" name="event">
 				<?php foreach ( $events as $id ) : ?>
@@ -227,17 +223,13 @@ final class SEB_Manual_Booking {
 	 * @return void
 	 */
 	private static function render_form( int $event_id, string $date, array $sessions ) {
-		$errors     = self::$error ? (array) ( self::$error->get_error_data()['fields'] ?? array() ) : array();
-		$quantities = (array) ( self::$input['quantities'] ?? array() );
-		$answers    = (array) ( self::$input['fields'] ?? array() );
-		$labels     = SEB_Calendar_Page::status_labels();
-		$time       = (string) ( self::$input['time'] ?? '' );
+		$errors = self::$error ? (array) ( self::$error->get_error_data()['fields'] ?? array() ) : array();
+		$time   = (string) ( self::$input['time'] ?? '' );
 		if ( '' === $time ) {
 			$open = wp_list_filter( $sessions, array( 'status' => SEB_Schedule::STATUS_AVAILABLE ) );
 			$time = (string) ( array() === $open ? '' : reset( $open )['time'] );
 		}
-		$required = ' <span class="seb-required">' . esc_html__( '(required)', 'simple-event-booking' ) . '</span>';
-		$action   = self::url(
+		$action = self::url(
 			array(
 				'event' => $event_id,
 				'date'  => $date,
@@ -248,74 +240,137 @@ final class SEB_Manual_Booking {
 			<?php wp_nonce_field( self::NONCE_ACTION ); ?>
 			<input type="hidden" name="seb_event" value="<?php echo esc_attr( (string) $event_id ); ?>">
 			<input type="hidden" name="seb_date" value="<?php echo esc_attr( $date ); ?>">
-			<table class="form-table" role="presentation">
-				<tbody>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Session', 'simple-event-booking' ) . wp_kses_post( $required ); ?></th>
-						<td>
-							<fieldset>
-								<legend class="screen-reader-text"><?php esc_html_e( 'Session', 'simple-event-booking' ); ?></legend>
-								<?php foreach ( $sessions as $session ) : ?>
-									<label class="seb-add-session">
-										<input type="radio" name="seb_time" value="<?php echo esc_attr( $session['time'] ); ?>" <?php checked( $session['time'], $time ); ?>>
-										<strong><?php echo esc_html( $session['time'] ); ?></strong>
+			<?php
+			self::render_fields(
+				$event_id,
+				$sessions,
+				$time,
+				(array) ( self::$input['quantities'] ?? array() ),
+				(array) ( self::$input['fields'] ?? array() ),
+				$errors
+			);
+			if ( null !== self::$error && 'seb_warning' === self::$error->get_error_code() ) {
+				self::render_warning( self::$error->get_error_message() );
+			}
+			submit_button( __( 'Save as confirmed', 'simple-event-booking' ) );
+			?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Renders the table of the session, the people and the answers.
+	 *
+	 * @param int                              $event_id   Event.
+	 * @param array<int, array<string, mixed>> $sessions   Sessions to choose from. A session may have a
+	 *                                                     `note` shown after it.
+	 * @param string                           $time       Chosen start time.
+	 * @param array<mixed>                     $quantities People keyed by category key.
+	 * @param array<mixed>                     $answers    Answers keyed by field key.
+	 * @param array<string, string>            $errors     Errors keyed by field key.
+	 * @return void
+	 */
+	public static function render_fields( int $event_id, array $sessions, string $time, array $quantities, array $answers, array $errors ) {
+		$labels   = SEB_Calendar_Page::status_labels();
+		$required = ' <span class="seb-required">' . esc_html__( '(required)', 'simple-event-booking' ) . '</span>';
+		?>
+		<table class="form-table" role="presentation">
+			<tbody>
+				<tr>
+					<th scope="row"><?php echo esc_html__( 'Session', 'simple-event-booking' ) . wp_kses_post( $required ); ?></th>
+					<td>
+						<fieldset>
+							<legend class="screen-reader-text"><?php esc_html_e( 'Session', 'simple-event-booking' ); ?></legend>
+							<?php foreach ( $sessions as $session ) : ?>
+								<label class="seb-add-session">
+									<input type="radio" name="seb_time" value="<?php echo esc_attr( $session['time'] ); ?>" <?php checked( $session['time'], $time ); ?>>
+									<strong><?php echo esc_html( $session['time'] ); ?></strong>
+									<?php if ( isset( $session['capacity'] ) ) : ?>
 										<?php
 										/* translators: 1: seats left, 2: capacity. */
 										echo esc_html( sprintf( __( '%1$d of %2$d seats left', 'simple-event-booking' ), $session['remaining'], $session['capacity'] ) );
 										?>
 										<?php echo wp_kses_post( sprintf( '<span class="seb-status seb-status-session-%1$s">%2$s</span>', esc_attr( $session['status'] ), esc_html( $labels[ $session['status'] ] ?? $session['status'] ) ) ); ?>
-									</label><br>
-								<?php endforeach; ?>
-							</fieldset>
-							<?php self::render_field_error( $errors, 'time' ); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Number of people', 'simple-event-booking' ) . wp_kses_post( $required ); ?></th>
-						<td>
-							<?php foreach ( SEB_Event_Type::get_settings( $event_id )['categories'] as $category ) : ?>
-								<?php $field_id = 'seb-add-quantity-' . $category['key']; ?>
-								<p class="seb-add-quantity">
-									<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $category['label'] ); ?></label>
-									<input type="number" id="<?php echo esc_attr( $field_id ); ?>" name="seb_quantities[<?php echo esc_attr( $category['key'] ); ?>]" value="<?php echo esc_attr( is_scalar( $quantities[ $category['key'] ] ?? '' ) ? (string) ( $quantities[ $category['key'] ] ?? '' ) : '' ); ?>" min="0" max="<?php echo esc_attr( (string) SEB_Booking::MAX_QUANTITY ); ?>" class="small-text">
-									<?php if ( ! $category['counts'] ) : ?>
-										<span class="description"><?php esc_html_e( '(not counted toward capacity)', 'simple-event-booking' ); ?></span>
 									<?php endif; ?>
-								</p>
+									<?php if ( ! empty( $session['note'] ) ) : ?>
+										<em class="seb-add-session-note"><?php echo esc_html( $session['note'] ); ?></em>
+									<?php endif; ?>
+								</label><br>
 							<?php endforeach; ?>
-							<?php self::render_field_error( $errors, 'quantities' ); ?>
+						</fieldset>
+						<?php self::render_field_error( $errors, 'time' ); ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php echo esc_html__( 'Number of people', 'simple-event-booking' ) . wp_kses_post( $required ); ?></th>
+					<td>
+						<?php foreach ( SEB_Event_Type::get_settings( $event_id )['categories'] as $category ) : ?>
+							<?php $field_id = 'seb-add-quantity-' . $category['key']; ?>
+							<p class="seb-add-quantity">
+								<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $category['label'] ); ?></label>
+								<input type="number" id="<?php echo esc_attr( $field_id ); ?>" name="seb_quantities[<?php echo esc_attr( $category['key'] ); ?>]" value="<?php echo esc_attr( is_scalar( $quantities[ $category['key'] ] ?? '' ) ? (string) ( $quantities[ $category['key'] ] ?? '' ) : '' ); ?>" min="0" max="<?php echo esc_attr( (string) SEB_Booking::MAX_QUANTITY ); ?>" class="small-text">
+								<?php if ( ! $category['counts'] ) : ?>
+									<span class="description"><?php esc_html_e( '(not counted toward capacity)', 'simple-event-booking' ); ?></span>
+								<?php endif; ?>
+							</p>
+						<?php endforeach; ?>
+						<?php self::render_field_error( $errors, 'quantities' ); ?>
+					</td>
+				</tr>
+				<?php foreach ( SEB_Form_Fields::get_staff_fields() as $key => $field ) : ?>
+					<?php
+					$field_id = 'seb-add-field-' . $key;
+					$value    = is_scalar( $answers[ $key ] ?? '' ) ? (string) ( $answers[ $key ] ?? '' ) : '';
+					?>
+					<tr>
+						<th scope="row">
+							<?php if ( 'checkbox' === $field['type'] ) : ?>
+								<?php echo esc_html( $field['label'] ); ?>
+							<?php else : ?>
+								<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $field['label'] ) . ( $field['required'] ? wp_kses_post( $required ) : '' ); ?></label>
+							<?php endif; ?>
+						</th>
+						<td>
+							<?php self::render_input( $field, $field_id, 'seb_fields[' . $key . ']', $value ); ?>
+							<?php self::render_field_error( $errors, $key ); ?>
 						</td>
 					</tr>
-					<?php foreach ( SEB_Form_Fields::get_staff_fields() as $key => $field ) : ?>
-						<?php
-						$field_id = 'seb-add-field-' . $key;
-						$value    = is_scalar( $answers[ $key ] ?? '' ) ? (string) ( $answers[ $key ] ?? '' ) : '';
-						?>
-						<tr>
-							<th scope="row">
-								<?php if ( 'checkbox' === $field['type'] ) : ?>
-									<?php echo esc_html( $field['label'] ); ?>
-								<?php else : ?>
-									<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $field['label'] ) . ( $field['required'] ? wp_kses_post( $required ) : '' ); ?></label>
-								<?php endif; ?>
-							</th>
-							<td>
-								<?php self::render_input( $field, $field_id, 'seb_fields[' . $key . ']', $value ); ?>
-								<?php self::render_field_error( $errors, $key ); ?>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-			<?php if ( null !== self::$error && 'seb_warning' === self::$error->get_error_code() ) : ?>
-				<div class="notice notice-warning inline seb-add-warning">
-					<p><?php echo esc_html( self::$error->get_error_message() ); ?></p>
-					<p><label><input type="checkbox" name="seb_confirm_warning" value="1"> <?php esc_html_e( 'I checked the warning. Save the booking anyway.', 'simple-event-booking' ); ?></label></p>
-				</div>
-			<?php endif; ?>
-			<?php submit_button( __( 'Save as confirmed', 'simple-event-booking' ) ); ?>
-		</form>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
 		<?php
+	}
+
+	/**
+	 * Renders a warning with the checkbox that confirms it.
+	 *
+	 * @param string $message Warning.
+	 * @return void
+	 */
+	public static function render_warning( string $message ) {
+		?>
+		<div class="notice notice-warning inline seb-add-warning">
+			<p><?php echo esc_html( $message ); ?></p>
+			<p><label><input type="checkbox" name="seb_confirm_warning" value="1"> <?php esc_html_e( 'I checked the warning. Save the booking anyway.', 'simple-event-booking' ); ?></label></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Reads the session, people and answers from the submitted form.
+	 *
+	 * @param array<mixed> $post Unslashed form data.
+	 * @return array<string, mixed> Input for SEB_Booking.
+	 */
+	public static function read_input( array $post ): array {
+		return array(
+			'event'      => absint( $post['seb_event'] ?? 0 ),
+			'date'       => sanitize_text_field( is_scalar( $post['seb_date'] ?? '' ) ? (string) ( $post['seb_date'] ?? '' ) : '' ),
+			'time'       => sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' ),
+			// Numbers are checked by SEB_Booking, answers are sanitized by SEB_Form_Fields::validate().
+			'quantities' => is_array( $post['seb_quantities'] ?? null ) ? $post['seb_quantities'] : array(),
+			'fields'     => is_array( $post['seb_fields'] ?? null ) ? $post['seb_fields'] : array(),
+		);
 	}
 
 	/**
@@ -356,7 +411,7 @@ final class SEB_Manual_Booking {
 	 * @param string                $key    Field key.
 	 * @return void
 	 */
-	private static function render_field_error( array $errors, string $key ) {
+	public static function render_field_error( array $errors, string $key ) {
 		if ( isset( $errors[ $key ] ) ) {
 			printf( '<p class="seb-field-error">%s</p>', esc_html( $errors[ $key ] ) );
 		}

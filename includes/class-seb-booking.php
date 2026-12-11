@@ -44,6 +44,11 @@ final class SEB_Booking {
 	);
 
 	/**
+	 * Statuses in which staff can change the details of a booking.
+	 */
+	const EDITABLE = array( 'pending', 'approved' );
+
+	/**
 	 * Characters used in booking numbers (without look-alikes such as 0 and O).
 	 */
 	const NUMBER_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -185,6 +190,296 @@ final class SEB_Booking {
 		}
 
 		return implode( ' ', $warnings );
+	}
+
+	/**
+	 * Whether staff can change the details of a booking in this status.
+	 *
+	 * @param string $status Status.
+	 * @return bool
+	 */
+	public static function can_edit( string $status ): bool {
+		return in_array( $status, self::EDITABLE, true );
+	}
+
+	/**
+	 * A fingerprint of a saved booking. The edit screen sends it back, so a change made by someone
+	 * else in the meantime is noticed.
+	 *
+	 * @param array<string, mixed> $booking Booking from get().
+	 * @return string
+	 */
+	public static function version( array $booking ): string {
+		return md5( (string) wp_json_encode( $booking ) );
+	}
+
+	/**
+	 * Checks a change of a booking without saving it.
+	 *
+	 * @param array<string, mixed>   $current Booking from get().
+	 * @param array<string, mixed>   $input   Input (see class description).
+	 * @param DateTimeImmutable|null $now     Current time (for tests).
+	 * @return array{after: array<string, mixed>, warning: string, rescheduled: bool}|WP_Error The booking
+	 *         as it would be after the change, and why staff should think twice.
+	 */
+	public static function prepare_edit( array $current, array $input, ?DateTimeImmutable $now = null ) {
+		if ( ! self::can_edit( (string) $current['status'] ) ) {
+			return self::error( 'status', __( 'Only pending and confirmed bookings can be changed.', 'simple-event-booking' ), 409 );
+		}
+
+		$booking = self::validate( $input, true, (int) $current['event_id'] );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		return self::check_edit( $current, $booking, $now );
+	}
+
+	/**
+	 * Saves a change of a booking made by staff, such as a new date asked for by phone.
+	 *
+	 * Like adding a booking manually, only the session, the people and the name are required, and a
+	 * closed day, a passed deadline or too few seats only stop the saving until the staff member
+	 * confirms it. Changing only other details (or fewer people) gives no warning. The change is saved
+	 * only if nobody changed the booking since the screen was opened ($version). No email is sent here.
+	 *
+	 * @param int                    $id        Booking ID.
+	 * @param array<string, mixed>   $input     Input (see class description).
+	 * @param string                 $version   version() of the booking when the screen was opened.
+	 * @param int                    $user_id   Staff member who changes the booking.
+	 * @param bool                   $confirmed Whether the staff member confirmed the warning.
+	 * @param DateTimeImmutable|null $now       Current time (for tests).
+	 * @return array{rescheduled: bool}|WP_Error The error `seb_warning` asks for the confirmation;
+	 *                                           `seb_changed` means someone else changed it first.
+	 */
+	public static function update( int $id, array $input, string $version, int $user_id, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
+		global $wpdb;
+
+		$current = self::get( $id );
+		if ( null === $current ) {
+			return self::error( 'not_found', __( 'This booking was not found.', 'simple-event-booking' ), 404 );
+		}
+		if ( ! self::can_edit( (string) $current['status'] ) ) {
+			return self::error( 'status', __( 'Only pending and confirmed bookings can be changed.', 'simple-event-booking' ), 409 );
+		}
+
+		$booking = self::validate( $input, true, (int) $current['event_id'] );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		$lock = self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) );
+		if ( 1 !== (int) $locked ) {
+			return self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+		}
+
+		try {
+			// Read again while the session is locked: the seats are counted from here on.
+			$current = self::get( $id );
+			$checked = null === $current || self::version( $current ) !== $version ? self::conflict() : self::check_edit( $current, $booking, $now );
+			if ( ! is_wp_error( $checked ) && '' !== $checked['warning'] && ! $confirmed ) {
+				$checked = self::error( 'warning', $checked['warning'], 409 );
+			}
+			if ( ! is_wp_error( $checked ) ) {
+				$checked = self::save_edit( $current, $checked, $user_id, $now );
+			}
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+
+		if ( is_wp_error( $checked ) ) {
+			return $checked;
+		}
+
+		/**
+		 * Runs after staff changed the details of a booking, outside the lock.
+		 *
+		 * @param int $id Booking ID.
+		 */
+		do_action( 'seb_booking_changed', $id );
+
+		return $checked;
+	}
+
+	/**
+	 * What changed: label, value before and value after, in the order of the details table.
+	 *
+	 * @param array<string, mixed> $before Booking from get().
+	 * @param array<string, mixed> $after  The same booking after the change (see prepare_edit()).
+	 * @return array<int, array{0: string, 1: string, 2: string}>
+	 */
+	public static function changes( array $before, array $after ): array {
+		$old = array_column( self::detail_rows( $before ), 1, 0 );
+		$new = array_column( self::detail_rows( $after ), 1, 0 );
+		$out = array();
+
+		foreach ( array_unique( array_merge( array_keys( $new ), array_keys( $old ) ) ) as $label ) {
+			$was  = $old[ $label ] ?? '';
+			$will = $new[ $label ] ?? '';
+			if ( $was !== $will ) {
+				$out[] = array( (string) $label, $was, $will );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Checks the session of a change and builds the booking as it would be after it.
+	 *
+	 * @param array<string, mixed>   $current Booking from get().
+	 * @param array<string, mixed>   $booking Validated input.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return array{after: array<string, mixed>, warning: string, rescheduled: bool}|WP_Error
+	 */
+	private static function check_edit( array $current, array $booking, ?DateTimeImmutable $now ) {
+		$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+		$warning = '';
+
+		$rescheduled = (int) $current['event_id'] !== $booking['event_id']
+			|| (string) $current['event_date'] !== $booking['event_date']
+			|| (string) $current['start_time'] !== $booking['start_time'];
+
+		if ( $rescheduled ) {
+			if ( null === $session ) {
+				return self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
+			}
+			$warning = self::manual_warning( $session, $booking['counted_people'] );
+		} elseif ( null !== $session && $booking['counted_people'] > (int) $current['counted_people'] ) {
+			// The seats of this booking are free for itself.
+			$session['remaining'] += (int) $current['counted_people'];
+
+			$warning = self::manual_warning( $session, $booking['counted_people'] );
+		}
+
+		return array(
+			'after'       => self::apply_edit( $current, $booking ),
+			'warning'     => $warning,
+			'rescheduled' => $rescheduled,
+		);
+	}
+
+	/**
+	 * The booking with the new session, people and answers. Answers that were not asked (the consent
+	 * checkbox, hidden or deleted fields) are kept.
+	 *
+	 * @param array<string, mixed> $current Booking from get().
+	 * @param array<string, mixed> $booking Validated input.
+	 * @return array<string, mixed> Like get() returns it.
+	 */
+	private static function apply_edit( array $current, array $booking ): array {
+		$after = array_merge(
+			$current,
+			array(
+				'event_id'       => $booking['event_id'],
+				'event_date'     => $booking['event_date'],
+				'start_time'     => $booking['start_time'],
+				'quantities'     => $booking['quantities'],
+				'total_people'   => $booking['total_people'],
+				'counted_people' => $booking['counted_people'],
+			)
+		);
+		foreach ( self::COLUMNS as $column ) {
+			if ( array_key_exists( $column, $booking['answers'] ) ) {
+				$after[ $column ] = $booking['answers'][ $column ];
+			}
+		}
+
+		$old   = array_column( $current['extra_fields'], null, 'key' );
+		$extra = array();
+		foreach ( SEB_Form_Fields::get_visible_fields() as $key => $field ) {
+			if ( in_array( $key, self::COLUMNS, true ) ) {
+				continue;
+			}
+			if ( array_key_exists( $key, $booking['answers'] ) ) {
+				$extra[] = array(
+					'key'   => $key,
+					'label' => $field['label'],
+					'type'  => $field['type'],
+					'value' => $booking['answers'][ $key ],
+				);
+			} elseif ( isset( $old[ $key ] ) ) {
+				$extra[] = $old[ $key ];
+			}
+			unset( $old[ $key ] );
+		}
+		$after['extra_fields'] = array_merge( $extra, array_values( $old ) );
+
+		return $after;
+	}
+
+	/**
+	 * Writes a checked change. The session must be locked. The row is changed only if its status and
+	 * the times of the last changes are still those that were read.
+	 *
+	 * @param array<string, mixed>   $current Booking from get().
+	 * @param array<string, mixed>   $checked Result of check_edit().
+	 * @param int                    $user_id Staff member.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return array{rescheduled: bool}|WP_Error
+	 */
+	private static function save_edit( array $current, array $checked, int $user_id, ?DateTimeImmutable $now ) {
+		global $wpdb;
+
+		$after = $checked['after'];
+		$time  = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' );
+		$data  = array(
+			'event_id'       => $after['event_id'],
+			'event_date'     => $after['event_date'],
+			'start_time'     => $after['start_time'] . ':00',
+			'quantities'     => wp_json_encode( $after['quantities'] ),
+			'total_people'   => $after['total_people'],
+			'counted_people' => $after['counted_people'],
+			'extra_fields'   => wp_json_encode( $after['extra_fields'], JSON_UNESCAPED_UNICODE ),
+			'changed_by'     => $user_id,
+			'changed_at'     => $time,
+		);
+		foreach ( self::COLUMNS as $column ) {
+			$data[ $column ] = (string) $after[ $column ];
+		}
+		if ( $checked['rescheduled'] ) {
+			$data['rescheduled_at'] = $time;
+		}
+
+		$sets = array();
+		$args = array( SEB_Install::table_name( 'bookings' ) );
+		foreach ( $data as $column => $value ) {
+			$sets[] = '%i = %s';
+			array_push( $args, $column, (string) $value );
+		}
+		array_push( $args, (int) $current['id'], (string) $current['status'], (string) $current['updated_at'], (string) $current['changed_at'] );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table; the placeholders are built above, one per value.
+		$changed = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET ' . implode( ', ', $sets ) . " WHERE id = %d AND status = %s AND COALESCE( updated_at, '' ) = %s AND COALESCE( changed_at, '' ) = %s",
+				$args
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		if ( 0 === $changed ) {
+			// Nothing was written: either someone else changed the row, or every value was already the same.
+			$row     = self::get( (int) $current['id'] );
+			$changed = null !== $row && self::version( $row ) === self::version( $current ) ? 1 : 0;
+		}
+		if ( 1 !== $changed ) {
+			return self::conflict();
+		}
+
+		return array( 'rescheduled' => $checked['rescheduled'] );
+	}
+
+	/**
+	 * The error for a booking that someone else changed first.
+	 *
+	 * @return WP_Error
+	 */
+	private static function conflict(): WP_Error {
+		return self::error( 'changed', __( 'Someone else changed this booking first. Please check it again.', 'simple-event-booking' ), 409 );
 	}
 
 	/**
@@ -482,19 +777,22 @@ final class SEB_Booking {
 	/**
 	 * Validates everything that does not depend on the remaining seats.
 	 *
-	 * @param array<string, mixed> $input Input (see class description).
-	 * @param bool                 $staff Whether staff add the booking: only the name is required, and
-	 *                                    the limit per booking does not apply.
+	 * @param array<string, mixed> $input      Input (see class description).
+	 * @param bool                 $staff      Whether staff add or change the booking: only the name is
+	 *                                         required, and the limit per booking does not apply.
+	 * @param int                  $keep_event Event the booking already has: it may stay even if it can no
+	 *                                         longer take bookings (such as an event made private).
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private static function validate( array $input, bool $staff = false ) {
+	private static function validate( array $input, bool $staff = false, int $keep_event = 0 ) {
 		$event_id = absint( $input['event'] ?? 0 );
 		$time     = SEB_Schedule::normalize_time( is_scalar( $input['time'] ?? '' ) ? (string) ( $input['time'] ?? '' ) : '' );
 		$date     = is_scalar( $input['date'] ?? '' ) ? (string) ( $input['date'] ?? '' ) : '';
 		if ( $staff && ( null === $time || null === SEB_Schedule::parse_date( $date ) ) ) {
 			return self::error( 'invalid', __( 'Please check the highlighted fields.', 'simple-event-booking' ), 400, array( 'fields' => array( 'time' => __( 'Choose a session.', 'simple-event-booking' ) ) ) );
 		}
-		if ( null === $time || ! SEB_Schedule::is_bookable_event( $event_id ) ) {
+		$kept = $keep_event > 0 && $keep_event === $event_id && array() !== SEB_Event_Type::get_settings( $event_id )['categories'];
+		if ( null === $time || ! ( $kept || SEB_Schedule::is_bookable_event( $event_id ) ) ) {
 			return self::error( 'unavailable', self::status_message( null ), 409 );
 		}
 
