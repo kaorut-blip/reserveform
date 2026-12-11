@@ -412,6 +412,7 @@ final class SEB_Calendar_Page {
 			SEB_Schedule::STATUS_FULL      => _x( 'Full', 'session status', 'simple-event-booking' ),
 			SEB_Schedule::STATUS_DEADLINE  => _x( 'Booking closed', 'session status', 'simple-event-booking' ),
 			SEB_Schedule::STATUS_CLOSED    => _x( 'Closed day', 'session status', 'simple-event-booking' ),
+			SEB_Schedule::STATUS_OUTSIDE   => _x( 'After the booking period', 'session status', 'simple-event-booking' ),
 			self::STATUS_UNSCHEDULED       => _x( 'Not in schedule', 'session status', 'simple-event-booking' ),
 		);
 	}

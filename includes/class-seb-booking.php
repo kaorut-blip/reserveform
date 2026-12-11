@@ -179,6 +179,8 @@ final class SEB_Booking {
 			$warnings[] = __( 'This day is a closed day.', 'simple-event-booking' );
 		} elseif ( SEB_Schedule::STATUS_DEADLINE === $session['status'] ) {
 			$warnings[] = __( 'Booking for this session has closed (deadline or start time passed).', 'simple-event-booking' );
+		} elseif ( SEB_Schedule::STATUS_OUTSIDE === $session['status'] ) {
+			$warnings[] = __( 'This session is after the booking period, so customers cannot book it yet.', 'simple-event-booking' );
 		}
 		if ( $session['remaining'] < $counted ) {
 			$warnings[] = sprintf(
@@ -756,6 +758,8 @@ final class SEB_Booking {
 				return __( 'Sorry, this session is now full. Please choose another date or time.', 'simple-event-booking' );
 			case SEB_Schedule::STATUS_DEADLINE:
 				return __( 'Booking for this session has closed. Please choose another date or time.', 'simple-event-booking' );
+			case SEB_Schedule::STATUS_OUTSIDE:
+				return __( 'This session is not open for booking yet. Please choose another date or time.', 'simple-event-booking' );
 			default:
 				return __( 'This session is not available. Please choose another date or time.', 'simple-event-booking' );
 		}
