@@ -395,4 +395,177 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 			$_REQUEST = array();
 		}
 	}
+
+	/**
+	 * Deleting removes the booking and its mail log, frees the seats and sends no email.
+	 */
+	public function test_delete() {
+		$first  = $this->book( 'First' );
+		$second = $this->book( 'Second' );
+		SEB_Booking::change_status( $first, 'approved' );
+		$this->assertNotSame( array(), $this->get_mail_types( $first ) );
+		$this->assertSame( 4, SEB_Schedule::count_booked( $this->event_id, '2027-01-10', '11:00' ) );
+		reset_phpmailer_instance();
+
+		$this->assertTrue( SEB_Booking::delete( $first ) );
+		$this->assertNull( SEB_Booking::get( $first ) );
+		$this->assertSame( array(), $this->get_mail_types( $first ) );
+		$this->assertSame( 'pending', SEB_Booking::get( $second )['status'] );
+		$this->assertSame( 2, SEB_Schedule::count_booked( $this->event_id, '2027-01-10', '11:00' ) );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'No email is sent.' );
+
+		$this->assertFalse( SEB_Booking::delete( $first ) );
+	}
+
+	/**
+	 * Bookings of every status are deleted; repeated, empty and missing IDs are not counted.
+	 */
+	public function test_process_delete() {
+		$pending   = $this->book( 'Pending' );
+		$approved  = $this->book( 'Approved' );
+		$declined  = $this->book( 'Declined' );
+		$cancelled = $this->book( 'Cancelled' );
+		SEB_Booking::change_status( $approved, 'approved' );
+		SEB_Booking::change_status( $declined, 'declined' );
+		SEB_Booking::change_status( $cancelled, 'approved' );
+		SEB_Booking::change_status( $cancelled, 'cancelled' );
+		reset_phpmailer_instance();
+
+		$this->assertSame(
+			array( 'seb_deleted' => 4 ),
+			SEB_Bookings_Page::process_delete( array( $pending, $approved, $declined, $cancelled, $pending, 0, $cancelled + 1000 ) )
+		);
+		foreach ( array( $pending, $approved, $declined, $cancelled ) as $id ) {
+			$this->assertNull( SEB_Booking::get( $id ) );
+		}
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'No email is sent.' );
+	}
+
+	/**
+	 * Only administrators can delete, with the right nonce; booking staff cannot.
+	 */
+	public function test_delete_permission_and_nonce() {
+		$id    = $this->book();
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		try {
+			// The delete button of the booking details.
+			$_SERVER['REQUEST_METHOD'] = 'POST';
+			$_GET                      = array(
+				'view' => 'booking',
+				'id'   => (string) $id,
+			);
+			$_POST                     = array( 'seb_delete' => '1' );
+
+			wp_set_current_user( $this->staff_id );
+			$_REQUEST = array( '_wpnonce' => wp_create_nonce( SEB_Bookings_Page::delete_nonce_action( $id ) ) );
+			try {
+				SEB_Bookings_Page::handle_load();
+				$this->fail( 'Booking staff must not delete bookings.' );
+			} catch ( WPDieException $e ) {
+				$this->assertNotNull( SEB_Booking::get( $id ) );
+			}
+
+			wp_set_current_user( $admin );
+			$_REQUEST = array( '_wpnonce' => wp_create_nonce( SEB_Bookings_Page::delete_nonce_action( $id + 1 ) ) );
+			try {
+				SEB_Bookings_Page::handle_load();
+				$this->fail( 'The nonce of another booking must stop the request.' );
+			} catch ( WPDieException $e ) {
+				$this->assertNotNull( SEB_Booking::get( $id ) );
+			}
+
+			// The bulk action of the list.
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			$_GET                      = array();
+			$_POST                     = array();
+
+			wp_set_current_user( $this->staff_id );
+			$_REQUEST = array(
+				'action'   => SEB_Bookings_Page::BULK_DELETE,
+				'booking'  => array( (string) $id ),
+				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
+			);
+			try {
+				SEB_Bookings_Page::handle_load();
+				$this->fail( 'Booking staff must not delete bookings in bulk.' );
+			} catch ( WPDieException $e ) {
+				$this->assertNotNull( SEB_Booking::get( $id ) );
+			}
+
+			// Different actions above and below the table: nothing is done.
+			wp_set_current_user( $admin );
+			$_REQUEST = array(
+				'action'   => SEB_Bookings_Page::BULK_APPROVE,
+				'action2'  => SEB_Bookings_Page::BULK_DELETE,
+				'booking'  => array( (string) $id ),
+				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
+			);
+			SEB_Bookings_Page::handle_load();
+			$this->assertSame( 'pending', SEB_Booking::get( $id )['status'] );
+		} finally {
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			$_POST                     = array();
+			$_REQUEST                  = array();
+		}
+	}
+
+	/**
+	 * Administrators get the delete controls for bookings of any status; booking staff do not.
+	 */
+	public function test_delete_controls() {
+		$pending  = $this->book( 'Pending' );
+		$approved = $this->book( 'Approved' );
+		SEB_Booking::change_status( $approved, 'approved' );
+
+		require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-list-table.php';
+		set_current_screen( 'seb_event_page_seb-bookings' );
+		$bulk_actions = new ReflectionMethod( SEB_Bookings_List_Table::class, 'get_bulk_actions' );
+		$checkbox     = new ReflectionMethod( SEB_Bookings_List_Table::class, 'column_cb' );
+		$_GET         = array(
+			'view' => 'booking',
+			'id'   => (string) $approved,
+		);
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$table = new SEB_Bookings_List_Table( SEB_Booking_Query::sanitize_filters( array() ) );
+		$this->assertArrayHasKey( SEB_Bookings_Page::BULK_DELETE, $bulk_actions->invoke( $table ) );
+		$this->assertStringContainsString( 'name="booking[]"', $checkbox->invoke( $table, SEB_Booking::get( $approved ) ) );
+
+		ob_start();
+		SEB_Bookings_Page::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'Delete this booking', $html );
+		$this->assertStringContainsString( 'name="seb_delete"', $html );
+		$this->assertStringContainsString( 'data-seb-confirm="Delete 1 booking? No email will be sent. This cannot be undone."', $html );
+
+		wp_set_current_user( $this->staff_id );
+		$table = new SEB_Bookings_List_Table( SEB_Booking_Query::sanitize_filters( array() ) );
+		$this->assertArrayNotHasKey( SEB_Bookings_Page::BULK_DELETE, $bulk_actions->invoke( $table ) );
+		$this->assertSame( '', $checkbox->invoke( $table, SEB_Booking::get( $approved ) ) );
+		$this->assertStringContainsString( 'name="booking[]"', $checkbox->invoke( $table, SEB_Booking::get( $pending ) ) );
+
+		ob_start();
+		SEB_Bookings_Page::render();
+		$this->assertStringNotContainsString( 'seb_delete', (string) ob_get_clean() );
+
+		set_current_screen( 'front' );
+	}
+
+	/**
+	 * The list reports how many bookings were deleted.
+	 */
+	public function test_delete_notice() {
+		$notice = new ReflectionMethod( SEB_Bookings_Page::class, 'render_delete_notice' );
+		$_GET   = array( 'seb_deleted' => '2' );
+
+		ob_start();
+		$notice->invoke( null );
+		$this->assertStringContainsString( 'Deleted 2 bookings. No emails were sent.', (string) ob_get_clean() );
+
+		$_GET = array();
+		ob_start();
+		$notice->invoke( null );
+		$this->assertSame( '', (string) ob_get_clean() );
+	}
 }

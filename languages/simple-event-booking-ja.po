@@ -18,15 +18,15 @@ msgstr "Simple Event Booking"
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr "複数の開始時間・休日設定・スタッフ承認に対応したイベント予約カレンダーです。"
 
-#: admin/class-seb-booking-edit.php:209 admin/class-seb-bookings-page.php:545
+#: admin/class-seb-booking-edit.php:209 admin/class-seb-bookings-page.php:703
 msgid "Change the booking"
 msgstr "予約内容を変更"
 
-#: admin/class-seb-booking-edit.php:210 admin/class-seb-booking-edit.php:396 admin/class-seb-bookings-page.php:765 admin/class-seb-bookings-page.php:771 admin/class-seb-bookings-page.php:832
+#: admin/class-seb-booking-edit.php:210 admin/class-seb-booking-edit.php:396 admin/class-seb-bookings-page.php:924 admin/class-seb-bookings-page.php:930 admin/class-seb-bookings-page.php:991
 msgid "Back to the booking"
 msgstr "予約の詳細に戻る"
 
-#: admin/class-seb-booking-edit.php:214 admin/class-seb-bookings-page.php:516 includes/class-seb-booking.php:260 includes/class-seb-booking.php:600
+#: admin/class-seb-booking-edit.php:214 admin/class-seb-bookings-page.php:674 includes/class-seb-booking.php:260 includes/class-seb-booking.php:623
 msgid "This booking was not found."
 msgstr "この予約は見つかりません。"
 
@@ -35,7 +35,7 @@ msgid "Only pending and confirmed bookings can be changed."
 msgstr "内容を変更できるのは、仮予約と確定の予約だけです。"
 
 #. translators: 1: customer name, 2: date and time, 3: event.
-#: admin/class-seb-booking-edit.php:239 admin/class-seb-bookings-page.php:788
+#: admin/class-seb-booking-edit.php:239 admin/class-seb-bookings-page.php:947
 msgid "%1$s — %2$s, %3$s"
 msgstr "%1$s 様 — %2$s、%3$s"
 
@@ -67,16 +67,16 @@ msgstr "お客様に変更のお知らせを送る"
 msgid "Sent to the email address above. If it is empty, no notice is sent."
 msgstr "上のメールアドレスに送ります。メールアドレスが空のときは送りません。"
 
-#: admin/class-seb-booking-edit.php:372 admin/class-seb-bookings-page.php:798
+#: admin/class-seb-booking-edit.php:372 admin/class-seb-bookings-page.php:957
 msgid "Message to add to the email (optional)"
 msgstr "メールに追記する文（任意）"
 
 #. translators: %s: placeholder for the message.
-#: admin/class-seb-booking-edit.php:378 admin/class-seb-bookings-page.php:804
+#: admin/class-seb-booking-edit.php:378 admin/class-seb-bookings-page.php:963
 msgid "Inserted where the email template has %s. The template can be changed in Settings."
 msgstr "メール文面の %s の位置に入ります。文面は「設定」で変更できます。"
 
-#: admin/class-seb-booking-edit.php:394 admin/class-seb-bookings-page.php:810
+#: admin/class-seb-booking-edit.php:394 admin/class-seb-bookings-page.php:969
 msgid "Update the preview"
 msgstr "プレビューを更新"
 
@@ -104,20 +104,20 @@ msgstr "変更前"
 msgid "After"
 msgstr "変更後"
 
-#: admin/class-seb-booking-edit.php:436 admin/class-seb-bookings-page.php:812
+#: admin/class-seb-booking-edit.php:436 admin/class-seb-bookings-page.php:971
 msgid "Email preview"
 msgstr "送信するメール"
 
-#: admin/class-seb-booking-edit.php:440 admin/class-seb-bookings-page.php:580 admin/class-seb-bookings-page.php:816
+#: admin/class-seb-booking-edit.php:440 admin/class-seb-bookings-page.php:739 admin/class-seb-bookings-page.php:975
 msgctxt "email recipient"
 msgid "To"
 msgstr "宛先"
 
-#: admin/class-seb-booking-edit.php:444 admin/class-seb-bookings-page.php:820 admin/class-seb-settings-page.php:216
+#: admin/class-seb-booking-edit.php:444 admin/class-seb-bookings-page.php:979 admin/class-seb-settings-page.php:216
 msgid "Subject"
 msgstr "件名"
 
-#: admin/class-seb-booking-edit.php:448 admin/class-seb-bookings-page.php:824 admin/class-seb-settings-page.php:220
+#: admin/class-seb-booking-edit.php:448 admin/class-seb-bookings-page.php:983 admin/class-seb-settings-page.php:220
 msgid "Body"
 msgstr "本文"
 
@@ -125,27 +125,27 @@ msgstr "本文"
 msgid "No notice will be sent, because there is no email address."
 msgstr "メールアドレスがないため、お知らせは送られません。"
 
-#: admin/class-seb-bookings-export.php:52 admin/class-seb-bookings-page.php:82
+#: admin/class-seb-bookings-export.php:52 admin/class-seb-bookings-page.php:92
 msgid "Sorry, you are not allowed to see bookings."
 msgstr "予約を表示する権限がありません。"
 
-#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:678 includes/class-seb-mailer.php:118 templates/booking-form.php:117
+#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:837 includes/class-seb-mailer.php:118 templates/booking-form.php:117
 msgid "Booking number"
 msgstr "予約番号"
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:706
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:865
 msgid "Status"
 msgstr "状態"
 
-#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:534 includes/class-seb-booking.php:706
+#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:172 admin/class-seb-calendar-page.php:190 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:557 includes/class-seb-booking.php:729
 msgid "Event"
 msgstr "イベント"
 
-#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:174 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114
+#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:179 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114
 msgid "Date"
 msgstr "日付"
 
-#: admin/class-seb-bookings-export.php:181 admin/class-seb-bookings-list-table.php:178 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:115
+#: admin/class-seb-bookings-export.php:181 admin/class-seb-bookings-list-table.php:183 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:115
 msgid "Start time"
 msgstr "開始時刻"
 
@@ -157,11 +157,11 @@ msgstr "合計人数"
 msgid "People counted toward capacity"
 msgstr "定員対象人数"
 
-#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:537 includes/class-seb-booking.php:709
+#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:560 includes/class-seb-booking.php:732
 msgid "Price"
 msgstr "料金"
 
-#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:682
+#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:841
 msgid "Received"
 msgstr "受付日時"
 
@@ -173,11 +173,11 @@ msgstr "承認日時"
 msgid "Name"
 msgstr "名称"
 
-#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:535 includes/class-seb-booking.php:707
+#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:558 includes/class-seb-booking.php:730
 msgid "Date and time"
 msgstr "日時"
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:536 includes/class-seb-booking.php:708 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:559 includes/class-seb-booking.php:731 templates/booking-form.php:47
 msgid "Number of people"
 msgstr "人数"
 
@@ -189,303 +189,339 @@ msgstr "電話番号"
 msgid "Approve and send confirmation emails"
 msgstr "承認して確定メールを送る"
 
-#: admin/class-seb-bookings-list-table.php:126
+#: admin/class-seb-bookings-list-table.php:118
+msgid "Delete (no emails are sent)"
+msgstr "削除（メールは送りません）"
+
+#: admin/class-seb-bookings-list-table.php:131
 msgid "All"
 msgstr "すべて"
 
-#: admin/class-seb-bookings-list-table.php:169 admin/class-seb-calendar-page.php:192
+#: admin/class-seb-bookings-list-table.php:174 admin/class-seb-calendar-page.php:192
 msgctxt "bookings filter"
 msgid "All events"
 msgstr "すべてのイベント"
 
-#: admin/class-seb-bookings-list-table.php:176
+#: admin/class-seb-bookings-list-table.php:181
 msgctxt "date range"
 msgid "to"
 msgstr "〜"
 
-#: admin/class-seb-bookings-list-table.php:180
+#: admin/class-seb-bookings-list-table.php:185
 msgid "Filter"
 msgstr "絞り込み"
 
-#: admin/class-seb-bookings-list-table.php:191
+#: admin/class-seb-bookings-list-table.php:196
 msgid "No bookings found."
 msgstr "予約はありません。"
 
 #. translators: %s: customer name.
-#: admin/class-seb-bookings-list-table.php:209
+#: admin/class-seb-bookings-list-table.php:215
 msgid "Select %s"
 msgstr "%s を選択"
 
-#: admin/class-seb-bookings-list-table.php:233
+#: admin/class-seb-bookings-list-table.php:239
 msgid "An email could not be sent"
 msgstr "送信できなかったメールがあります"
 
 #. translators: %d: number of people.
 #. translators: %d: number of people
-#: admin/class-seb-bookings-list-table.php:265 admin/class-seb-calendar-page.php:357
+#: admin/class-seb-bookings-list-table.php:271 admin/class-seb-calendar-page.php:357
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] "%d名"
 
-#: admin/class-seb-bookings-page.php:121 admin/class-seb-bookings-page.php:417
+#: admin/class-seb-bookings-page.php:131 admin/class-seb-bookings-page.php:505
 msgid "Bookings"
 msgstr "予約一覧"
 
-#: admin/class-seb-bookings-page.php:128
+#: admin/class-seb-bookings-page.php:138
 msgid "Booking Management"
 msgstr "予約管理"
 
-#: admin/class-seb-bookings-page.php:418
+#: admin/class-seb-bookings-page.php:292
+msgid "Sorry, you are not allowed to delete bookings."
+msgstr "予約を削除する権限がありません。"
+
+#: admin/class-seb-bookings-page.php:506
 msgid "Add manually"
 msgstr "手動追加"
 
-#: admin/class-seb-bookings-page.php:419
+#: admin/class-seb-bookings-page.php:507
 msgid "Download CSV"
 msgstr "CSVをダウンロード"
 
-#: admin/class-seb-bookings-page.php:420
+#: admin/class-seb-bookings-page.php:508
 msgid "The CSV file has every booking that matches the filters below, on all pages."
 msgstr "CSVには、下の絞込条件に合う予約が、ページに関係なくすべて入ります。"
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:429
+#: admin/class-seb-bookings-page.php:519
 msgid "Approve %d booking and send the confirmation email to the customer?"
 msgstr "%d件の予約を承認し、お客様に確定メールを送ります。よろしいですか？"
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:431
+#: admin/class-seb-bookings-page.php:521
 msgid "Approve %d bookings and send the confirmation emails to the customers?"
 msgstr "%d件の予約を承認し、お客様に確定メールを送ります。よろしいですか？"
 
-#: admin/class-seb-bookings-page.php:432
+#: admin/class-seb-bookings-page.php:522
 msgid "Select the bookings to approve."
 msgstr "承認する予約を選んでください。"
 
-#: admin/class-seb-bookings-page.php:443
+#: admin/class-seb-bookings-page.php:529
+msgid "Select the bookings to delete."
+msgstr "削除する予約を選んでください。"
+
+#: admin/class-seb-bookings-page.php:541
 msgid "Search bookings"
 msgstr "予約を検索"
 
-#: admin/class-seb-bookings-page.php:444
+#: admin/class-seb-bookings-page.php:542
 msgid "Search by name, reading, phone number, email address or booking number."
 msgstr "氏名・フリガナ・電話番号・メールアドレス・予約番号で検索できます。"
 
-#: admin/class-seb-bookings-page.php:460
+#: admin/class-seb-bookings-page.php:558
 msgid "Bookings cannot be approved until the shop phone number is set, because the confirmation email must include it."
 msgstr "店舗の電話番号が設定されていないため、予約を承認できません（確定メールに必ず記載するため）。"
 
-#: admin/class-seb-bookings-page.php:462
+#: admin/class-seb-bookings-page.php:560
 msgid "Open Settings"
 msgstr "設定を開く"
 
-#: admin/class-seb-bookings-page.php:464
+#: admin/class-seb-bookings-page.php:562
 msgid "Please ask an administrator to set it in Settings."
 msgstr "管理者に「設定」での入力を依頼してください。"
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:485
+#: admin/class-seb-bookings-page.php:583
 msgid "Approved %d booking and sent the confirmation email."
 msgid_plural "Approved %d bookings and sent the confirmation emails."
 msgstr[0] "%d件を承認し、確定メールを送りました。"
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:488
+#: admin/class-seb-bookings-page.php:586
 msgid "%d booking was not approved because it is no longer pending."
 msgid_plural "%d bookings were not approved because they are no longer pending."
 msgstr[0] "%d件は仮予約ではないため、承認しませんでした。"
 
 #. translators: %d: number of emails.
-#: admin/class-seb-bookings-page.php:492
+#: admin/class-seb-bookings-page.php:590
 msgid "%d email could not be sent."
 msgid_plural "%d emails could not be sent."
 msgstr[0] "%d件のメールを送信できませんでした。"
 
-#: admin/class-seb-bookings-page.php:511
+#. translators: %d: number of bookings. Keep "%d".
+#: admin/class-seb-bookings-page.php:610
+msgid "Delete %d bookings? No emails will be sent. This cannot be undone."
+msgstr "%d件の予約を削除します。メールは送りません。元に戻せません。よろしいですか？"
+
+#. translators: %d: number of bookings. Keep "%d".
+#: admin/class-seb-bookings-page.php:612
+msgid "Delete %d booking? No email will be sent. This cannot be undone."
+msgstr "%d件の予約を削除します。メールは送りません。元に戻せません。よろしいですか？"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-bookings-page.php:629
+msgid "Deleted %d booking. No email was sent."
+msgid_plural "Deleted %d bookings. No emails were sent."
+msgstr[0] "%d件の予約を削除しました。メールは送っていません。"
+
+#: admin/class-seb-bookings-page.php:652 admin/class-seb-bookings-page.php:656
+msgid "Delete this booking"
+msgstr "この予約を削除"
+
+#: admin/class-seb-bookings-page.php:653
+msgid "Deletes the booking and its email history, for example a test booking. No email is sent to the customer or the shop. This cannot be undone."
+msgstr "予約と、その送信履歴を削除します（テストの申込など）。お客様にも店舗にもメールは送りません。元に戻せません。"
+
+#: admin/class-seb-bookings-page.php:669
 msgid "Booking"
 msgstr "予約の詳細"
 
-#: admin/class-seb-bookings-page.php:512 admin/class-seb-manual-booking.php:147
+#: admin/class-seb-bookings-page.php:670 admin/class-seb-manual-booking.php:147
 msgid "Back to the list"
 msgstr "一覧に戻る"
 
-#: admin/class-seb-bookings-page.php:527
+#: admin/class-seb-bookings-page.php:685
 msgid "Approve"
 msgstr "承認"
 
-#: admin/class-seb-bookings-page.php:528
+#: admin/class-seb-bookings-page.php:686
 msgid "Decline"
 msgstr "お断り"
 
-#: admin/class-seb-bookings-page.php:529
+#: admin/class-seb-bookings-page.php:687
 msgid "Cancel booking"
 msgstr "キャンセル"
 
-#: admin/class-seb-bookings-page.php:568
+#: admin/class-seb-bookings-page.php:727
 msgid "Emails"
 msgstr "メール"
 
-#: admin/class-seb-bookings-page.php:570
+#: admin/class-seb-bookings-page.php:729
 msgid "No emails have been sent for this booking."
 msgstr "この予約のメールはまだ送信していません。"
 
-#: admin/class-seb-bookings-page.php:578
+#: admin/class-seb-bookings-page.php:737
 msgid "Sent at"
 msgstr "日時"
 
-#: admin/class-seb-bookings-page.php:579
+#: admin/class-seb-bookings-page.php:738
 msgid "Email"
 msgstr "種類"
 
-#: admin/class-seb-bookings-page.php:581
+#: admin/class-seb-bookings-page.php:740
 msgid "Result"
 msgstr "結果"
 
-#: admin/class-seb-bookings-page.php:591
+#: admin/class-seb-bookings-page.php:750
 msgid "Message:"
 msgstr "追記："
 
-#: admin/class-seb-bookings-page.php:597
+#: admin/class-seb-bookings-page.php:756
 msgid "Sent"
 msgstr "送信済み"
 
-#: admin/class-seb-bookings-page.php:599
+#: admin/class-seb-bookings-page.php:758
 msgid "Failed"
 msgstr "送信失敗"
 
-#: admin/class-seb-bookings-page.php:602
+#: admin/class-seb-bookings-page.php:761
 msgid "Sent again later."
 msgstr "あとで再送済み"
 
-#: admin/class-seb-bookings-page.php:606
+#: admin/class-seb-bookings-page.php:765
 msgid "Send again"
 msgstr "再送"
 
-#: admin/class-seb-bookings-page.php:609
+#: admin/class-seb-bookings-page.php:768
 msgid "A reminder can be sent again only on the day before the event, while the booking is confirmed."
 msgstr "前日リマインドは、開催の前日、予約が確定中のときだけ再送できます。"
 
-#: admin/class-seb-bookings-page.php:617
+#: admin/class-seb-bookings-page.php:776
 msgid "An email sent again uses the current template and booking details."
 msgstr "再送するメールは、再送する時点のメール文面と予約内容で作られます。"
 
-#: admin/class-seb-bookings-page.php:634
+#: admin/class-seb-bookings-page.php:793
 msgid "The email was sent again."
 msgstr "メールを再送しました。"
 
-#: admin/class-seb-bookings-page.php:635
+#: admin/class-seb-bookings-page.php:794
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr "メールを再送できませんでした。サイトのメール設定を確認するか、ほかの方法でお客様にご連絡ください。"
 
-#: admin/class-seb-bookings-page.php:636 includes/class-seb-mailer.php:612
+#: admin/class-seb-bookings-page.php:795 includes/class-seb-mailer.php:612
 msgid "This email cannot be sent again."
 msgstr "このメールは再送できません。"
 
-#: admin/class-seb-bookings-page.php:643
+#: admin/class-seb-bookings-page.php:802
 msgid "The booking was added as confirmed. No email was sent to the customer."
 msgstr "予約を追加しました（確定）。お客様にメールは送っていません。"
 
-#: admin/class-seb-bookings-page.php:644
+#: admin/class-seb-bookings-page.php:803
 msgid "The booking was changed."
 msgstr "予約の内容を変更しました。"
 
-#: admin/class-seb-bookings-page.php:645
+#: admin/class-seb-bookings-page.php:804
 msgid "The booking was approved."
 msgstr "予約を承認しました。"
 
-#: admin/class-seb-bookings-page.php:646
+#: admin/class-seb-bookings-page.php:805
 msgid "The booking was declined."
 msgstr "予約をお断りしました。"
 
-#: admin/class-seb-bookings-page.php:647
+#: admin/class-seb-bookings-page.php:806
 msgid "The booking was cancelled."
 msgstr "予約をキャンセルしました。"
 
-#: admin/class-seb-bookings-page.php:648
+#: admin/class-seb-bookings-page.php:807
 msgid "The status was not changed, because someone else changed it first. Please check the booking again."
 msgstr "ほかの人が先に状態を変更したため、変更しませんでした。予約の内容をもう一度ご確認ください。"
 
-#: admin/class-seb-bookings-page.php:649
+#: admin/class-seb-bookings-page.php:808
 msgid "This operation is not available."
 msgstr "この操作はできません。"
 
-#: admin/class-seb-bookings-page.php:650
+#: admin/class-seb-bookings-page.php:809
 msgid "The booking was not approved, because the shop phone number is not set."
 msgstr "店舗の電話番号が設定されていないため、承認しませんでした。"
 
-#: admin/class-seb-bookings-page.php:659
+#: admin/class-seb-bookings-page.php:818
 msgid "The email was sent to the customer."
 msgstr "お客様にメールを送信しました。"
 
-#: admin/class-seb-bookings-page.php:661
+#: admin/class-seb-bookings-page.php:820
 msgid "The email could not be sent. Please contact the customer in another way."
 msgstr "メールを送信できませんでした。お電話など、ほかの方法でお客様にご連絡ください。"
 
-#: admin/class-seb-bookings-page.php:663
+#: admin/class-seb-bookings-page.php:822
 msgid "No email was sent to the customer."
 msgstr "お客様へのメールは送っていません。"
 
-#: admin/class-seb-bookings-page.php:684
+#: admin/class-seb-bookings-page.php:843
 msgid "Received through"
 msgstr "受付方法"
 
-#: admin/class-seb-bookings-page.php:686
+#: admin/class-seb-bookings-page.php:845
 msgid "Booking form"
 msgstr "予約フォーム"
 
 #. translators: %s: date and user, such as "January 5, 2027 10:00 by Staff".
-#: admin/class-seb-bookings-page.php:688
+#: admin/class-seb-bookings-page.php:847
 msgid "Added manually (%s)"
 msgstr "手動追加：%s"
 
-#: admin/class-seb-bookings-page.php:693
+#: admin/class-seb-bookings-page.php:852
 msgid "Approved"
 msgstr "承認"
 
-#: admin/class-seb-bookings-page.php:696
+#: admin/class-seb-bookings-page.php:855
 msgid "Details changed"
 msgstr "内容の変更"
 
-#: admin/class-seb-bookings-page.php:699 includes/class-seb-booking-query.php:39
+#: admin/class-seb-bookings-page.php:858 includes/class-seb-booking-query.php:39
 msgid "Declined"
 msgstr "お断り"
 
-#: admin/class-seb-bookings-page.php:699 includes/class-seb-booking-query.php:40
+#: admin/class-seb-bookings-page.php:858 includes/class-seb-booking-query.php:40
 msgid "Cancelled"
 msgstr "キャンセル"
 
-#: admin/class-seb-bookings-page.php:729
+#: admin/class-seb-bookings-page.php:888
 msgid "Unknown user"
 msgstr "不明なユーザー"
 
 #. translators: 1: date and time, 2: user name.
-#: admin/class-seb-bookings-page.php:732
+#: admin/class-seb-bookings-page.php:891
 msgid "%1$s by %2$s"
 msgstr "%1$s（%2$s）"
 
-#: admin/class-seb-bookings-page.php:751
+#: admin/class-seb-bookings-page.php:910
 msgid "Approve this booking"
 msgstr "この予約を承認する"
 
-#: admin/class-seb-bookings-page.php:752
+#: admin/class-seb-bookings-page.php:911
 msgid "Decline this booking"
 msgstr "この予約をお断りする"
 
-#: admin/class-seb-bookings-page.php:753
+#: admin/class-seb-bookings-page.php:912
 msgid "Cancel this booking"
 msgstr "この予約をキャンセルする"
 
-#: admin/class-seb-bookings-page.php:756
+#: admin/class-seb-bookings-page.php:915
 msgid "Approve and send the email"
 msgstr "承認してメールを送る"
 
-#: admin/class-seb-bookings-page.php:757
+#: admin/class-seb-bookings-page.php:916
 msgid "Decline and send the email"
 msgstr "お断りしてメールを送る"
 
-#: admin/class-seb-bookings-page.php:758
+#: admin/class-seb-bookings-page.php:917
 msgid "Cancel and send the email"
 msgstr "キャンセルしてメールを送る"
 
-#: admin/class-seb-bookings-page.php:764 includes/class-seb-booking.php:603 includes/class-seb-booking.php:632
+#: admin/class-seb-bookings-page.php:923 includes/class-seb-booking.php:626 includes/class-seb-booking.php:655
 msgid "This operation is not available for the current status."
 msgstr "現在の状態では、この操作はできません。"
 
@@ -1167,7 +1203,7 @@ msgstr "警告を確認しました。このまま保存する"
 msgid "(not chosen)"
 msgstr "（未選択）"
 
-#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:568 includes/class-seb-booking.php:714
+#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:591 includes/class-seb-booking.php:737
 msgid "Yes"
 msgstr "はい"
 
@@ -1539,65 +1575,65 @@ msgstr[0] "残りは%1$d席です（定員%2$d名）。保存すると定員を�
 msgid "Someone else changed this booking first. Please check it again."
 msgstr "ほかの人が先にこの予約を変更しました。内容を確認してください。"
 
-#: includes/class-seb-booking.php:568 includes/class-seb-booking.php:714
+#: includes/class-seb-booking.php:591 includes/class-seb-booking.php:737
 msgid "No"
 msgstr "いいえ"
 
-#: includes/class-seb-booking.php:607
+#: includes/class-seb-booking.php:630
 msgid "Bookings cannot be approved until the shop phone number is set in Settings."
 msgstr "「設定」で店舗の電話番号を入力するまで、予約を承認できません。"
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:662
+#: includes/class-seb-booking.php:685
 msgid "%1$s: %2$d"
 msgstr "%1$s：%2$d名"
 
-#: includes/class-seb-booking.php:733
+#: includes/class-seb-booking.php:756
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr "申し訳ありません。この回は満席になりました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:735
+#: includes/class-seb-booking.php:758
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr "この回の受付は終了しました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:737
+#: includes/class-seb-booking.php:760
 msgid "This session is not available. Please choose another date or time."
 msgstr "この回は予約できません。別の日時をお選びください。"
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:749
+#: includes/class-seb-booking.php:772
 msgid "%s yen"
 msgstr "%s円"
 
-#: includes/class-seb-booking.php:792 includes/class-seb-booking.php:810
+#: includes/class-seb-booking.php:815 includes/class-seb-booking.php:833
 msgid "Please check the highlighted fields."
 msgstr "入力内容をご確認ください。"
 
-#: includes/class-seb-booking.php:792
+#: includes/class-seb-booking.php:815
 msgid "Choose a session."
 msgstr "日時を選んでください。"
 
-#: includes/class-seb-booking.php:851
+#: includes/class-seb-booking.php:874
 msgid "Enter the number of people as a number."
 msgstr "人数は数字で入力してください。"
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:870
+#: includes/class-seb-booking.php:893
 msgid "Enter at least 1 person for: %s"
 msgstr "1名以上入力してください：%s"
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:873
+#: includes/class-seb-booking.php:896
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr "こちらから予約できるのは%d名までです。それより多い場合はお問い合わせください。"
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:899
+#: includes/class-seb-booking.php:922
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] "この回の残りは%d席です。"
 
-#: includes/class-seb-booking.php:967 includes/class-seb-rest.php:203
+#: includes/class-seb-booking.php:990 includes/class-seb-rest.php:203
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
