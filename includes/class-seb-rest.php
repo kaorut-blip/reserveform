@@ -287,14 +287,14 @@ final class SEB_Rest {
 		$current = $now->modify( 'first day of this month' )->setTime( 0, 0 );
 		$month   = $request['month'] ? SEB_Schedule::parse_date( $request['month'] . '-01' ) : $current;
 
-		if ( ! $month || $month < $current || $month > self::last_month( $current ) ) {
-			return new WP_Error( 'seb_invalid_month', __( 'This month cannot be shown.', 'simple-event-booking' ), array( 'status' => 400 ) );
-		}
-
 		// The display order set by the administrator, whatever order the page sent.
 		$event_ids = SEB_Event_Type::sort_by_display_order( wp_parse_id_list( $request['events'] ) );
 		$event_ids = array_filter( $event_ids, array( 'SEB_Schedule', 'is_bookable_event' ) );
 		$event_ids = array_slice( array_values( $event_ids ), 0, self::MAX_EVENTS );
+
+		if ( ! $month || $month < $current || $month > self::last_month( $event_ids, $now ) ) {
+			return new WP_Error( 'seb_invalid_month', __( 'This month cannot be shown.', 'simple-event-booking' ), array( 'status' => 400 ) );
+		}
 
 		$response = new WP_REST_Response( self::build_month( $event_ids, $month, $now ) );
 		// Seat counts must never come from a page or proxy cache.
@@ -329,6 +329,10 @@ final class SEB_Rest {
 			foreach ( SEB_Schedule::get_month( $event_id, (int) $month->format( 'Y' ), (int) $month->format( 'n' ), $now ) as $date => $list ) {
 				// Sessions on past dates are only noise for visitors.
 				foreach ( $date < $today ? array() : $list as $session ) {
+					// Sessions after the booking period are not shown at all.
+					if ( SEB_Schedule::STATUS_OUTSIDE === $session['status'] ) {
+						continue;
+					}
 					$sessions[ $date ][] = array(
 						'event'     => $event_id,
 						'time'      => $session['time'],
@@ -362,7 +366,7 @@ final class SEB_Rest {
 			'month'  => $month->format( 'Y-m' ),
 			'label'  => wp_date( _x( 'F Y', 'booking calendar month', 'simple-event-booking' ), $month->getTimestamp() ),
 			'prev'   => $month > $current ? $month->modify( '-1 month' )->format( 'Y-m' ) : null,
-			'next'   => $month < self::last_month( $current ) ? $month->modify( '+1 month' )->format( 'Y-m' ) : null,
+			'next'   => $month < self::last_month( $event_ids, $now ) ? $month->modify( '+1 month' )->format( 'Y-m' ) : null,
 			'today'  => $today,
 			'offset' => ( (int) $month->format( 'w' ) - (int) get_option( 'start_of_week', 0 ) + 7 ) % 7,
 			'events' => $events,
@@ -385,13 +389,33 @@ final class SEB_Rest {
 	}
 
 	/**
-	 * Last month the calendar can show.
+	 * Last month the calendar can show: MONTHS_AHEAD months ahead, or the month of the latest
+	 * last bookable date when every event has a booking window.
 	 *
-	 * @param DateTimeImmutable $current First day of the current month.
-	 * @return DateTimeImmutable
+	 * @param int[]             $event_ids Events shown.
+	 * @param DateTimeImmutable $now       Current time.
+	 * @return DateTimeImmutable First day of the month.
 	 */
-	private static function last_month( DateTimeImmutable $current ): DateTimeImmutable {
-		return $current->modify( '+' . self::MONTHS_AHEAD . ' months' );
+	public static function last_month( array $event_ids, DateTimeImmutable $now ): DateTimeImmutable {
+		$current = $now->modify( 'first day of this month' )->setTime( 0, 0 );
+		$limit   = $current->modify( '+' . self::MONTHS_AHEAD . ' months' );
+		$latest  = '';
+
+		foreach ( $event_ids as $event_id ) {
+			$last_date = SEB_Booking_Window::last_date_for( $event_id, $now );
+			if ( null === $last_date ) {
+				return $limit;
+			}
+			$latest = max( $latest, $last_date );
+		}
+
+		if ( '' === $latest ) {
+			return $limit;
+		}
+
+		$month = SEB_Schedule::parse_date( substr( $latest, 0, 7 ) . '-01' );
+
+		return $month && $month < $limit ? $month : $limit;
 	}
 
 	/**

@@ -142,7 +142,8 @@ a.seb-session:focus {
 }
 
 .seb-session.is-closed,
-.seb-session.is-deadline {
+.seb-session.is-deadline,
+.seb-session.is-outside {
 	opacity: 0.85;
 }
 

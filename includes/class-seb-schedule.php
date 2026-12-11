@@ -30,6 +30,7 @@ final class SEB_Schedule {
 	 */
 	const STATUS_CLOSED    = 'closed';
 	const STATUS_DEADLINE  = 'deadline';
+	const STATUS_OUTSIDE   = 'outside';
 	const STATUS_FULL      = 'full';
 	const STATUS_AVAILABLE = 'available';
 
@@ -68,6 +69,7 @@ final class SEB_Schedule {
 		$closures  = self::load_closed_dates( $event_id, $from, $to );
 		$holidays  = self::load_holidays( $from, $to );
 		$booked    = self::load_booked( $event_id, $from, $to );
+		$last_date = SEB_Booking_Window::last_date_for( $event_id, $now );
 
 		$result = array();
 		for ( $day = $start; $day <= $end; $day = $day->modify( '+1 day' ) ) {
@@ -87,6 +89,8 @@ final class SEB_Schedule {
 					$status = self::STATUS_CLOSED;
 				} elseif ( $now >= $cutoff || $now >= $start_at ) {
 					$status = self::STATUS_DEADLINE;
+				} elseif ( null !== $last_date && $date > $last_date ) {
+					$status = self::STATUS_OUTSIDE;
 				} elseif ( $remaining <= 0 ) {
 					$status = self::STATUS_FULL;
 				} else {

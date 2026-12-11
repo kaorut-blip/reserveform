@@ -54,6 +54,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-schedule.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rules.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-closures.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-window.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-holidays.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-form-fields.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking.php';

@@ -38,6 +38,11 @@ final class SEB_Closures_Page {
 	const CLEAR_ACTION = 'seb_clear_closures';
 
 	/**
+	 * Form action (admin-post.php) and nonce action for saving the booking window of a target.
+	 */
+	const WINDOW_ACTION = 'seb_save_booking_window';
+
+	/**
 	 * Hooks the menu, form handlers and styles.
 	 *
 	 * @return void
@@ -47,6 +52,7 @@ final class SEB_Closures_Page {
 		add_action( 'admin_post_' . self::TOGGLE_ACTION, array( __CLASS__, 'handle_toggle' ) );
 		add_action( 'admin_post_' . self::BULK_ACTION, array( __CLASS__, 'handle_bulk' ) );
 		add_action( 'admin_post_' . self::CLEAR_ACTION, array( __CLASS__, 'handle_clear' ) );
+		add_action( 'admin_post_' . self::WINDOW_ACTION, array( __CLASS__, 'handle_window' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
 
@@ -120,6 +126,9 @@ final class SEB_Closures_Page {
 			</form>
 
 			<?php self::render_calendar( $month, $target ); ?>
+
+			<h2><?php esc_html_e( 'Booking period', 'simple-event-booking' ); ?></h2>
+			<?php self::render_window_form( $target, $month ); ?>
 
 			<h2><?php esc_html_e( 'Add or remove closures in bulk', 'simple-event-booking' ); ?></h2>
 			<?php self::render_bulk_form( $target, $month, $events ); ?>
@@ -341,6 +350,74 @@ final class SEB_Closures_Page {
 	}
 
 	/**
+	 * Renders the form that sets how far ahead the target can be booked.
+	 *
+	 * @param int|null          $event_id Target shown on the screen, or null for all events.
+	 * @param DateTimeImmutable $month    Month shown (to return to it).
+	 * @return void
+	 */
+	public static function render_window_form( ?int $event_id, DateTimeImmutable $month ) {
+		$now    = new DateTimeImmutable( 'now', wp_timezone() );
+		$global = SEB_Booking_Window::get_global();
+		$own    = null === $event_id ? $global : SEB_Booking_Window::get_event( $event_id );
+
+		if ( null === $event_id ) {
+			$mode = 0 === $global ? 'none' : 'months';
+		} elseif ( null === $own ) {
+			$mode = 'inherit';
+		} else {
+			$mode = 0 === $own ? 'none' : 'months';
+		}
+		$months    = ( null !== $own && $own > 0 ) ? $own : 3;
+		$effective = null === $event_id ? $global : SEB_Booking_Window::months_for( $event_id );
+		$last_date = SEB_Booking_Window::last_date( $effective, $now );
+		$day       = null === $last_date ? null : SEB_Schedule::parse_date( $last_date );
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="seb-booking-window">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::WINDOW_ACTION ); ?>">
+			<input type="hidden" name="target" value="<?php echo esc_attr( null === $event_id ? 'all' : (string) $event_id ); ?>">
+			<input type="hidden" name="month" value="<?php echo esc_attr( $month->format( 'Y-m' ) ); ?>">
+			<?php wp_nonce_field( self::WINDOW_ACTION ); ?>
+			<p class="description"><?php esc_html_e( 'Customers can book sessions only up to this date. Sessions after it are not shown on the booking calendar. Staff can still add bookings after a warning.', 'simple-event-booking' ); ?></p>
+			<fieldset>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Booking period', 'simple-event-booking' ); ?></legend>
+				<?php if ( null !== $event_id ) : ?>
+					<label>
+						<input type="radio" name="window_mode" value="inherit" <?php checked( 'inherit', $mode ); ?>>
+						<?php
+						echo esc_html(
+							0 === $global
+								? __( 'Use the setting for all events (now: no limit)', 'simple-event-booking' )
+								/* translators: %d: number of months */
+								: sprintf( _n( 'Use the setting for all events (now: up to %d month from today)', 'Use the setting for all events (now: up to %d months from today)', $global, 'simple-event-booking' ), $global )
+						);
+						?>
+					</label><br>
+				<?php endif; ?>
+				<label><input type="radio" name="window_mode" value="none" <?php checked( 'none', $mode ); ?>> <?php esc_html_e( 'No limit', 'simple-event-booking' ); ?></label><br>
+				<label>
+					<input type="radio" name="window_mode" value="months" <?php checked( 'months', $mode ); ?>>
+					<?php echo esc_html_x( 'Up to', 'before the number of months of the booking period', 'simple-event-booking' ); ?>
+				</label>
+				<input type="number" name="window_months" min="1" max="<?php echo esc_attr( (string) SEB_Booking_Window::MAX_MONTHS ); ?>" step="1" class="small-text" value="<?php echo esc_attr( (string) $months ); ?>" aria-label="<?php esc_attr_e( 'Months', 'simple-event-booking' ); ?>">
+				<?php echo esc_html_x( 'months from today, until the same day of that month (1 to 12)', 'after the number of months of the booking period', 'simple-event-booking' ); ?>
+			</fieldset>
+			<p>
+				<?php
+				echo esc_html(
+					null === $day
+						? __( 'Last date that can be booked now: no limit', 'simple-event-booking' )
+						/* translators: %s: date */
+						: sprintf( __( 'Last date that can be booked now: %s', 'simple-event-booking' ), wp_date( get_option( 'date_format' ), $day->getTimestamp() ) )
+				);
+				?>
+			</p>
+			<p class="submit"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save the booking period', 'simple-event-booking' ); ?></button></p>
+		</form>
+		<?php
+	}
+
+	/**
 	 * Renders the form that removes every closure of the target from today on.
 	 *
 	 * @param int|null          $event_id Target shown on the screen, or null for all events.
@@ -453,6 +530,14 @@ final class SEB_Closures_Page {
 				$text = sprintf( _n( 'Removed %d closure.', 'Removed %d closures.', $count, 'simple-event-booking' ), $count );
 				$type = 'success';
 				break;
+			case 'window_saved':
+				$text = __( 'The booking period was saved.', 'simple-event-booking' );
+				$type = 'success';
+				break;
+			case 'error_months':
+				$text = __( 'Enter the number of months from 1 to 12.', 'simple-event-booking' );
+				$type = 'error';
+				break;
 			case 'error_dates':
 				$text = __( 'Enter a valid period. The start date must not be after the end date.', 'simple-event-booking' );
 				$type = 'error';
@@ -508,6 +593,19 @@ final class SEB_Closures_Page {
 		self::verify_request( self::CLEAR_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
 		$args = self::process_clear( wp_unslash( $_POST ) );
+		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
+		exit;
+	}
+
+	/**
+	 * Handles the booking period form: checks permission and nonce, saves, and returns to the calendar.
+	 *
+	 * @return void
+	 */
+	public static function handle_window() {
+		self::verify_request( self::WINDOW_ACTION );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
+		$args = self::process_window( wp_unslash( $_POST ) );
 		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
 		exit;
 	}
@@ -621,6 +719,43 @@ final class SEB_Closures_Page {
 			'seb_message' => 'cleared',
 			'seb_count'   => SEB_Closures::remove_from( wp_date( 'Y-m-d' ), $target ),
 		);
+	}
+
+	/**
+	 * Saves the booking period of the target from (unslashed) form data.
+	 * Permission and nonce must already be checked.
+	 *
+	 * @param array<string, mixed> $request Form data: target, window_mode (inherit, none or months), window_months, month.
+	 * @return array<string, string|int> Query arguments for the redirect.
+	 */
+	public static function process_window( array $request ): array {
+		$target = SEB_Closures::parse_target( $request['target'] ?? 'all' );
+		$month  = self::parse_month( sanitize_text_field( (string) ( $request['month'] ?? '' ) ) );
+		$mode   = sanitize_key( (string) ( $request['window_mode'] ?? '' ) );
+		$args   = array(
+			'target' => null === $target || false === $target ? 'all' : $target,
+			'month'  => $month->format( 'Y-m' ),
+		);
+
+		if ( false === $target ) {
+			return $args + array( 'seb_message' => 'error_target' );
+		}
+
+		if ( 'inherit' === $mode && null !== $target ) {
+			SEB_Booking_Window::save( $target, null );
+		} elseif ( 'none' === $mode ) {
+			SEB_Booking_Window::save( $target, 0 );
+		} elseif ( 'months' === $mode ) {
+			$months = SEB_Booking_Window::parse_months( $request['window_months'] ?? '' );
+			if ( null === $months ) {
+				return $args + array( 'seb_message' => 'error_months' );
+			}
+			SEB_Booking_Window::save( $target, $months );
+		} else {
+			return $args + array( 'seb_message' => 'error_months' );
+		}
+
+		return $args + array( 'seb_message' => 'window_saved' );
 	}
 
 	/**

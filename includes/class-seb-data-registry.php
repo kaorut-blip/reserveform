@@ -29,6 +29,7 @@ final class SEB_Data_Registry {
 		'form_fields'    => 'seb_form_fields',
 		'few_seats'      => 'seb_few_seats',
 		'db_version'     => 'seb_db_version',
+		'booking_window' => 'seb_booking_window',
 	);
 
 	/**

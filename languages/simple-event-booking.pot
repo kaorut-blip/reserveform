@@ -24,11 +24,11 @@ msgstr ""
 msgid "Back to the booking"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:214 admin/class-seb-bookings-page.php:516 includes/class-seb-booking.php:260 includes/class-seb-booking.php:600
+#: admin/class-seb-booking-edit.php:214 admin/class-seb-bookings-page.php:516 includes/class-seb-booking.php:262 includes/class-seb-booking.php:602
 msgid "This booking was not found."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:218 includes/class-seb-booking.php:227 includes/class-seb-booking.php:263
+#: admin/class-seb-booking-edit.php:218 includes/class-seb-booking.php:229 includes/class-seb-booking.php:265
 msgid "Only pending and confirmed bookings can be changed."
 msgstr ""
 
@@ -135,7 +135,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:534 includes/class-seb-booking.php:706
+#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:167 admin/class-seb-calendar-page.php:190 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:536 includes/class-seb-booking.php:708
 msgid "Event"
 msgstr ""
 
@@ -155,7 +155,7 @@ msgstr ""
 msgid "People counted toward capacity"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:537 includes/class-seb-booking.php:709
+#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:539 includes/class-seb-booking.php:711
 msgid "Price"
 msgstr ""
 
@@ -171,11 +171,11 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:535 includes/class-seb-booking.php:707
+#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:537 includes/class-seb-booking.php:709
 msgid "Date and time"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:536 includes/class-seb-booking.php:708 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:538 includes/class-seb-booking.php:710 templates/booking-form.php:47
 msgid "Number of people"
 msgstr ""
 
@@ -487,7 +487,7 @@ msgstr ""
 msgid "Cancel and send the email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:764 includes/class-seb-booking.php:603 includes/class-seb-booking.php:632
+#: admin/class-seb-bookings-page.php:764 includes/class-seb-booking.php:605 includes/class-seb-booking.php:634
 msgid "This operation is not available for the current status."
 msgstr ""
 
@@ -495,24 +495,24 @@ msgstr ""
 msgid "Booking Status Calendar"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:117
+#: admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:123
 msgid "Month"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:119 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
+#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:125 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
 msgid "Show"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:163 templates/calendar.php:16
+#: admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:172 templates/calendar.php:16
 msgid "&laquo; Previous month"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:164
+#: admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:173
 msgctxt "closures calendar month"
 msgid "F Y"
 msgstr ""
 
-#: admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:165 templates/calendar.php:18
+#: admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:174 templates/calendar.php:18
 msgid "Next month &raquo;"
 msgstr ""
 
@@ -568,167 +568,230 @@ msgstr ""
 
 #: admin/class-seb-calendar-page.php:415
 msgctxt "session status"
+msgid "After the booking period"
+msgstr ""
+
+#: admin/class-seb-calendar-page.php:416
+msgctxt "session status"
 msgid "Not in schedule"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:61 admin/class-seb-closures-page.php:62 admin/class-seb-closures-page.php:108
+#: admin/class-seb-closures-page.php:67 admin/class-seb-closures-page.php:68 admin/class-seb-closures-page.php:114
 msgid "Closures"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:115 admin/class-seb-closures-page.php:300
+#: admin/class-seb-closures-page.php:121 admin/class-seb-closures-page.php:309
 msgid "Target"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:124
+#: admin/class-seb-closures-page.php:130 admin/class-seb-closures-page.php:383
+msgid "Booking period"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:133
 msgid "Add or remove closures in bulk"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:127
+#: admin/class-seb-closures-page.php:136
 msgid "Remove all upcoming closures"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:168
+#: admin/class-seb-closures-page.php:177
 msgid "Click a date to switch it between open and closed for the selected target."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:239 admin/class-seb-closures-page.php:250
+#: admin/class-seb-closures-page.php:248 admin/class-seb-closures-page.php:259
 msgid "Closed (all events)"
 msgstr ""
 
 #. translators: %d: number of events
-#: admin/class-seb-closures-page.php:242
+#: admin/class-seb-closures-page.php:251
 msgid "%d event closed"
 msgid_plural "%d events closed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:253 public/class-seb-shortcodes.php:186
+#: admin/class-seb-closures-page.php:262 public/class-seb-shortcodes.php:186
 msgid "Closed"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:304 admin/class-seb-schedule-meta-box.php:75
+#: admin/class-seb-closures-page.php:313 admin/class-seb-schedule-meta-box.php:75
 msgid "Period"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:308 admin/class-seb-schedule-meta-box.php:138
+#: admin/class-seb-closures-page.php:317 admin/class-seb-schedule-meta-box.php:138
 msgid "To"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:309
+#: admin/class-seb-closures-page.php:318
 msgid "Up to 366 days."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:313 admin/class-seb-closures-page.php:316 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
+#: admin/class-seb-closures-page.php:322 admin/class-seb-closures-page.php:325 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
 msgid "Days"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:321
+#: admin/class-seb-closures-page.php:330
 msgid "Leave all unchecked to apply to every day in the period. \"Holiday\" means the public holidays in the holiday list."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:325
+#: admin/class-seb-closures-page.php:334
 msgid "Reason (optional)"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:329
+#: admin/class-seb-closures-page.php:338
 msgid "Action"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:332
+#: admin/class-seb-closures-page.php:341
 msgid "Close these days"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:333
+#: admin/class-seb-closures-page.php:342
 msgid "Open these days (remove closures)"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:338
+#: admin/class-seb-closures-page.php:347
 msgid "Apply"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:354 admin/class-seb-closures-page.php:408
+#: admin/class-seb-closures-page.php:381
+msgid "Customers can book sessions only up to this date. Sessions after it are not shown on the booking calendar. Staff can still add bookings after a warning."
+msgstr ""
+
+#: admin/class-seb-closures-page.php:390
+msgid "Use the setting for all events (now: no limit)"
+msgstr ""
+
+#. translators: %d: number of months
+#: admin/class-seb-closures-page.php:392
+msgid "Use the setting for all events (now: up to %d month from today)"
+msgid_plural "Use the setting for all events (now: up to %d months from today)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-seb-closures-page.php:397
+msgid "No limit"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:400
+msgctxt "before the number of months of the booking period"
+msgid "Up to"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:402
+msgid "Months"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:403
+msgctxt "after the number of months of the booking period"
+msgid "months from today, until the same day of that month (1 to 12)"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:409
+msgid "Last date that can be booked now: no limit"
+msgstr ""
+
+#. translators: %s: date
+#: admin/class-seb-closures-page.php:411
+msgid "Last date that can be booked now: %s"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:415
+msgid "Save the booking period"
+msgstr ""
+
+#: admin/class-seb-closures-page.php:431 admin/class-seb-closures-page.php:485
 msgid "All events"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:355
+#: admin/class-seb-closures-page.php:432
 msgid "Removes the closures for all events from today on. Closures of individual events, past closures and the public holiday list are kept."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:358 admin/class-seb-closures-page.php:411
+#: admin/class-seb-closures-page.php:435 admin/class-seb-closures-page.php:488
 msgid "(no title)"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:359
+#: admin/class-seb-closures-page.php:436
 msgid "Removes the closures of this event from today on. Closures for all events, past closures and the public holiday list are kept."
 msgstr ""
 
 #. translators: %s: target (all events or an event title)
-#: admin/class-seb-closures-page.php:366
+#: admin/class-seb-closures-page.php:443
 msgid "Target: %s"
 msgstr ""
 
-#: admin/class-seb-closures-page.php:371
+#: admin/class-seb-closures-page.php:448
 msgid "There are no closures from today on."
 msgstr ""
 
 #. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:375
+#: admin/class-seb-closures-page.php:452
 msgid "Remove %d closure. Are you sure?"
 msgid_plural "Remove %d closures. Are you sure?"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:386
+#: admin/class-seb-closures-page.php:463
 msgid "Remove %d upcoming closure"
 msgid_plural "Remove all %d upcoming closures"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:433
+#: admin/class-seb-closures-page.php:510
 msgid "%s is now closed."
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-seb-closures-page.php:438
+#: admin/class-seb-closures-page.php:515
 msgid "%s is now open."
 msgstr ""
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:443
+#: admin/class-seb-closures-page.php:520
 msgid "Closed %d day."
 msgid_plural "Closed %d days."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days
-#: admin/class-seb-closures-page.php:448
+#: admin/class-seb-closures-page.php:525
 msgid "Opened %d day."
 msgid_plural "Opened %d days."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:453
+#: admin/class-seb-closures-page.php:530
 msgid "Removed %d closure."
 msgid_plural "Removed %d closures."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-closures-page.php:457
+#: admin/class-seb-closures-page.php:534
+msgid "The booking period was saved."
+msgstr ""
+
+#: admin/class-seb-closures-page.php:538
+msgid "Enter the number of months from 1 to 12."
+msgstr ""
+
+#: admin/class-seb-closures-page.php:542
 msgid "Enter a valid period. The start date must not be after the end date."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:461
+#: admin/class-seb-closures-page.php:546
 msgid "The period can be up to 366 days."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:465
+#: admin/class-seb-closures-page.php:550
 msgid "The selected event was not found."
 msgstr ""
 
-#: admin/class-seb-closures-page.php:523
+#: admin/class-seb-closures-page.php:621
 msgid "Sorry, you are not allowed to change closures."
 msgstr ""
 
@@ -1180,7 +1243,7 @@ msgstr ""
 msgid "(not chosen)"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:568 includes/class-seb-booking.php:714
+#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:570 includes/class-seb-booking.php:716
 msgid "Yes"
 msgstr ""
 
@@ -1526,11 +1589,11 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:275
+#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:277
 msgid "The site is busy. Please try again in a moment."
 msgstr ""
 
-#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:348
+#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:350
 msgid "There is no session at this date and time."
 msgstr ""
 
@@ -1542,77 +1605,85 @@ msgstr ""
 msgid "Booking for this session has closed (deadline or start time passed)."
 msgstr ""
 
+#: includes/class-seb-booking.php:183
+msgid "This session is after the booking period, so customers cannot book it yet."
+msgstr ""
+
 #. translators: 1: seats left, 2: capacity.
-#: includes/class-seb-booking.php:186
+#: includes/class-seb-booking.php:188
 msgid "Only %1$d seat is left (capacity %2$d). Saving goes over the capacity."
 msgid_plural "Only %1$d seats are left (capacity %2$d). Saving goes over the capacity."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:482
+#: includes/class-seb-booking.php:484
 msgid "Someone else changed this booking first. Please check it again."
 msgstr ""
 
-#: includes/class-seb-booking.php:568 includes/class-seb-booking.php:714
+#: includes/class-seb-booking.php:570 includes/class-seb-booking.php:716
 msgid "No"
 msgstr ""
 
-#: includes/class-seb-booking.php:607
+#: includes/class-seb-booking.php:609
 msgid "Bookings cannot be approved until the shop phone number is set in Settings."
 msgstr ""
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:662
+#: includes/class-seb-booking.php:664
 msgid "%1$s: %2$d"
 msgstr ""
 
-#: includes/class-seb-booking.php:733
+#: includes/class-seb-booking.php:735
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr ""
 
-#: includes/class-seb-booking.php:735
+#: includes/class-seb-booking.php:737
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr ""
 
-#: includes/class-seb-booking.php:737
+#: includes/class-seb-booking.php:739
+msgid "This session is not open for booking yet. Please choose another date or time."
+msgstr ""
+
+#: includes/class-seb-booking.php:741
 msgid "This session is not available. Please choose another date or time."
 msgstr ""
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:749
+#: includes/class-seb-booking.php:753
 msgid "%s yen"
 msgstr ""
 
-#: includes/class-seb-booking.php:792 includes/class-seb-booking.php:810
+#: includes/class-seb-booking.php:796 includes/class-seb-booking.php:814
 msgid "Please check the highlighted fields."
 msgstr ""
 
-#: includes/class-seb-booking.php:792
+#: includes/class-seb-booking.php:796
 msgid "Choose a session."
 msgstr ""
 
-#: includes/class-seb-booking.php:851
+#: includes/class-seb-booking.php:855
 msgid "Enter the number of people as a number."
 msgstr ""
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:870
+#: includes/class-seb-booking.php:874
 msgid "Enter at least 1 person for: %s"
 msgstr ""
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:873
+#: includes/class-seb-booking.php:877
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr ""
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:899
+#: includes/class-seb-booking.php:903
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:967 includes/class-seb-rest.php:203
+#: includes/class-seb-booking.php:971 includes/class-seb-rest.php:203
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
@@ -1932,16 +2003,16 @@ msgstr ""
 msgid "The spam check could not be completed. Please try again in a moment."
 msgstr ""
 
-#: includes/class-seb-rest.php:291
+#: includes/class-seb-rest.php:296
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:355
+#: includes/class-seb-rest.php:359
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:363
+#: includes/class-seb-rest.php:367
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
