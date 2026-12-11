@@ -69,11 +69,11 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The registry has the five current options, and the plugin's constants refer to it.
+	 * The registry has the six current options, and the plugin's constants refer to it.
 	 */
 	public function test_option_registry() {
 		$this->assertSame(
-			array( 'seb_settings', 'seb_mail_templates', 'seb_form_fields', 'seb_few_seats', 'seb_db_version' ),
+			array( 'seb_settings', 'seb_mail_templates', 'seb_form_fields', 'seb_few_seats', 'seb_db_version', 'seb_booking_window' ),
 			array_values( SEB_Data_Registry::OPTIONS )
 		);
 		$this->assertSame( SEB_Data_Registry::OPTIONS['settings'], SEB_Settings::OPTION );
@@ -81,6 +81,7 @@ class SEB_Uninstall_Test extends WP_UnitTestCase {
 		$this->assertSame( SEB_Data_Registry::OPTIONS['form_fields'], SEB_Form_Fields::OPTION );
 		$this->assertSame( SEB_Data_Registry::OPTIONS['few_seats'], SEB_Rest::FEW_SEATS_OPTION );
 		$this->assertSame( SEB_Data_Registry::OPTIONS['db_version'], SEB_Install::DB_VERSION_OPTION );
+		$this->assertSame( SEB_Data_Registry::OPTIONS['booking_window'], SEB_Booking_Window::OPTION );
 		$this->assertSame( SEB_Data_Registry::CRON_HOOK, SEB_Cron::HOOK );
 		$this->assertSame( SEB_Data_Registry::TRANSIENT_INDEX, SEB_Transients::INDEX_PREFIX );
 		$this->assertStringStartsWith( SEB_Data_Registry::TRANSIENT_PREFIX, SEB_Data_Registry::TRANSIENT_INDEX );
