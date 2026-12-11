@@ -27,9 +27,19 @@ final class SEB_Bookings_Page {
 	const CAPABILITY = SEB_Install::CAP_MANAGE_BOOKINGS;
 
 	/**
-	 * Bulk action of the list.
+	 * Bulk action of the list: approve pending bookings and send the confirmation emails.
 	 */
 	const BULK_APPROVE = 'seb_approve';
+
+	/**
+	 * Bulk action of the list: delete bookings without sending emails (administrators only).
+	 */
+	const BULK_DELETE = 'seb_delete';
+
+	/**
+	 * Capability for deleting bookings, which cannot be undone.
+	 */
+	const DELETE_CAPABILITY = 'manage_options';
 
 	/**
 	 * Action for admin-post.php that opens a booking (see open_url()).
@@ -171,7 +181,16 @@ final class SEB_Bookings_Page {
 	}
 
 	/**
-	 * Handles bulk approval and the confirmation form before anything is shown.
+	 * Whether the current user may delete bookings.
+	 *
+	 * @return bool
+	 */
+	public static function can_delete(): bool {
+		return current_user_can( self::DELETE_CAPABILITY );
+	}
+
+	/**
+	 * Handles the bulk actions, deleting and the confirmation form before anything is shown.
 	 *
 	 * @return void
 	 */
@@ -181,16 +200,26 @@ final class SEB_Bookings_Page {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification -- Each branch checks its nonce before anything changes.
-		$bulk = isset( $_REQUEST['action'] ) && self::BULK_APPROVE === $_REQUEST['action'];
-		$bulk = $bulk || ( isset( $_REQUEST['action2'] ) && self::BULK_APPROVE === $_REQUEST['action2'] );
+		$bulk = self::requested_bulk_action();
 		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
 		$post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
 
-		if ( $bulk ) {
+		if ( '' !== $bulk ) {
 			check_admin_referer( 'bulk-seb_bookings' );
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to integers.
 			$ids = isset( $_REQUEST['booking'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['booking'] ) ) : array();
+			if ( self::BULK_DELETE === $bulk ) {
+				self::check_delete_permission();
+				self::redirect( self::process_delete( $ids ) + self::current_filter_args() );
+			}
 			self::redirect( self::process_bulk( $ids ) + self::current_filter_args() );
+		}
+
+		if ( 'booking' === $view && $post && isset( $_POST['seb_delete'] ) ) {
+			$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+			check_admin_referer( self::delete_nonce_action( $id ) );
+			self::check_delete_permission();
+			self::redirect( self::process_delete( array( $id ) ) );
 		}
 
 		if ( 'booking' === $view && $post && isset( $_POST['seb_resend'] ) ) {
@@ -230,6 +259,38 @@ final class SEB_Bookings_Page {
 			self::redirect( self::current_filter_args() );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification
+	}
+
+	/**
+	 * Bulk action chosen in the list: one of BULK_APPROVE and BULK_DELETE, or '' for none.
+	 *
+	 * The list has a bulk action menu above (action) and below (action2) the table. If they ask
+	 * for different actions, nothing is done.
+	 *
+	 * @return string
+	 */
+	private static function requested_bulk_action(): string {
+		$actions = array();
+		foreach ( array( 'action', 'action2' ) as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked before the action is taken.
+			$value = isset( $_REQUEST[ $key ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $key ] ) ) : '';
+			if ( in_array( $value, array( self::BULK_APPROVE, self::BULK_DELETE ), true ) ) {
+				$actions[ $value ] = true;
+			}
+		}
+
+		return 1 === count( $actions ) ? (string) array_key_first( $actions ) : '';
+	}
+
+	/**
+	 * Stops the request unless the current user may delete bookings.
+	 *
+	 * @return void
+	 */
+	private static function check_delete_permission() {
+		if ( ! self::can_delete() ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to delete bookings.', 'simple-event-booking' ), 403 );
+		}
 	}
 
 	/**
@@ -274,6 +335,16 @@ final class SEB_Bookings_Page {
 	 */
 	public static function nonce_action( int $id, string $operation ): string {
 		return 'seb_booking_' . $operation . '_' . $id;
+	}
+
+	/**
+	 * Nonce action of the delete button of a booking.
+	 *
+	 * @param int $id Booking ID.
+	 * @return string
+	 */
+	public static function delete_nonce_action( int $id ): string {
+		return 'seb_delete_booking_' . $id;
 	}
 
 	/**
@@ -371,6 +442,23 @@ final class SEB_Bookings_Page {
 	}
 
 	/**
+	 * Deletes bookings without sending emails. Permission and nonce must already be checked.
+	 *
+	 * @param int[] $ids Booking IDs.
+	 * @return array<string, int> Query arguments for the redirect: the number of bookings deleted.
+	 */
+	public static function process_delete( array $ids ): array {
+		$deleted = 0;
+		foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+			if ( SEB_Booking::delete( $id ) ) {
+				++$deleted;
+			}
+		}
+
+		return array( 'seb_deleted' => $deleted );
+	}
+
+	/**
 	 * Renders the screen.
 	 *
 	 * @return void
@@ -421,16 +509,26 @@ final class SEB_Bookings_Page {
 		<hr class="wp-header-end">
 		<?php self::render_phone_notice(); ?>
 		<?php self::render_bulk_notice(); ?>
+		<?php self::render_delete_notice(); ?>
 		<?php $table->views(); ?>
 		<?php
+		// Questions before each bulk action, keyed by the action.
 		$confirm = array(
-			'action' => self::BULK_APPROVE,
-			/* translators: %d: number of bookings. Keep "%d". */
-			'one'    => __( 'Approve %d booking and send the confirmation email to the customer?', 'simple-event-booking' ),
-			/* translators: %d: number of bookings. Keep "%d". */
-			'many'   => __( 'Approve %d bookings and send the confirmation emails to the customers?', 'simple-event-booking' ),
-			'none'   => __( 'Select the bookings to approve.', 'simple-event-booking' ),
+			self::BULK_APPROVE => array(
+				/* translators: %d: number of bookings. Keep "%d". */
+				'one'  => __( 'Approve %d booking and send the confirmation email to the customer?', 'simple-event-booking' ),
+				/* translators: %d: number of bookings. Keep "%d". */
+				'many' => __( 'Approve %d bookings and send the confirmation emails to the customers?', 'simple-event-booking' ),
+				'none' => __( 'Select the bookings to approve.', 'simple-event-booking' ),
+			),
 		);
+		if ( self::can_delete() ) {
+			$confirm[ self::BULK_DELETE ] = array(
+				'one'  => self::delete_question( false ),
+				'many' => self::delete_question( true ),
+				'none' => __( 'Select the bookings to delete.', 'simple-event-booking' ),
+			);
+		}
 		?>
 		<form method="get" action="<?php echo esc_url( admin_url( self::in_events_menu() ? 'edit.php' : 'admin.php' ) ); ?>" data-seb-bulk-confirm="<?php echo esc_attr( wp_json_encode( $confirm ) ); ?>">
 			<?php if ( self::in_events_menu() ) : ?>
@@ -501,6 +599,66 @@ final class SEB_Bookings_Page {
 	}
 
 	/**
+	 * Question before deleting bookings, with "%d" for the number.
+	 *
+	 * @param bool $many Whether more than one booking is deleted.
+	 * @return string
+	 */
+	private static function delete_question( bool $many ): string {
+		return $many
+			/* translators: %d: number of bookings. Keep "%d". */
+			? __( 'Delete %d bookings? No emails will be sent. This cannot be undone.', 'simple-event-booking' )
+			/* translators: %d: number of bookings. Keep "%d". */
+			: __( 'Delete %d booking? No email will be sent. This cannot be undone.', 'simple-event-booking' );
+	}
+
+	/**
+	 * Renders the number of bookings deleted.
+	 *
+	 * @return void
+	 */
+	private static function render_delete_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only result parameter.
+		if ( ! isset( $_GET['seb_deleted'] ) ) {
+			return;
+		}
+		$deleted = absint( $_GET['seb_deleted'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		/* translators: %d: number of bookings. */
+		$text = sprintf( _n( 'Deleted %d booking. No email was sent.', 'Deleted %d bookings. No emails were sent.', $deleted, 'simple-event-booking' ), $deleted );
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $text ) . '</p></div>';
+	}
+
+	/**
+	 * Renders the button that deletes the booking (administrators only).
+	 *
+	 * @param array<string, mixed> $booking Booking from SEB_Booking::get().
+	 * @return void
+	 */
+	private static function render_delete_form( array $booking ) {
+		if ( ! self::can_delete() ) {
+			return;
+		}
+
+		$id     = (int) $booking['id'];
+		$action = self::url(
+			array(
+				'view' => 'booking',
+				'id'   => $id,
+			)
+		);
+		?>
+		<h2><?php esc_html_e( 'Delete this booking', 'simple-event-booking' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Deletes the booking and its email history, for example a test booking. No email is sent to the customer or the shop. This cannot be undone.', 'simple-event-booking' ); ?></p>
+		<form method="post" action="<?php echo esc_url( $action ); ?>" data-seb-confirm="<?php echo esc_attr( sprintf( self::delete_question( false ), 1 ) ); ?>">
+			<?php wp_nonce_field( self::delete_nonce_action( $id ) ); ?>
+			<p><button type="submit" name="seb_delete" value="1" class="button button-link-delete"><?php esc_html_e( 'Delete this booking', 'simple-event-booking' ); ?></button></p>
+		</form>
+		<?php
+	}
+
+	/**
 	 * Renders one booking with the buttons for the next step.
 	 *
 	 * @param array<string, mixed>|null $booking Booking from SEB_Booking::get().
@@ -547,6 +705,7 @@ final class SEB_Bookings_Page {
 		echo '</p>';
 
 		self::render_mail_log( $booking );
+		self::render_delete_form( $booking );
 	}
 
 	/**

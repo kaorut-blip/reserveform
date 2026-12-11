@@ -12,7 +12,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 }
 
 /**
- * Lists bookings with status links, filters, search and bulk approval.
+ * Lists bookings with status links, filters, search, bulk approval and (for administrators) bulk deletion.
  */
 final class SEB_Bookings_List_Table extends WP_List_Table {
 
@@ -111,9 +111,14 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	 * @return array<string, string>
 	 */
 	protected function get_bulk_actions() {
-		return array(
-			'seb_approve' => __( 'Approve and send confirmation emails', 'simple-event-booking' ),
+		$actions = array(
+			SEB_Bookings_Page::BULK_APPROVE => __( 'Approve and send confirmation emails', 'simple-event-booking' ),
 		);
+		if ( SEB_Bookings_Page::can_delete() ) {
+			$actions[ SEB_Bookings_Page::BULK_DELETE ] = __( 'Delete (no emails are sent)', 'simple-event-booking' );
+		}
+
+		return $actions;
 	}
 
 	/**
@@ -192,13 +197,14 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Checkbox for bulk actions. Only pending bookings can be approved.
+	 * Checkbox for bulk actions. Only pending bookings can be approved; administrators can delete
+	 * bookings of any status.
 	 *
 	 * @param array<string, mixed> $item Booking row.
 	 * @return string
 	 */
 	protected function column_cb( $item ) {
-		if ( 'pending' !== $item['status'] ) {
+		if ( 'pending' !== $item['status'] && ! SEB_Bookings_Page::can_delete() ) {
 			return '';
 		}
 
