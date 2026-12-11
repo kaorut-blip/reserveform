@@ -542,12 +542,13 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 	 */
 	public function test_handle_clear_requires_permission_and_nonce() {
 		$this->add_closures_around_today();
-		$_POST = array(
+		$form = array(
 			'action' => SEB_Closures_Page::CLEAR_ACTION,
 			'target' => 'all',
 		);
 
-		$_REQUEST = $_POST;
+		$_POST    = $form;
+		$_REQUEST = $form;
 
 		// A nonce for another action of the screen is not enough.
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
