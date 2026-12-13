@@ -43,7 +43,7 @@ if ( array() !== $seb_conflicts ) {
 }
 
 define( 'SEB_VERSION', '0.1.3' );
-define( 'SEB_DB_VERSION', '1.5.0' );
+define( 'SEB_DB_VERSION', '1.6.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -63,6 +63,7 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-query.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-privacy.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-cron.php';
 require_once SEB_PLUGIN_DIR . 'public/class-seb-shortcodes.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-event-meta-box.php';
