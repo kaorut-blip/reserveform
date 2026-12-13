@@ -217,25 +217,29 @@ final class SEB_Rules {
 	 * Stops or reopens sessions of one date, as chosen on the Closures screen.
 	 *
 	 * Only times in $shown that are sessions of the date now are changed. Stopping adds one "stop"
-	 * override; reopening deletes every "stop" override of that date and time.
+	 * override; reopening deletes every "stop" override of that date and time. Each write is checked:
+	 * a session counts as changed only if the database took the change.
 	 *
 	 * @param int      $event_id Event post ID.
 	 * @param string   $date     Date, Y-m-d.
 	 * @param string[] $shown    Start times that were on the form.
 	 * @param string[] $stopped  Start times to stop (checked on the form).
-	 * @return int Number of sessions changed.
+	 * @return array{changed: int, failed: string[]} Sessions changed, and start times whose change could not be saved.
 	 */
-	public static function save_session_stops( int $event_id, string $date, array $shown, array $stopped ): int {
+	public static function save_session_stops( int $event_id, string $date, array $shown, array $stopped ): array {
 		global $wpdb;
 
+		$result = array(
+			'changed' => 0,
+			'failed'  => array(),
+		);
 		if ( ! SEB_Schedule::parse_date( $date ) ) {
-			return 0;
+			return $result;
 		}
 
 		$current = SEB_Schedule::get_session_times( $event_id, $date, $date )[ $date ] ?? array();
 		$wanted  = array_fill_keys( self::time_list( $stopped ), true );
 		$table   = SEB_Install::table_name( 'overrides' );
-		$changed = 0;
 
 		foreach ( self::time_list( $shown ) as $time ) {
 			if ( ! array_key_exists( $time, $current ) ) {
@@ -245,7 +249,7 @@ final class SEB_Rules {
 			$stop = isset( $wanted[ $time ] );
 			if ( $stop && ! $current[ $time ] ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-				$wpdb->insert(
+				$written = $wpdb->insert(
 					$table,
 					array(
 						'event_id'   => $event_id,
@@ -255,10 +259,14 @@ final class SEB_Rules {
 						'capacity'   => null,
 					)
 				);
-				++$changed;
+				if ( 1 === $written ) {
+					++$result['changed'];
+				} else {
+					$result['failed'][] = $time;
+				}
 			} elseif ( ! $stop && $current[ $time ] ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-				$wpdb->query(
+				$deleted = $wpdb->query(
 					$wpdb->prepare(
 						'DELETE FROM %i WHERE event_id = %d AND event_date = %s AND start_time = %s AND status = %s',
 						$table,
@@ -268,11 +276,15 @@ final class SEB_Rules {
 						'stop'
 					)
 				);
-				++$changed;
+				if ( false === $deleted ) {
+					$result['failed'][] = $time;
+				} elseif ( $deleted > 0 ) {
+					++$result['changed'];
+				}
 			}
 		}
 
-		return $changed;
+		return $result;
 	}
 
 	/**

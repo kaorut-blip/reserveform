@@ -41,6 +41,9 @@ class SEB_Session_Closures_Test extends WP_UnitTestCase {
 	 * Clears request state.
 	 */
 	public function tear_down() {
+		global $wpdb;
+
+		$wpdb->suppress_errors( false );
 		$_GET     = array();
 		$_POST    = array();
 		$_REQUEST = array();
@@ -248,24 +251,134 @@ class SEB_Session_Closures_Test extends WP_UnitTestCase {
 	 * Stopping and reopening a session changes what customers can book; only shown times change.
 	 */
 	public function test_save_session_stops() {
-		$this->assertSame( 1, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array( '11:00' ) ) );
+		$this->assertSame( 1, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array( '11:00' ) )['changed'] );
 		$this->assertSame( array( '14:00' ), $this->session_times( '2027-01-09' ) );
 		$this->assertSame( array( '11:00', '14:00' ), $this->session_times( '2027-01-10' ), 'Other dates are not changed.' );
 
-		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array( '11:00' ) ) );
+		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array( '11:00' ) )['changed'] );
 		$this->assertSame( 1, $this->count_stops( '2027-01-09' ), 'Saving again adds no duplicate.' );
 
-		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '14:00' ), array() ), 'A time not on the form is kept.' );
+		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '14:00' ), array() )['changed'], 'A time not on the form is kept.' );
 		$this->assertSame( array( '14:00' ), $this->session_times( '2027-01-09' ) );
 
 		$this->add_override( '2027-01-09', '11:00', 'stop' );
-		$this->assertSame( 1, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array() ) );
+		$this->assertSame( 1, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array() )['changed'] );
 		$this->assertSame( array( '11:00', '14:00' ), $this->session_times( '2027-01-09' ) );
 		$this->assertSame( 0, $this->count_stops( '2027-01-09' ), 'Reopening removes every stop of that time.' );
 
-		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '09:00', '25:00', 'x' ), array( '09:00', '25:00', 'x' ) ) );
-		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-02-30', array( '11:00' ), array( '11:00' ) ) );
+		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '09:00', '25:00', 'x' ), array( '09:00', '25:00', 'x' ) )['changed'] );
+		$this->assertSame( 0, SEB_Rules::save_session_stops( $this->event_id, '2027-02-30', array( '11:00' ), array( '11:00' ) )['changed'] );
 		$this->assertSame( 0, $this->count_stops( '2027-01-09' ) );
+	}
+
+	/**
+	 * Makes writes to the overrides table fail for the given start times.
+	 *
+	 * @param string[] $times Start times, H:i.
+	 */
+	private function fail_override_writes( array $times ) {
+		global $wpdb;
+
+		$wpdb->suppress_errors( true );
+		$table = SEB_Install::table_name( 'overrides' );
+		add_filter(
+			'query',
+			static function ( $query ) use ( $table, $times ) {
+				if ( ! preg_match( '/^\s*(INSERT INTO|DELETE FROM)\s+`?' . preg_quote( $table, '/' ) . '`?/i', $query ) ) {
+					return $query;
+				}
+				foreach ( $times as $time ) {
+					if ( str_contains( $query, "'" . $time . "'" ) || str_contains( $query, "'" . $time . ":00'" ) ) {
+						return 'SELECT seb_no_such_function()';
+					}
+				}
+
+				return $query;
+			}
+		);
+	}
+
+	/**
+	 * A failed database write is reported, not counted, and the session keeps its saved state.
+	 */
+	public function test_save_session_stops_reports_failed_writes() {
+		$this->add_override( '2027-01-09', '14:00', 'stop' );
+		$this->fail_override_writes( array( '11:00', '14:00' ) );
+
+		$result = SEB_Rules::save_session_stops( $this->event_id, '2027-01-09', array( '11:00', '14:00' ), array( '11:00' ) );
+
+		$this->assertSame( 0, $result['changed'] );
+		$this->assertSame( array( '11:00', '14:00' ), $result['failed'] );
+		$this->assertSame(
+			array(
+				'11:00' => false,
+				'14:00' => true,
+			),
+			SEB_Schedule::get_session_times( $this->event_id, '2027-01-09', '2027-01-09' )['2027-01-09'],
+			'Sessions that could not be written are not shown as changed.'
+		);
+	}
+
+	/**
+	 * The form result tells apart saved, unchanged, partly saved and failed.
+	 */
+	public function test_process_sessions_results() {
+		$request = array(
+			'target' => (string) $this->event_id,
+			'date'   => '2027-01-09',
+			'shown'  => array( $this->event_id => array( '11:00', '14:00' ) ),
+			'stops'  => array( $this->event_id => array( '11:00' ) ),
+		);
+
+		$args = SEB_Closures_Page::process_sessions( $request );
+		$this->assertSame( 'sessions_saved', $args['seb_message'] );
+		$this->assertSame( 1, $args['seb_count'] );
+		$this->assertArrayNotHasKey( 'seb_failed', $args );
+
+		$args = SEB_Closures_Page::process_sessions( $request );
+		$this->assertSame( 'sessions_unchanged', $args['seb_message'] );
+		$this->assertSame( 0, $args['seb_count'] );
+
+		$this->fail_override_writes( array( '14:00' ) );
+		$request['stops'] = array( $this->event_id => array( '14:00' ) );
+		$args             = SEB_Closures_Page::process_sessions( $request );
+		$this->assertSame( 'sessions_partial', $args['seb_message'], '11:00 was reopened, 14:00 failed.' );
+		$this->assertSame( 1, $args['seb_count'] );
+		$this->assertSame( $this->event_id . '@14:00', $args['seb_failed'] );
+
+		$request['stops'] = array( $this->event_id => array( '11:00', '14:00' ) );
+		$args             = SEB_Closures_Page::process_sessions( $request );
+		$this->assertSame( 'sessions_partial', $args['seb_message'] );
+
+		$request['stops'] = array( $this->event_id => array( '11:00', '14:00' ) );
+		$args             = SEB_Closures_Page::process_sessions( $request );
+		$this->assertSame( 'sessions_failed', $args['seb_message'] );
+		$this->assertSame( 0, $args['seb_count'] );
+	}
+
+	/**
+	 * The failure message names the sessions; for all events it adds the event title.
+	 */
+	public function test_failed_message() {
+		$this->assertSame( array( '11:00', '14:00' ), SEB_Closures_Page::failed_labels( $this->event_id . '@11:00,' . $this->event_id . '@14:00,x,9@25:00', $this->event_id ) );
+		$this->assertSame( array( 'Test tour 11:00' ), SEB_Closures_Page::failed_labels( $this->event_id . '@11:00', null ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET = array(
+			'month'       => '2027-01',
+			'target'      => (string) $this->event_id,
+			'day'         => '2027-01-09',
+			'seb_message' => 'sessions_failed',
+			'seb_date'    => '2027-01-09',
+			'seb_failed'  => $this->event_id . '@11:00',
+		);
+
+		ob_start();
+		SEB_Closures_Page::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'notice-error', $html );
+		$this->assertStringContainsString( 'could not be saved: 11:00.', $html );
 	}
 
 	/**
