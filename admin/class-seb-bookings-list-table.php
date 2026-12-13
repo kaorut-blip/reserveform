@@ -122,6 +122,29 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	}
 
 	/**
+	 * The bulk action menu. Its Apply button sends the form by POST to the list as it is shown now,
+	 * while the Filter and Search buttons still send it by GET.
+	 *
+	 * @param string $which Above (top) or below (bottom) the table.
+	 * @return void
+	 */
+	protected function bulk_actions( $which = '' ) {
+		ob_start();
+		parent::bulk_actions( $which );
+		$html = (string) ob_get_clean();
+
+		$attributes = ' formmethod="post" formaction="' . esc_url( SEB_Bookings_Page::bulk_action_url() ) . '"';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output of WP_List_Table; the added URL is escaped.
+		echo preg_replace_callback(
+			'/ id="doaction2?"/',
+			static function ( array $m ) use ( $attributes ): string {
+				return $m[0] . $attributes;
+			},
+			$html
+		);
+	}
+
+	/**
 	 * Links to each status with the number of bookings.
 	 *
 	 * @return array<string, string>
