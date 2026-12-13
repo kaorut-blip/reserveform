@@ -422,10 +422,13 @@ final class SEB_Mailer {
 	 * @param string        $type       Kind of email (see TYPES).
 	 * @param string        $message    Message written by staff.
 	 * @param string[]|null $recipients Addresses to send to instead of the usual ones (for resending).
+	 * @param array|null    $booking    The booking as it was saved (from SEB_Booking::get()), so that the
+	 *                                  email tells what was saved even if the booking changed since.
+	 *                                  Read again when not given.
 	 * @return bool Whether every recipient was sent the email.
 	 */
-	public static function send( int $booking_id, string $type, string $message = '', ?array $recipients = null ): bool {
-		$booking = SEB_Booking::get( $booking_id );
+	public static function send( int $booking_id, string $type, string $message = '', ?array $recipients = null, ?array $booking = null ): bool {
+		$booking = null !== $booking && (int) ( $booking['id'] ?? 0 ) === $booking_id ? $booking : SEB_Booking::get( $booking_id );
 		if ( null === $booking || ! in_array( $type, self::TYPES, true ) ) {
 			return false;
 		}

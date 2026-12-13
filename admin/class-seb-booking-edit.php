@@ -44,6 +44,14 @@ final class SEB_Booking_Edit {
 	private static $preview = null;
 
 	/**
+	 * After someone else changed the booking first: what the staff member entered, as differences
+	 * from the booking as it is now (item, now, entered). The form then shows the booking as it is now.
+	 *
+	 * @var array<int, array{0: string, 1: string, 2: string}>|null
+	 */
+	private static $conflict = null;
+
+	/**
 	 * URL of the screen.
 	 *
 	 * @param int                       $id   Booking ID.
@@ -115,18 +123,17 @@ final class SEB_Booking_Edit {
 			self::$error = $result;
 			$current     = SEB_Booking::get( $id );
 			if ( 'seb_changed' === $result->get_error_code() && null !== $current ) {
-				// Show what is different from the booking as it is now; saving again overwrites it.
-				self::$input['version'] = SEB_Booking::version( $current );
-				self::preview( $id, $input );
+				self::reload( $current, $input );
 			}
 
 			return null;
 		}
 
-		$booking = SEB_Booking::get( $id );
+		// The notice tells what this change saved, to the address it saved.
+		$booking = $result['booking'];
 		$mail    = 'none';
 		if ( $input['send'] && null !== $booking && is_email( (string) $booking['email'] ) ) {
-			$mail = SEB_Mailer::send( $id, 'changed', $input['message'] ) ? 'sent' : 'failed';
+			$mail = SEB_Mailer::send( $id, 'changed', $input['message'], null, $booking ) ? 'sent' : 'failed';
 		}
 
 		return array(
@@ -135,6 +142,22 @@ final class SEB_Booking_Edit {
 			'seb_result' => 'changed',
 			'seb_mail'   => $mail,
 		);
+	}
+
+	/**
+	 * After someone else changed the booking first: the form is filled again with the booking as it is
+	 * now (and its version), and what the staff member entered is shown next to it. The old input is
+	 * not kept in the form, so saving again cannot overwrite the other change by mistake.
+	 *
+	 * @param array<string, mixed> $current Booking as it is now.
+	 * @param array<string, mixed> $input   What the staff member entered.
+	 * @return void
+	 */
+	private static function reload( array $current, array $input ) {
+		$checked        = SEB_Booking::prepare_edit( $current, $input );
+		self::$conflict = is_wp_error( $checked ) ? array() : SEB_Booking::changes( $current, $checked['after'] );
+		self::$input    = array();
+		self::$preview  = null;
 	}
 
 	/**
@@ -169,9 +192,10 @@ final class SEB_Booking_Edit {
 	 * @return void
 	 */
 	public static function reset() {
-		self::$error   = null;
-		self::$input   = array();
-		self::$preview = null;
+		self::$error    = null;
+		self::$input    = array();
+		self::$preview  = null;
+		self::$conflict = null;
 	}
 
 	/**
@@ -203,7 +227,12 @@ final class SEB_Booking_Edit {
 		$event_id = (int) ( self::$input['event'] ?? ( isset( $_GET['event'] ) ? absint( $_GET['event'] ) : 0 ) );
 		$date     = (string) ( self::$input['date'] ?? ( isset( $_GET['date'] ) ? sanitize_text_field( wp_unslash( $_GET['date'] ) ) : '' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-		$current  = SEB_Booking::get( $id );
+		$current = SEB_Booking::get( $id );
+		if ( null !== self::$conflict && null !== $current ) {
+			// The form starts again from the booking as it is now.
+			$event_id = (int) $current['event_id'];
+			$date     = (string) $current['event_date'];
+		}
 		$back_url = SEB_Bookings_Page::booking_url( $id );
 		?>
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Change the booking', 'simple-event-booking' ); ?></h1>
@@ -247,6 +276,7 @@ final class SEB_Booking_Edit {
 		<p class="description"><?php esc_html_e( 'Change the session, the number of people or the answers. Only the session, the number of people and the name are required.', 'simple-event-booking' ); ?></p>
 		<?php
 		self::render_error_notice();
+		self::render_conflict();
 		SEB_Manual_Booking::render_picker(
 			$events,
 			$event_id,
@@ -317,6 +347,43 @@ final class SEB_Booking_Edit {
 	}
 
 	/**
+	 * After someone else changed the booking first: what the staff member entered, next to the booking
+	 * as it is now.
+	 *
+	 * @return void
+	 */
+	private static function render_conflict() {
+		if ( null === self::$conflict ) {
+			return;
+		}
+		?>
+		<div class="notice notice-info inline seb-edit-conflict">
+			<p><?php esc_html_e( 'The form below now shows the booking as it is now. Your input was not saved. Compare it with the booking as it is now, enter again the changes you want to keep, and save.', 'simple-event-booking' ); ?></p>
+			<?php if ( array() !== self::$conflict ) : ?>
+				<table class="widefat striped seb-edit-changes">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Item', 'simple-event-booking' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Now', 'simple-event-booking' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Your input (not saved)', 'simple-event-booking' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( self::$conflict as $change ) : ?>
+							<tr>
+								<th scope="row"><?php echo esc_html( $change[0] ); ?></th>
+								<td><?php echo nl2br( esc_html( $change[1] ) ); ?></td>
+								<td><?php echo nl2br( esc_html( $change[2] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Renders the form: the session, the people, the answers, the notice to the customer and the preview.
 	 *
 	 * @param array<string, mixed>             $current    Booking from SEB_Booking::get().
@@ -361,6 +428,16 @@ final class SEB_Booking_Edit {
 				$submitted ? (array) self::$input['fields'] : self::answers( $current ),
 				$errors
 			);
+			$removed = (int) $current['event_id'] === $event_id ? SEB_Booking::removed_people( $current ) : array();
+			if ( array() !== $removed ) {
+				echo '<p class="description seb-edit-removed-people">';
+				printf(
+					/* translators: %s: people such as "senior: 2". */
+					esc_html__( 'This booking also has people in categories the event no longer has: %s. They are kept when the booking is changed.', 'simple-event-booking' ),
+					esc_html( SEB_Booking::format_people( (int) $current['event_id'], $removed ) )
+				);
+				echo '</p>';
+			}
 			?>
 
 			<h2><?php esc_html_e( 'Notice to the customer', 'simple-event-booking' ); ?></h2>
