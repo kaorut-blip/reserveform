@@ -46,8 +46,11 @@
 	background: #f6f7f7;
 }
 
-.seb-closures-calendar button {
+.seb-closures-calendar a {
 	display: flex;
+	box-sizing: border-box;
+	color: inherit;
+	text-decoration: none;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 0.2em;
@@ -55,21 +58,20 @@
 	height: 100%;
 	min-height: 5em;
 	padding: 0.4em;
-	border: 0;
-	background: transparent;
 	text-align: left;
-	cursor: pointer;
 }
 
-.seb-closures-calendar button:hover,
-.seb-closures-calendar button:focus {
+.seb-closures-calendar a:hover,
+.seb-closures-calendar a:focus {
 	background: #f0f6fc;
 	outline: 2px solid #2271b1;
 	outline-offset: -2px;
+	box-shadow: none;
 }
 
-.seb-closures-calendar button:disabled {
-	cursor: not-allowed;
+.seb-closures-calendar .is-selected a {
+	outline: 3px solid #2271b1;
+	outline-offset: -3px;
 }
 
 .seb-closures-calendar .seb-day-number {
@@ -90,7 +92,7 @@
 	font-size: 0.85em;
 }
 
-.seb-closures-calendar .is-closed button {
+.seb-closures-calendar .is-closed a {
 	background: #fcf0f1;
 }
 
@@ -99,8 +101,58 @@
 	font-weight: 600;
 }
 
+.seb-closures-calendar .is-partly-closed a {
+	background: #fcf9e8;
+}
+
 .seb-closures-calendar .is-partly-closed .seb-day-state {
 	color: #996800;
+	font-weight: 600;
+}
+
+/* Panel of the selected date. */
+
+.seb-day-panel {
+	box-sizing: border-box;
+	max-width: 56em;
+	margin: 1em 0;
+	padding: 0.5em 1.2em 0.8em;
+	border: 1px solid #c3c4c7;
+	border-left: 4px solid #2271b1;
+	background: #fff;
+}
+
+.seb-day-panel h3 {
+	margin: 1.2em 0 0.4em;
+}
+
+.seb-day-panel .seb-day-event {
+	margin: 0.6em 0;
+}
+
+.seb-day-panel .seb-day-event legend {
+	font-weight: 600;
+	margin-bottom: 0.3em;
+}
+
+.seb-day-panel .seb-day-session {
+	display: inline-block;
+	margin: 0 1.5em 0.4em 0;
+}
+
+.seb-day-panel .seb-day-booked {
+	color: #b32d2e;
+	font-weight: 600;
+	margin-left: 0.3em;
+}
+
+.seb-day-panel .seb-day-note {
+	color: #996800;
+}
+
+.seb-day-panel .submit {
+	margin: 0.6em 0 0;
+	padding: 0;
 }
 
 .seb-closures-bulk .seb-weekdays label {

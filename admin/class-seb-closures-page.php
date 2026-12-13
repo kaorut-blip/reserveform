@@ -28,6 +28,16 @@ final class SEB_Closures_Page {
 	const TOGGLE_ACTION = 'seb_toggle_closure';
 
 	/**
+	 * Form action (admin-post.php) and nonce action for closing selected sessions of one date.
+	 */
+	const SESSIONS_ACTION = 'seb_save_session_closures';
+
+	/**
+	 * ID of the "closures on this date" panel, used as the link target.
+	 */
+	const PANEL_ID = 'seb-day-panel';
+
+	/**
 	 * Form action (admin-post.php) and nonce action for bulk changes.
 	 */
 	const BULK_ACTION = 'seb_bulk_closures';
@@ -50,6 +60,7 @@ final class SEB_Closures_Page {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_post_' . self::TOGGLE_ACTION, array( __CLASS__, 'handle_toggle' ) );
+		add_action( 'admin_post_' . self::SESSIONS_ACTION, array( __CLASS__, 'handle_sessions' ) );
 		add_action( 'admin_post_' . self::BULK_ACTION, array( __CLASS__, 'handle_bulk' ) );
 		add_action( 'admin_post_' . self::CLEAR_ACTION, array( __CLASS__, 'handle_clear' ) );
 		add_action( 'admin_post_' . self::WINDOW_ACTION, array( __CLASS__, 'handle_window' ) );
@@ -103,6 +114,7 @@ final class SEB_Closures_Page {
 		$message  = isset( $_GET['seb_message'] ) ? sanitize_key( wp_unslash( $_GET['seb_message'] ) ) : '';
 		$count    = isset( $_GET['seb_count'] ) ? absint( $_GET['seb_count'] ) : 0;
 		$selected = isset( $_GET['seb_date'] ) ? sanitize_text_field( wp_unslash( $_GET['seb_date'] ) ) : '';
+		$day      = SEB_Schedule::parse_date( isset( $_GET['day'] ) ? sanitize_text_field( wp_unslash( $_GET['day'] ) ) : '' );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( false === $target ) {
@@ -125,7 +137,12 @@ final class SEB_Closures_Page {
 				<button type="submit" class="button"><?php esc_html_e( 'Show', 'simple-event-booking' ); ?></button>
 			</form>
 
-			<?php self::render_calendar( $month, $target ); ?>
+			<?php
+			if ( $day ) {
+				self::render_day_panel( $day, $target, $events );
+			}
+			self::render_calendar( $month, $target, $day ? $day->format( 'Y-m-d' ) : '' );
+			?>
 
 			<h2><?php esc_html_e( 'Booking period', 'simple-event-booking' ); ?></h2>
 			<?php self::render_window_form( $target, $month ); ?>
@@ -140,13 +157,14 @@ final class SEB_Closures_Page {
 	}
 
 	/**
-	 * Renders the month calendar. Each date is a submit button that toggles the closure.
+	 * Renders the month calendar. Each date is a link that opens the panel of that date.
 	 *
 	 * @param DateTimeImmutable $month    First day of the month.
 	 * @param int|null          $event_id Target event, or null for all events.
+	 * @param string            $selected Date whose panel is open, Y-m-d, or ''.
 	 * @return void
 	 */
-	public static function render_calendar( DateTimeImmutable $month, ?int $event_id ) {
+	public static function render_calendar( DateTimeImmutable $month, ?int $event_id, string $selected = '' ) {
 		global $wp_locale;
 
 		$from          = $month->format( 'Y-m-01' );
@@ -165,6 +183,8 @@ final class SEB_Closures_Page {
 			}
 		}
 
+		$stopped = self::stopped_times( $event_id, $from, $to );
+
 		$prev = add_query_arg( 'month', $month->modify( '-1 month' )->format( 'Y-m' ), self::page_url( $event_id ) );
 		$next = add_query_arg( 'month', $month->modify( '+1 month' )->format( 'Y-m' ), self::page_url( $event_id ) );
 		?>
@@ -174,96 +194,102 @@ final class SEB_Closures_Page {
 			<a class="button" href="<?php echo esc_url( $next ); ?>"><?php esc_html_e( 'Next month &raquo;', 'simple-event-booking' ); ?></a>
 		</div>
 
-		<p class="description"><?php esc_html_e( 'Click a date to switch it between open and closed for the selected target.', 'simple-event-booking' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Click a date to close the whole day or selected sessions for the selected target.', 'simple-event-booking' ); ?></p>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="<?php echo esc_attr( self::TOGGLE_ACTION ); ?>">
-			<input type="hidden" name="target" value="<?php echo esc_attr( null === $event_id ? 'all' : (string) $event_id ); ?>">
-			<?php wp_nonce_field( self::TOGGLE_ACTION ); ?>
-			<table class="seb-closures-calendar">
-				<thead>
-					<tr>
-						<?php for ( $i = 0; $i < 7; $i++ ) : ?>
-							<th scope="col"><?php echo esc_html( $wp_locale->get_weekday_abbrev( $wp_locale->get_weekday( ( $start_of_week + $i ) % 7 ) ) ); ?></th>
-						<?php endfor; ?>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<?php
-						$offset = ( (int) $month->format( 'w' ) - $start_of_week + 7 ) % 7;
-						for ( $i = 0; $i < $offset; $i++ ) {
-							echo '<td class="seb-day is-empty"></td>';
+		<table class="seb-closures-calendar">
+			<thead>
+				<tr>
+					<?php for ( $i = 0; $i < 7; $i++ ) : ?>
+						<th scope="col"><?php echo esc_html( $wp_locale->get_weekday_abbrev( $wp_locale->get_weekday( ( $start_of_week + $i ) % 7 ) ) ); ?></th>
+					<?php endfor; ?>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<?php
+					$offset = ( (int) $month->format( 'w' ) - $start_of_week + 7 ) % 7;
+					for ( $i = 0; $i < $offset; $i++ ) {
+						echo '<td class="seb-day is-empty"></td>';
+					}
+
+					$days = (int) $month->format( 't' );
+					for ( $d = 1; $d <= $days; $d++ ) {
+						$day  = $month->setDate( (int) $month->format( 'Y' ), (int) $month->format( 'n' ), $d );
+						$date = $day->format( 'Y-m-d' );
+
+						self::render_day(
+							$day,
+							$event_id,
+							isset( $all_closed[ $date ] ),
+							$event_closed[ $date ] ?? array(),
+							$stopped[ $date ] ?? array(),
+							$holidays[ $date ] ?? '',
+							$date === $today,
+							$date === $selected
+						);
+
+						if ( 0 === ( $offset + $d ) % 7 && $d < $days ) {
+							echo '</tr><tr>';
 						}
+					}
 
-						$days = (int) $month->format( 't' );
-						for ( $d = 1; $d <= $days; $d++ ) {
-							$day  = $month->setDate( (int) $month->format( 'Y' ), (int) $month->format( 'n' ), $d );
-							$date = $day->format( 'Y-m-d' );
-
-							self::render_day(
-								$day,
-								$event_id,
-								isset( $all_closed[ $date ] ),
-								$event_closed[ $date ] ?? array(),
-								$holidays[ $date ] ?? '',
-								$date === $today
-							);
-
-							if ( 0 === ( $offset + $d ) % 7 && $d < $days ) {
-								echo '</tr><tr>';
-							}
-						}
-
-						$trailing = ( 7 - ( $offset + $days ) % 7 ) % 7;
-						for ( $i = 0; $i < $trailing; $i++ ) {
-							echo '<td class="seb-day is-empty"></td>';
-						}
-						?>
-					</tr>
-				</tbody>
-			</table>
-		</form>
+					$trailing = ( 7 - ( $offset + $days ) % 7 ) % 7;
+					for ( $i = 0; $i < $trailing; $i++ ) {
+						echo '<td class="seb-day is-empty"></td>';
+					}
+					?>
+				</tr>
+			</tbody>
+		</table>
 		<?php
 	}
 
 	/**
-	 * Renders one date cell.
+	 * Renders one date cell: a link that opens the panel of that date.
 	 *
-	 * @param DateTimeImmutable $day          Date.
-	 * @param int|null          $event_id     Target event, or null for all events.
-	 * @param bool              $all_closed   Closed for all events.
-	 * @param array<int, true>  $event_closed Event-specific closures on this date, keyed by event ID.
-	 * @param string            $holiday      Public holiday name, or ''.
-	 * @param bool              $is_today     Whether the date is today.
+	 * @param DateTimeImmutable    $day          Date.
+	 * @param int|null             $event_id     Target event, or null for all events.
+	 * @param bool                 $all_closed   Closed for all events.
+	 * @param array<int, true>     $event_closed Event-specific closures on this date, keyed by event ID.
+	 * @param array<int, string[]> $stopped      Stopped start times on this date, keyed by event ID.
+	 * @param string               $holiday      Public holiday name, or ''.
+	 * @param bool                 $is_today     Whether the date is today.
+	 * @param bool                 $is_selected  Whether the panel of this date is open.
 	 * @return void
 	 */
-	private static function render_day( DateTimeImmutable $day, ?int $event_id, bool $all_closed, array $event_closed, string $holiday, bool $is_today ) {
-		$classes  = array( 'seb-day' );
-		$disabled = false;
+	private static function render_day( DateTimeImmutable $day, ?int $event_id, bool $all_closed, array $event_closed, array $stopped, string $holiday, bool $is_today, bool $is_selected ) {
+		$classes = array( 'seb-day' );
+		$states  = array();
+		$closed  = false;
 
 		if ( null === $event_id ) {
-			$pressed = $all_closed;
+			$closed = $all_closed;
 			if ( $all_closed ) {
-				$state = __( 'Closed (all events)', 'simple-event-booking' );
+				$states[] = __( 'Closed (all events)', 'simple-event-booking' );
 			} elseif ( array() !== $event_closed ) {
 				/* translators: %d: number of events */
-				$state     = sprintf( _n( '%d event closed', '%d events closed', count( $event_closed ), 'simple-event-booking' ), count( $event_closed ) );
-				$classes[] = 'is-partly-closed';
-			} else {
-				$state = '';
+				$states[] = sprintf( _n( '%d event closed', '%d events closed', count( $event_closed ), 'simple-event-booking' ), count( $event_closed ) );
+			}
+			$sessions = array_sum( array_map( 'count', $stopped ) );
+			if ( ! $all_closed && $sessions > 0 ) {
+				/* translators: %d: number of sessions */
+				$states[] = sprintf( _n( '%d session closed', '%d sessions closed', $sessions, 'simple-event-booking' ), $sessions );
 			}
 		} elseif ( $all_closed ) {
-			$pressed  = true;
-			$disabled = true;
-			$state    = __( 'Closed (all events)', 'simple-event-booking' );
-		} else {
-			$pressed = isset( $event_closed[ $event_id ] );
-			$state   = $pressed ? __( 'Closed', 'simple-event-booking' ) : '';
+			$closed   = true;
+			$states[] = __( 'Closed (all events)', 'simple-event-booking' );
+		} elseif ( isset( $event_closed[ $event_id ] ) ) {
+			$closed   = true;
+			$states[] = __( 'Closed', 'simple-event-booking' );
+		} elseif ( ! empty( $stopped[ $event_id ] ) ) {
+			/* translators: %s: start times, such as "11:00, 14:00" */
+			$states[] = sprintf( __( '%s closed', 'simple-event-booking' ), implode( ', ', $stopped[ $event_id ] ) );
 		}
 
-		if ( $pressed ) {
+		if ( $closed ) {
 			$classes[] = 'is-closed';
+		} elseif ( array() !== $states ) {
+			$classes[] = 'is-partly-closed';
 		}
 		if ( '' !== $holiday ) {
 			$classes[] = 'is-holiday';
@@ -271,22 +297,157 @@ final class SEB_Closures_Page {
 		if ( $is_today ) {
 			$classes[] = 'is-today';
 		}
+		if ( $is_selected ) {
+			$classes[] = 'is-selected';
+		}
 
+		$url = add_query_arg(
+			array(
+				'month' => $day->format( 'Y-m' ),
+				'day'   => $day->format( 'Y-m-d' ),
+			),
+			self::page_url( $event_id )
+		) . '#' . self::PANEL_ID;
 		?>
 		<td class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>">
-			<button type="submit" name="date" value="<?php echo esc_attr( $day->format( 'Y-m-d' ) ); ?>"
-				aria-pressed="<?php echo esc_attr( $pressed ? 'true' : 'false' ); ?>"
-				<?php disabled( $disabled ); ?>>
+			<a href="<?php echo esc_url( $url ); ?>" data-date="<?php echo esc_attr( $day->format( 'Y-m-d' ) ); ?>"<?php echo $is_selected ? ' aria-current="date"' : ''; ?>>
 				<span class="seb-day-number" aria-hidden="true"><?php echo esc_html( $day->format( 'j' ) ); ?></span>
 				<span class="screen-reader-text"><?php echo esc_html( wp_date( get_option( 'date_format' ), $day->getTimestamp() ) ); ?></span>
 				<?php if ( '' !== $holiday ) : ?>
 					<span class="seb-day-holiday"><?php echo esc_html( $holiday ); ?></span>
 				<?php endif; ?>
-				<?php if ( '' !== $state ) : ?>
+				<?php foreach ( $states as $state ) : ?>
 					<span class="seb-day-state"><?php echo esc_html( $state ); ?></span>
-				<?php endif; ?>
-			</button>
+				<?php endforeach; ?>
+			</a>
 		</td>
+		<?php
+	}
+
+	/**
+	 * Stopped start times per date and event in a range.
+	 *
+	 * @param int|null $event_id Target event, or null for every event on the target list.
+	 * @param string   $from     First date, Y-m-d.
+	 * @param string   $to       Last date, Y-m-d.
+	 * @return array<string, array<int, string[]>> Start times keyed by event ID, keyed by date.
+	 */
+	private static function stopped_times( ?int $event_id, string $from, string $to ): array {
+		$ids    = null === $event_id ? wp_list_pluck( self::get_events(), 'ID' ) : array( $event_id );
+		$result = array();
+
+		foreach ( $ids as $id ) {
+			foreach ( SEB_Schedule::get_session_times( (int) $id, $from, $to ) as $date => $times ) {
+				$closed = array_keys( array_filter( $times ) );
+				if ( array() !== $closed ) {
+					$result[ $date ][ (int) $id ] = $closed;
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Renders the panel of one date: the whole-day closure and the sessions that can be closed.
+	 *
+	 * @param DateTimeImmutable $day      Date.
+	 * @param int|null          $event_id Target event, or null for all events.
+	 * @param WP_Post[]         $events   Events on the target list.
+	 * @return void
+	 */
+	public static function render_day_panel( DateTimeImmutable $day, ?int $event_id, array $events ) {
+		$date       = $day->format( 'Y-m-d' );
+		$target     = null === $event_id ? 'all' : (string) $event_id;
+		$all_closed = SEB_Closures::exists( $date, null );
+		$own_closed = null === $event_id ? $all_closed : SEB_Closures::exists( $date, $event_id );
+		$label      = wp_date( get_option( 'date_format' ), $day->getTimestamp() );
+
+		$groups = array();
+		foreach ( null === $event_id ? wp_list_pluck( $events, 'ID' ) : array( $event_id ) as $id ) {
+			$times = SEB_Schedule::get_session_times( (int) $id, $date, $date )[ $date ] ?? array();
+			if ( array() !== $times ) {
+				$groups[ (int) $id ] = $times;
+			}
+		}
+		?>
+		<div id="<?php echo esc_attr( self::PANEL_ID ); ?>" class="seb-day-panel">
+			<h2>
+				<?php
+				/* translators: %s: date */
+				echo esc_html( sprintf( __( 'Closures on %s', 'simple-event-booking' ), $label ) );
+				?>
+			</h2>
+
+			<h3><?php esc_html_e( 'Whole day', 'simple-event-booking' ); ?></h3>
+			<?php if ( null !== $event_id && $all_closed ) : ?>
+				<p><?php esc_html_e( 'This date is closed for all events. Change it with the target "All events".', 'simple-event-booking' ); ?></p>
+			<?php else : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="seb-day-whole">
+					<input type="hidden" name="action" value="<?php echo esc_attr( self::TOGGLE_ACTION ); ?>">
+					<input type="hidden" name="target" value="<?php echo esc_attr( $target ); ?>">
+					<input type="hidden" name="date" value="<?php echo esc_attr( $date ); ?>">
+					<?php wp_nonce_field( self::TOGGLE_ACTION ); ?>
+					<p>
+						<?php echo esc_html( $own_closed ? __( 'Closed all day.', 'simple-event-booking' ) : __( 'Not closed all day.', 'simple-event-booking' ) ); ?>
+						<button type="submit" class="button<?php echo $own_closed ? '' : ' button-primary'; ?>">
+							<?php echo esc_html( $own_closed ? __( 'Open the whole day', 'simple-event-booking' ) : __( 'Close the whole day', 'simple-event-booking' ) ); ?>
+						</button>
+					</p>
+				</form>
+			<?php endif; ?>
+
+			<h3><?php esc_html_e( 'Close selected sessions', 'simple-event-booking' ); ?></h3>
+			<?php if ( array() === $groups ) : ?>
+				<p><?php esc_html_e( 'There are no sessions on this date.', 'simple-event-booking' ); ?></p>
+			<?php else : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="seb-day-sessions">
+					<input type="hidden" name="action" value="<?php echo esc_attr( self::SESSIONS_ACTION ); ?>">
+					<input type="hidden" name="target" value="<?php echo esc_attr( $target ); ?>">
+					<input type="hidden" name="date" value="<?php echo esc_attr( $date ); ?>">
+					<?php wp_nonce_field( self::SESSIONS_ACTION ); ?>
+					<p class="description"><?php esc_html_e( 'Check the sessions to close on this date. Bookings in a closed session are not cancelled; contact the customers separately.', 'simple-event-booking' ); ?></p>
+					<?php if ( $own_closed || $all_closed ) : ?>
+						<p class="seb-day-note"><?php esc_html_e( 'This date is closed all day, so no session can be booked now. The sessions below apply after the whole-day closure is removed.', 'simple-event-booking' ); ?></p>
+					<?php endif; ?>
+					<?php foreach ( $groups as $id => $times ) : ?>
+						<?php
+						$title    = get_the_title( $id );
+						$title    = '' !== $title ? $title : __( '(no title)', 'simple-event-booking' );
+						$bookings = SEB_Schedule::count_bookings_by_time( $id, $date );
+						?>
+						<fieldset class="seb-day-event">
+							<legend<?php echo null === $event_id ? '' : ' class="screen-reader-text"'; ?>>
+								<?php echo esc_html( $title ); ?>
+								<?php if ( null === $event_id && ! $all_closed && SEB_Closures::exists( $date, $id ) ) : ?>
+									<span class="seb-day-note"><?php esc_html_e( '(closed all day)', 'simple-event-booking' ); ?></span>
+								<?php endif; ?>
+							</legend>
+							<input type="hidden" name="events[]" value="<?php echo esc_attr( (string) $id ); ?>">
+							<?php foreach ( $times as $time => $is_stopped ) : ?>
+								<input type="hidden" name="<?php echo esc_attr( 'shown[' . $id . '][]' ); ?>" value="<?php echo esc_attr( $time ); ?>">
+								<label class="seb-day-session">
+									<input type="checkbox" name="<?php echo esc_attr( 'stops[' . $id . '][]' ); ?>" value="<?php echo esc_attr( $time ); ?>" <?php checked( $is_stopped ); ?>>
+									<?php
+									/* translators: %s: start time */
+									echo esc_html( sprintf( __( 'Close %s', 'simple-event-booking' ), $time ) );
+									?>
+									<?php if ( ! empty( $bookings[ $time ] ) ) : ?>
+										<span class="seb-day-booked">
+											<?php
+											/* translators: %d: number of bookings */
+											echo esc_html( sprintf( _n( '%d booking', '%d bookings', $bookings[ $time ], 'simple-event-booking' ), $bookings[ $time ] ) );
+											?>
+										</span>
+									<?php endif; ?>
+								</label>
+							<?php endforeach; ?>
+						</fieldset>
+					<?php endforeach; ?>
+					<p class="submit"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save session closures', 'simple-event-booking' ); ?></button></p>
+				</form>
+			<?php endif; ?>
+		</div>
 		<?php
 	}
 
@@ -515,6 +676,11 @@ final class SEB_Closures_Page {
 				$text = sprintf( __( '%s is now open.', 'simple-event-booking' ), $label );
 				$type = 'success';
 				break;
+			case 'sessions_saved':
+				/* translators: %s: date */
+				$text = sprintf( __( 'Saved the session closures on %s.', 'simple-event-booking' ), $label );
+				$type = 'success';
+				break;
 			case 'bulk_added':
 				/* translators: %d: number of days */
 				$text = sprintf( _n( 'Closed %d day.', 'Closed %d days.', $count, 'simple-event-booking' ), $count );
@@ -567,7 +733,20 @@ final class SEB_Closures_Page {
 		self::verify_request( self::TOGGLE_ACTION );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
 		$args = self::process_toggle( wp_unslash( $_POST ) );
-		wp_safe_redirect( add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) ) );
+		wp_safe_redirect( self::redirect_url( $args ) );
+		exit;
+	}
+
+	/**
+	 * Handles the session form of a date: checks permission and nonce, saves, and returns to the date.
+	 *
+	 * @return void
+	 */
+	public static function handle_sessions() {
+		self::verify_request( self::SESSIONS_ACTION );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in verify_request(); fields sanitized in process_*().
+		$args = self::process_sessions( wp_unslash( $_POST ) );
+		wp_safe_redirect( self::redirect_url( $args ) );
 		exit;
 	}
 
@@ -644,6 +823,7 @@ final class SEB_Closures_Page {
 		if ( ! $day ) {
 			return $args + array( 'seb_message' => 'error_dates' );
 		}
+		$args['day'] = $date;
 		if ( null !== $target && SEB_Closures::exists( $date, null ) ) {
 			// Closed for all events; it can only be changed from the "All events" view.
 			return $args;
@@ -655,6 +835,65 @@ final class SEB_Closures_Page {
 			'seb_message' => $closed ? 'closed' : 'opened',
 			'seb_date'    => $date,
 		);
+	}
+
+	/**
+	 * Saves which sessions of one date are closed, from (unslashed) form data.
+	 * Permission and nonce must already be checked.
+	 *
+	 * @param array<string, mixed> $request Form data: target, date, events[], shown[event][], stops[event][].
+	 * @return array<string, string|int> Query arguments for the redirect.
+	 */
+	public static function process_sessions( array $request ): array {
+		$target = SEB_Closures::parse_target( $request['target'] ?? 'all' );
+		$date   = sanitize_text_field( (string) ( $request['date'] ?? '' ) );
+		$day    = SEB_Schedule::parse_date( $date );
+		$args   = array(
+			'target' => null === $target || false === $target ? 'all' : $target,
+			'month'  => $day ? $day->format( 'Y-m' ) : '',
+		);
+
+		if ( false === $target ) {
+			return $args + array( 'seb_message' => 'error_target' );
+		}
+		if ( ! $day ) {
+			return $args + array( 'seb_message' => 'error_dates' );
+		}
+
+		$ids   = null === $target ? ( is_array( $request['events'] ?? null ) ? $request['events'] : array() ) : array( $target );
+		$shown = is_array( $request['shown'] ?? null ) ? $request['shown'] : array();
+		$stops = is_array( $request['stops'] ?? null ) ? $request['stops'] : array();
+
+		foreach ( array_unique( array_map( 'strval', array_filter( $ids, 'is_scalar' ) ) ) as $raw_id ) {
+			$event_id = SEB_Closures::parse_target( $raw_id );
+			if ( ! is_int( $event_id ) ) {
+				continue;
+			}
+			SEB_Rules::save_session_stops(
+				$event_id,
+				$date,
+				is_array( $shown[ $event_id ] ?? null ) ? $shown[ $event_id ] : array(),
+				is_array( $stops[ $event_id ] ?? null ) ? $stops[ $event_id ] : array()
+			);
+		}
+
+		return $args + array(
+			'day'         => $date,
+			'seb_message' => 'sessions_saved',
+			'seb_date'    => $date,
+		);
+	}
+
+	/**
+	 * URL of the screen after a form was sent; opens the panel of the date again when there is one.
+	 *
+	 * @param array<string, string|int> $args Query arguments.
+	 * @return string
+	 */
+	public static function redirect_url( array $args ): string {
+		$url = add_query_arg( $args, admin_url( SEB_Event_Type::MENU_SLUG . '&page=' . self::SLUG ) );
+
+		return isset( $args['day'] ) ? $url . '#' . self::PANEL_ID : $url;
 	}
 
 	/**
