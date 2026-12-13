@@ -23,9 +23,14 @@ final class SEB_Rest {
 	const MONTHS_AHEAD = 12;
 
 	/**
-	 * Most events one request may ask for.
+	 * Most events one request may ask for. The calendar shortcode shows at most this many.
 	 */
 	const MAX_EVENTS = 20;
+
+	/**
+	 * Longest list of event IDs accepted, in characters: MAX_EVENTS IDs of up to 20 digits and the commas.
+	 */
+	const MAX_EVENTS_LENGTH = self::MAX_EVENTS * 21 - 1;
 
 	/**
 	 * Option: sessions with this many seats left or fewer are shown as "few seats left".
@@ -79,8 +84,9 @@ final class SEB_Rest {
 					'events' => array(
 						'type'              => 'string',
 						'required'          => true,
-						'pattern'           => '^\d+(,\d+)*$',
-						'validate_callback' => 'rest_validate_request_arg',
+						'maxLength'         => self::MAX_EVENTS_LENGTH,
+						'pattern'           => '^\d{1,20}(,\d{1,20})*$',
+						'validate_callback' => array( __CLASS__, 'validate_events_arg' ),
 					),
 					'month'  => array(
 						'type'              => 'string',
@@ -277,6 +283,32 @@ final class SEB_Rest {
 	}
 
 	/**
+	 * Checks the `events` argument of the calendar before anything is looked up: its form, its length
+	 * and that it names at most MAX_EVENTS events.
+	 *
+	 * @param mixed           $value   Value sent.
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $param   Argument name.
+	 * @return true|WP_Error
+	 */
+	public static function validate_events_arg( $value, WP_REST_Request $request, string $param ) {
+		$valid = rest_validate_request_arg( $value, $request, $param );
+		if ( true !== $valid ) {
+			return $valid;
+		}
+		if ( substr_count( (string) $value, ',' ) >= self::MAX_EVENTS ) {
+			return new WP_Error(
+				'rest_invalid_param',
+				/* translators: 1: argument name, 2: number of events */
+				sprintf( __( '%1$s can name at most %2$d events.', 'simple-event-booking' ), $param, self::MAX_EVENTS ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Returns the sessions of a month. Without `month`, the current month.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -319,8 +351,9 @@ final class SEB_Rest {
 		$sessions = array();
 
 		foreach ( $event_ids as $event_id ) {
-			$settings = SEB_Event_Type::get_settings( $event_id );
-			$events[] = array(
+			$settings  = SEB_Event_Type::get_settings( $event_id );
+			$last_date = SEB_Booking_Window::last_date_for( $event_id, $now );
+			$events[]  = array(
 				'id'    => $event_id,
 				'title' => self::plain_title( $event_id ),
 				'color' => $settings['color'],
@@ -328,11 +361,10 @@ final class SEB_Rest {
 
 			foreach ( SEB_Schedule::get_month( $event_id, (int) $month->format( 'Y' ), (int) $month->format( 'n' ), $now ) as $date => $list ) {
 				// Sessions on past dates are only noise for visitors.
-				foreach ( $date < $today ? array() : $list as $session ) {
-					// Sessions after the booking period are not shown at all.
-					if ( SEB_Schedule::STATUS_OUTSIDE === $session['status'] ) {
-						continue;
-					}
+				// Sessions after the booking period are not shown at all, even on a closed day. The
+				// last day of the period is still shown.
+				$outside = null !== $last_date && $date > $last_date;
+				foreach ( $date < $today || $outside ? array() : $list as $session ) {
 					$sessions[ $date ][] = array(
 						'event'     => $event_id,
 						'time'      => $session['time'],

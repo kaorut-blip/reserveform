@@ -647,7 +647,7 @@ msgid "%d session closed"
 msgid_plural "%d sessions closed"
 msgstr[0] "%d回が休み"
 
-#: admin/class-seb-closures-page.php:283 public/class-seb-shortcodes.php:186
+#: admin/class-seb-closures-page.php:283 public/class-seb-shortcodes.php:187
 msgid "Closed"
 msgstr "休日"
 
@@ -1783,7 +1783,7 @@ msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] "この回の残りは%d席です。"
 
-#: includes/class-seb-booking.php:994 includes/class-seb-rest.php:203
+#: includes/class-seb-booking.php:994 includes/class-seb-rest.php:209
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
@@ -2087,32 +2087,37 @@ msgstr "{氏名} 様\n\n次のご予約をキャンセルしました。\n\n{追
 msgid "The email could not be sent."
 msgstr "メールを送信できませんでした。"
 
-#: includes/class-seb-rest.php:217
+#: includes/class-seb-rest.php:223
 msgid "Too many bookings were sent. Please try again later."
 msgstr "続けて送信された予約が多すぎます。時間をおいてお試しください。"
 
-#: includes/class-seb-rest.php:250
+#: includes/class-seb-rest.php:256
 msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
 msgstr "「予約内容を確認する」ボタンの上にある確認を完了してから、もう一度お申し込みください。"
 
-#: includes/class-seb-rest.php:253
+#: includes/class-seb-rest.php:259
 msgid "Please complete this check."
 msgstr "この確認を完了してください。"
 
-#: includes/class-seb-rest.php:271
+#: includes/class-seb-rest.php:277
 msgid "The spam check could not be completed. Please try again in a moment."
 msgstr "送信の確認ができませんでした。少し待ってから、もう一度お試しください。"
 
-#: includes/class-seb-rest.php:296
+#. translators: 1: argument name, 2: number of events
+#: includes/class-seb-rest.php:303
+msgid "%1$s can name at most %2$d events."
+msgstr "%1$s に指定できるイベントは%2$d件までです。"
+
+#: includes/class-seb-rest.php:328
 msgid "This month cannot be shown."
 msgstr "この月は表示できません。"
 
-#: includes/class-seb-rest.php:359
+#: includes/class-seb-rest.php:391
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr "n月j日(D)"
 
-#: includes/class-seb-rest.php:367
+#: includes/class-seb-rest.php:399
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr "Y年n月"
@@ -2133,31 +2138,31 @@ msgstr "ページの有効期限が切れました。再読み込みして、も
 msgid "Your booking could not be sent. Please check your connection and try again."
 msgstr "予約を送信できませんでした。通信状況を確認して、もう一度お試しください。"
 
-#: public/class-seb-shortcodes.php:168
+#: public/class-seb-shortcodes.php:169
 msgid "There are no events to book at the moment."
 msgstr "現在、予約できるイベントはありません。"
 
-#: public/class-seb-shortcodes.php:183 templates/calendar.php:34
+#: public/class-seb-shortcodes.php:184 templates/calendar.php:34
 msgid "Available"
 msgstr "空きあり"
 
-#: public/class-seb-shortcodes.php:184 templates/calendar.php:35
+#: public/class-seb-shortcodes.php:185 templates/calendar.php:35
 msgid "Few seats left"
 msgstr "残りわずか"
 
-#: public/class-seb-shortcodes.php:185 templates/calendar.php:36
+#: public/class-seb-shortcodes.php:186 templates/calendar.php:36
 msgid "Full"
 msgstr "満席"
 
-#: public/class-seb-shortcodes.php:187
+#: public/class-seb-shortcodes.php:188
 msgid "Booking closed"
 msgstr "受付終了"
 
-#: public/class-seb-shortcodes.php:188
+#: public/class-seb-shortcodes.php:189
 msgid "There are no sessions this month."
 msgstr "この月に開催はありません。"
 
-#: public/class-seb-shortcodes.php:189
+#: public/class-seb-shortcodes.php:190
 msgid "The calendar could not be loaded. Please reload the page."
 msgstr "カレンダーを読み込めませんでした。ページを再読み込みしてください。"
 
