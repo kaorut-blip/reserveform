@@ -155,6 +155,85 @@ final class SEB_Schedule {
 	}
 
 	/**
+	 * Start times of one event per date, with whether each one is stopped by a per-date override.
+	 *
+	 * Lists the sessions that the rules and "add" overrides create, before "stop" overrides are applied.
+	 * Closures, the deadline and the booking period are not considered. Works for events of any status,
+	 * because closures can be set before an event is published.
+	 *
+	 * @param int    $event_id Event post ID.
+	 * @param string $from     First date, Y-m-d.
+	 * @param string $to       Last date, Y-m-d.
+	 * @return array<string, array<string, bool>> True (stopped) or false keyed by H:i, keyed by date.
+	 *                                            Dates without sessions are left out.
+	 */
+	public static function get_session_times( int $event_id, string $from, string $to ): array {
+		$start = self::parse_date( $from );
+		$end   = self::parse_date( $to );
+		if ( ! $start || ! $end || $end < $start || $start->diff( $end )->days >= self::MAX_RANGE_DAYS ) {
+			return array();
+		}
+
+		$rules     = self::load_rules( $event_id, $from, $to );
+		$overrides = self::load_overrides( $event_id, $from, $to );
+		$holidays  = self::load_holidays( $from, $to );
+		$result    = array();
+
+		for ( $day = $start; $day <= $end; $day = $day->modify( '+1 day' ) ) {
+			$date          = $day->format( 'Y-m-d' );
+			$day_code      = isset( $holidays[ $date ] ) ? self::HOLIDAY : (int) $day->format( 'N' );
+			$day_overrides = $overrides[ $date ] ?? array();
+			$open          = self::times_for_day( $rules, $day_overrides, $date, $day_code );
+			$without_stops = array_filter(
+				$day_overrides,
+				static function ( $override ) {
+					return 'stop' !== $override['status'];
+				}
+			);
+
+			foreach ( array_keys( self::times_for_day( $rules, $without_stops, $date, $day_code ) ) as $time ) {
+				$result[ $date ][ $time ] = ! array_key_exists( $time, $open );
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Number of pending and approved bookings per start time on one date.
+	 *
+	 * @param int    $event_id Event post ID.
+	 * @param string $date     Date, Y-m-d.
+	 * @return array<string, int> Bookings keyed by H:i.
+	 */
+	public static function count_bookings_by_time( int $event_id, string $date ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table; shown right after editing, so no cache.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT start_time, COUNT(*) AS bookings FROM %i WHERE event_id = %d AND event_date = %s AND status IN (%s, %s) GROUP BY start_time',
+				SEB_Install::table_name( 'bookings' ),
+				$event_id,
+				$date,
+				self::COUNTED_STATUSES[0],
+				self::COUNTED_STATUSES[1]
+			),
+			ARRAY_A
+		);
+
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$time = self::normalize_time( (string) $row['start_time'] );
+			if ( null !== $time ) {
+				$counts[ $time ] = (int) $row['bookings'];
+			}
+		}
+
+		return $counts;
+	}
+
+	/**
 	 * First moment at which bookings for $date are closed: 00:00 on the day after "N days before".
 	 *
 	 * Example: date 2027-01-10, 3 days → 2027-01-08 00:00 (bookings accepted until 2027-01-07 23:59:59).

@@ -214,6 +214,86 @@ final class SEB_Rules {
 	}
 
 	/**
+	 * Stops or reopens sessions of one date, as chosen on the Closures screen.
+	 *
+	 * Only times in $shown that are sessions of the date now are changed. Stopping adds one "stop"
+	 * override; reopening deletes every "stop" override of that date and time.
+	 *
+	 * @param int      $event_id Event post ID.
+	 * @param string   $date     Date, Y-m-d.
+	 * @param string[] $shown    Start times that were on the form.
+	 * @param string[] $stopped  Start times to stop (checked on the form).
+	 * @return int Number of sessions changed.
+	 */
+	public static function save_session_stops( int $event_id, string $date, array $shown, array $stopped ): int {
+		global $wpdb;
+
+		if ( ! SEB_Schedule::parse_date( $date ) ) {
+			return 0;
+		}
+
+		$current = SEB_Schedule::get_session_times( $event_id, $date, $date )[ $date ] ?? array();
+		$wanted  = array_fill_keys( self::time_list( $stopped ), true );
+		$table   = SEB_Install::table_name( 'overrides' );
+		$changed = 0;
+
+		foreach ( self::time_list( $shown ) as $time ) {
+			if ( ! array_key_exists( $time, $current ) ) {
+				continue;
+			}
+
+			$stop = isset( $wanted[ $time ] );
+			if ( $stop && ! $current[ $time ] ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+				$wpdb->insert(
+					$table,
+					array(
+						'event_id'   => $event_id,
+						'event_date' => $date,
+						'start_time' => $time,
+						'status'     => 'stop',
+						'capacity'   => null,
+					)
+				);
+				++$changed;
+			} elseif ( ! $stop && $current[ $time ] ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+				$wpdb->query(
+					$wpdb->prepare(
+						'DELETE FROM %i WHERE event_id = %d AND event_date = %s AND start_time = %s AND status = %s',
+						$table,
+						$event_id,
+						$date,
+						$time . ':00',
+						'stop'
+					)
+				);
+				++$changed;
+			}
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * Valid, de-duplicated H:i times from a raw list.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string[]
+	 */
+	private static function time_list( $value ): array {
+		$times = array();
+		foreach ( self::scalar_list( $value ) as $item ) {
+			$time = SEB_Schedule::normalize_time( $item );
+			if ( null !== $time ) {
+				$times[ $time ] = $time;
+			}
+		}
+
+		return array_values( $times );
+	}
+
+	/**
 	 * Applies form rows to a table.
 	 *
 	 * @param string                   $table_key Table key.

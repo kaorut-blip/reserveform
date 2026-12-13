@@ -239,6 +239,7 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 
 		$this->assertSame( 'closed', $args['seb_message'] );
 		$this->assertSame( '2027-01', $args['month'] );
+		$this->assertSame( '2027-01-09', $args['day'], 'The panel of the date stays open.' );
 		$this->assertSame( $this->event_id, $args['target'] );
 		$this->assertTrue( SEB_Closures::exists( '2027-01-09', $this->event_id ) );
 
@@ -378,19 +379,21 @@ class SEB_Closures_Test extends WP_UnitTestCase {
 
 		// January 2027 starts on Friday: 4 empty cells before it when weeks start on Monday.
 		$this->assertSame( 4, substr_count( $all_view, 'seb-day is-empty' ) );
-		$this->assertSame( 31, substr_count( $all_view, 'name="date"' ) );
-		$this->assertMatchesRegularExpression( '/value="2027-01-09"\s+aria-pressed="true"/', $all_view );
-		$this->assertMatchesRegularExpression( '/value="2027-01-10"\s+aria-pressed="false"/', $all_view );
+		$this->assertSame( 31, substr_count( $all_view, 'data-date="' ) );
+		$this->assertMatchesRegularExpression( '/class="seb-day is-closed">\s*<a href="[^"]*day=2027-01-09#seb-day-panel"/', $all_view );
+		$this->assertMatchesRegularExpression( '/class="seb-day is-partly-closed">\s*<a href="[^"]*day=2027-01-10#seb-day-panel"/', $all_view );
 		$this->assertStringContainsString( '1 event closed', $all_view );
 		$this->assertStringContainsString( 'Coming of Age Day', $all_view );
-		$this->assertStringContainsString( 'value="all"', $all_view );
+		$this->assertStringContainsString( 'target=all', $all_view );
+		$this->assertStringNotContainsString( '<button', $all_view );
 
 		ob_start();
 		SEB_Closures_Page::render_calendar( $month, $this->event_id );
 		$event_view = ob_get_clean();
 
-		$this->assertMatchesRegularExpression( '/value="2027-01-09"\s+aria-pressed="true"\s+disabled/', $event_view );
-		$this->assertMatchesRegularExpression( '/value="2027-01-10"\s+aria-pressed="true"\s*>/', $event_view );
+		$this->assertMatchesRegularExpression( '/class="seb-day is-closed">\s*<a href="[^"]*day=2027-01-09#seb-day-panel"/', $event_view );
+		$this->assertMatchesRegularExpression( '/class="seb-day is-closed">\s*<a href="[^"]*day=2027-01-10#seb-day-panel"/', $event_view );
+		$this->assertStringContainsString( 'target=' . $this->event_id, $event_view );
 		$this->assertStringContainsString( 'Closed (all events)', $event_view );
 
 		update_option( 'start_of_week', 0 );
