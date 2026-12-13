@@ -1708,7 +1708,7 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:277
+#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:277 includes/class-seb-rest.php:275
 msgid "The site is busy. Please try again in a moment."
 msgstr ""
 
@@ -1802,7 +1802,7 @@ msgid_plural "Only %d seats are left for this session."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:994 includes/class-seb-rest.php:203
+#: includes/class-seb-booking.php:994 includes/class-seb-rest.php:220
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
@@ -2106,32 +2106,36 @@ msgstr ""
 msgid "The email could not be sent."
 msgstr ""
 
-#: includes/class-seb-rest.php:217
+#: includes/class-seb-rest.php:287
+msgid "Too many requests were sent. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/class-seb-rest.php:288
 msgid "Too many bookings were sent. Please try again later."
 msgstr ""
 
-#: includes/class-seb-rest.php:250
+#: includes/class-seb-rest.php:327
 msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
 msgstr ""
 
-#: includes/class-seb-rest.php:253
+#: includes/class-seb-rest.php:330
 msgid "Please complete this check."
 msgstr ""
 
-#: includes/class-seb-rest.php:271
+#: includes/class-seb-rest.php:348
 msgid "The spam check could not be completed. Please try again in a moment."
 msgstr ""
 
-#: includes/class-seb-rest.php:296
+#: includes/class-seb-rest.php:373
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:359
+#: includes/class-seb-rest.php:436
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:367
+#: includes/class-seb-rest.php:444
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
