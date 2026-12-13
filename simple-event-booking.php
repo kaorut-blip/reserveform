@@ -91,6 +91,7 @@ SEB_Rules::init();
 SEB_Rest::init();
 SEB_Mailer::init();
 SEB_Cron::init();
+SEB_Privacy::init();
 SEB_Shortcodes::init();
 SEB_Schedule_Meta_Box::init();
 SEB_Closures_Page::init();

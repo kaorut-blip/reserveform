@@ -78,7 +78,7 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 				'email'          => $email,
 				'phone'          => '090-0000-3333',
 				'note'           => 'Window seat, please.',
-				'extra_fields'   => '{"agree":"1","allergy":"none"}',
+				'extra_fields'   => '[{"key":"allergy","label":"Allergy","value":"none"},{"key":"agree","label":"Agree","value":"1","type":"checkbox"}]',
 				'status'         => $status,
 				'token'          => 'abc123',
 				'created_at'     => '2025-12-01 09:00:00',
@@ -332,5 +332,166 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( '2 bookings held before January 11, 2026 are still to be anonymized', SEB_Settings_Page::retention_status( $now ) );
 		SEB_Privacy::anonymize_expired( $now );
 		$this->assertStringContainsString( '0 bookings', SEB_Settings_Page::retention_status( $now ) );
+	}
+
+	/**
+	 * Adds a mail log row.
+	 *
+	 * @param int    $id        Booking ID.
+	 * @param string $recipient Address.
+	 * @param string $type      Kind of email.
+	 * @return void
+	 */
+	private function add_mail( int $id, string $recipient, string $type = 'notify' ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data.
+		$wpdb->insert(
+			SEB_Install::table_name( 'mail_log' ),
+			array(
+				'booking_id' => $id,
+				'mail_type'  => $type,
+				'recipient'  => $recipient,
+				'result'     => 'sent',
+				'sent_at'    => '2025-12-02 09:00:00',
+			)
+		);
+	}
+
+	/**
+	 * Values of an export item by name.
+	 *
+	 * @param array<string, mixed> $item Export item.
+	 * @return array<string, string>
+	 */
+	private function values( array $item ): array {
+		return array_column( $item['data'], 'value', 'name' );
+	}
+
+	/**
+	 * The exporter and the eraser are registered with WordPress.
+	 */
+	public function test_registered() {
+		$this->assertSame( array( SEB_Privacy::class, 'export' ), apply_filters( 'wp_privacy_personal_data_exporters', array() )['simple-event-booking']['callback'] );
+		$this->assertSame( array( SEB_Privacy::class, 'erase' ), apply_filters( 'wp_privacy_personal_data_erasers', array() )['simple-event-booking']['callback'] );
+	}
+
+	/**
+	 * The export has the bookings of the address with the emails sent to it, and nothing of other
+	 * people: not their bookings, and not the notices sent to the shop.
+	 */
+	public function test_export() {
+		$mine  = $this->add_booking( '2026-12-01' );
+		$also  = $this->add_booking( '2026-12-02', 'GUEST@example.com', 'pending' );
+		$other = $this->add_booking( '2026-12-03', 'other@example.com' );
+		$this->add_mail( $mine, 'shop@example.com' );
+		SEB_Privacy::anonymize( $this->add_booking( '2020-01-01' ) );
+
+		$result = SEB_Privacy::export( 'guest@example.com', 1 );
+		$this->assertTrue( $result['done'] );
+		$bookings = wp_list_filter( $result['data'], array( 'group_id' => 'seb-bookings' ) );
+		$emails   = wp_list_filter( $result['data'], array( 'group_id' => 'seb-emails' ) );
+		$this->assertSame( array( 'seb-booking-' . $mine, 'seb-booking-' . $also ), array_values( array_column( $bookings, 'item_id' ) ), 'The anonymized booking has nothing left to export.' );
+		$first = $this->values( array_values( $bookings )[0] );
+		$this->assertSame( 'Test Guest', $first['Full name'] );
+		$this->assertSame( '090-0000-3333', $first['Phone number'] );
+		$this->assertSame( 'Window seat, please.', $first['Remarks'] );
+		$this->assertSame( 'none', $first['Allergy'] );
+		$this->assertSame( 'Confirmed', $first['Status'] );
+		$this->assertCount( 4, $emails, 'Two emails of each booking, not the notice to the shop.' );
+		foreach ( $emails as $item ) {
+			$this->assertSame( 'guest@example.com', strtolower( $this->values( $item )['Sent to'] ) );
+		}
+		$this->assertStringNotContainsString( 'other@example.com', wp_json_encode( $result ) );
+		$this->assertStringNotContainsString( 'shop@example.com', wp_json_encode( $result ) );
+		$this->assertStringNotContainsString( 'seb-booking-' . $other, wp_json_encode( $result ) );
+
+		$this->assertSame(
+			array(
+				'data' => array(),
+				'done' => true,
+			),
+			SEB_Privacy::export( 'not an address', 1 )
+		);
+	}
+
+	/**
+	 * Many bookings come a page at a time.
+	 */
+	public function test_export_pages() {
+		for ( $i = 0; $i <= SEB_Privacy::PAGE_SIZE; $i++ ) {
+			$this->add_booking( '2026-12-01' );
+		}
+
+		$first = SEB_Privacy::export( 'guest@example.com', 1 );
+		$this->assertFalse( $first['done'] );
+		$this->assertCount( SEB_Privacy::PAGE_SIZE, wp_list_filter( $first['data'], array( 'group_id' => 'seb-bookings' ) ) );
+		$second = SEB_Privacy::export( 'guest@example.com', 2 );
+		$this->assertTrue( $second['done'] );
+		$this->assertCount( 1, wp_list_filter( $second['data'], array( 'group_id' => 'seb-bookings' ) ) );
+	}
+
+	/**
+	 * Erasing anonymizes the bookings of the address a page at a time, and keeps the counts and the
+	 * bookings of other people.
+	 */
+	public function test_erase() {
+		$ids = array();
+		for ( $i = 0; $i <= SEB_Privacy::PAGE_SIZE; $i++ ) {
+			$ids[] = $this->add_booking( '2026-12-01' );
+		}
+		$other       = $this->add_booking( '2026-12-01', 'other@example.com' );
+		$other_state = SEB_Booking::get( $other );
+		$this->add_mail( $ids[0], 'shop@example.com' );
+		$before = SEB_Booking::get( $ids[0] );
+
+		$first = SEB_Privacy::erase( 'guest@example.com', 1 );
+		$this->assertTrue( $first['items_removed'] );
+		$this->assertFalse( $first['items_retained'] );
+		$this->assertFalse( $first['done'] );
+		$second = SEB_Privacy::erase( 'guest@example.com', 2 );
+		$this->assertTrue( $second['items_removed'] );
+		$this->assertTrue( $second['done'] );
+
+		foreach ( $ids as $id ) {
+			$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+		}
+		$after = SEB_Booking::get( $ids[0] );
+		foreach ( array( 'booking_number', 'event_date', 'quantities', 'total_people', 'counted_people', 'status' ) as $column ) {
+			$this->assertSame( $before[ $column ], $after[ $column ], $column );
+		}
+		$this->assertSame( array( '', '', '' ), array_column( $this->log_rows( $ids[0] ), 'recipient' ), 'The notice to the shop of this booking is cleared too.' );
+		$this->assertSame( $other_state, SEB_Booking::get( $other ) );
+		$this->assertSame( 'other@example.com', $this->log_rows( $other )[0]['recipient'] );
+
+		$again = SEB_Privacy::erase( 'guest@example.com', 1 );
+		$this->assertFalse( $again['items_removed'], 'Nothing is left.' );
+		$this->assertTrue( $again['done'] );
+	}
+
+	/**
+	 * Emails sent to an old address of a booking that now has another address: the export shows only
+	 * the emails, and erasing clears them but keeps the booking.
+	 */
+	public function test_old_address_of_a_booking() {
+		global $wpdb;
+
+		$id = $this->add_booking( '2026-12-01', 'old@example.com' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data: the address was corrected.
+		$wpdb->update( SEB_Install::table_name( 'bookings' ), array( 'email' => 'new@example.com' ), array( 'id' => $id ) );
+		$this->add_mail( $id, 'new@example.com', 'changed' );
+
+		$export = SEB_Privacy::export( 'old@example.com', 1 );
+		$this->assertSame( array( 'seb-emails', 'seb-emails' ), array_column( $export['data'], 'group_id' ) );
+		$this->assertStringNotContainsString( 'new@example.com', wp_json_encode( $export ) );
+		$this->assertStringNotContainsString( '090-0000-3333', wp_json_encode( $export ), 'Not the details of the booking.' );
+
+		$erase = SEB_Privacy::erase( 'old@example.com', 1 );
+		$this->assertTrue( $erase['items_removed'] );
+		$this->assertTrue( $erase['done'] );
+		$booking = SEB_Booking::get( $id );
+		$this->assertSame( 'Test Guest', $booking['name'], 'The booking now belongs to the new address.' );
+		$this->assertFalse( SEB_Privacy::is_anonymized( $booking ) );
+		$this->assertSame( array( '', '', 'new@example.com' ), array_column( $this->log_rows( $id ), 'recipient' ) );
 	}
 }
