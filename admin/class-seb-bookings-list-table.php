@@ -122,6 +122,29 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 	}
 
 	/**
+	 * The bulk action menu. Its Apply button sends the form by POST to the list as it is shown now,
+	 * while the Filter and Search buttons still send it by GET.
+	 *
+	 * @param string $which Above (top) or below (bottom) the table.
+	 * @return void
+	 */
+	protected function bulk_actions( $which = '' ) {
+		ob_start();
+		parent::bulk_actions( $which );
+		$html = (string) ob_get_clean();
+
+		$attributes = ' formmethod="post" formaction="' . esc_url( SEB_Bookings_Page::bulk_action_url() ) . '"';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output of WP_List_Table; the added URL is escaped.
+		echo preg_replace_callback(
+			'/ id="doaction2?"/',
+			static function ( array $m ) use ( $attributes ): string {
+				return $m[0] . $attributes;
+			},
+			$html
+		);
+	}
+
+	/**
 	 * Links to each status with the number of bookings.
 	 *
 	 * @return array<string, string>
@@ -212,7 +235,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 			'<label class="screen-reader-text" for="seb-booking-%1$d">%2$s</label><input type="checkbox" id="seb-booking-%1$d" name="booking[]" value="%1$d">',
 			(int) $item['id'],
 			/* translators: %s: customer name. */
-			esc_html( sprintf( __( 'Select %s', 'simple-event-booking' ), $item['name'] ) )
+			esc_html( sprintf( __( 'Select %s', 'simple-event-booking' ), SEB_Privacy::is_anonymized( $item ) ? $item['booking_number'] : $item['name'] ) )
 		);
 	}
 
@@ -229,7 +252,8 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 				'id'   => (int) $item['id'],
 			)
 		);
-		$html = sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $url ), esc_html( $item['name'] ) );
+		$name = SEB_Privacy::is_anonymized( $item ) ? __( '(Anonymized)', 'simple-event-booking' ) : (string) $item['name'];
+		$html = sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $url ), esc_html( $name ) );
 		if ( '' !== $item['name_kana'] ) {
 			$html .= '<br><span class="seb-kana">' . esc_html( $item['name_kana'] ) . '</span>';
 		}

@@ -72,7 +72,10 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 	 */
 	public function tear_down() {
 		reset_phpmailer_instance();
-		$_GET = array();
+		$_GET                      = array();
+		$_POST                     = array();
+		$_REQUEST                  = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
 		parent::tear_down();
 	}
 
@@ -383,16 +386,167 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 	 */
 	public function test_handle_load_checks_nonce() {
 		wp_set_current_user( $this->staff_id );
-		$_REQUEST = array(
+		$post                      = array(
 			'action'  => SEB_Bookings_Page::BULK_APPROVE,
 			'booking' => array( '1' ),
 		);
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = $post;
+		$_REQUEST                  = $post;
 
-		try {
-			$this->expectException( WPDieException::class );
-			SEB_Bookings_Page::handle_load();
-		} finally {
-			$_REQUEST = array();
+		$this->expectException( WPDieException::class );
+		SEB_Bookings_Page::handle_load();
+	}
+
+	/**
+	 * Sends a bulk action of the list as the form does: by POST, with the filters in the address.
+	 *
+	 * @param array<string, mixed>  $post  Form fields.
+	 * @param array<string, string> $query Address parameters.
+	 * @return array<string, string|int>|null
+	 */
+	private function post_bulk( array $post, array $query = array() ): ?array {
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_GET                      = $query;
+		$_POST                     = $post;
+		$_REQUEST                  = array_merge( $query, $post );
+
+		return SEB_Bookings_Page::process_bulk_request();
+	}
+
+	/**
+	 * A bulk action is taken only by POST, and the list comes back with the same filters, sorting and page.
+	 */
+	public function test_bulk_action_by_post_keeps_filters() {
+		$first  = $this->book( 'First' );
+		$second = $this->book( 'Second' );
+		wp_set_current_user( $this->staff_id );
+		$query = array(
+			'page'    => SEB_Bookings_Page::SLUG,
+			'status'  => 'pending',
+			'event'   => (string) $this->event_id,
+			'from'    => '2027-01-01',
+			'to'      => '2027-01-31',
+			's'       => 'First',
+			'orderby' => 'event_date',
+			'order'   => 'asc',
+			'paged'   => '2',
+		);
+
+		$args = $this->post_bulk(
+			array(
+				'action'   => SEB_Bookings_Page::BULK_APPROVE,
+				'action2'  => '-1',
+				'booking'  => array( (string) $first ),
+				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
+				'event'    => '999',
+			),
+			$query
+		);
+
+		$this->assertSame( 'approved', SEB_Booking::get( $first )['status'] );
+		$this->assertSame( 'pending', SEB_Booking::get( $second )['status'] );
+		$this->assertSame( 1, $args['seb_approved'] );
+		foreach ( array( 'status', 'from', 'to', 's', 'orderby', 'order', 'paged' ) as $key ) {
+			$this->assertSame( $query[ $key ], (string) $args[ $key ], $key );
+		}
+		$this->assertSame( (string) $this->event_id, (string) $args['event'], 'The filters of the address are kept, not the unapplied form fields.' );
+	}
+
+	/**
+	 * A bulk action in the address (GET), such as filtering with a bulk action chosen, changes nothing.
+	 */
+	public function test_bulk_action_by_get_is_ignored() {
+		$id = $this->book();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		foreach ( array( SEB_Bookings_Page::BULK_APPROVE, SEB_Bookings_Page::BULK_DELETE ) as $action ) {
+			$query                     = array(
+				'action'   => $action,
+				'booking'  => array( (string) $id ),
+				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
+			);
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			$_GET                      = $query;
+			$_REQUEST                  = $query;
+
+			$this->assertNull( SEB_Bookings_Page::process_bulk_request(), $action );
+			$this->assertSame( 'pending', SEB_Booking::get( $id )['status'], $action );
+		}
+	}
+
+	/**
+	 * A bulk action by POST needs the nonce of the list and the capability of the action.
+	 */
+	public function test_bulk_action_checks_nonce_and_capability() {
+		$id = $this->book();
+
+		$cases = array(
+			'no nonce'          => array( $this->staff_id, SEB_Bookings_Page::BULK_APPROVE, '' ),
+			'other nonce'       => array( $this->staff_id, SEB_Bookings_Page::BULK_APPROVE, 'seb_delete_booking_' . $id ),
+			'subscriber'        => array( self::factory()->user->create( array( 'role' => 'subscriber' ) ), SEB_Bookings_Page::BULK_APPROVE, 'bulk-seb_bookings' ),
+			'staff delete'      => array( $this->staff_id, SEB_Bookings_Page::BULK_DELETE, 'bulk-seb_bookings' ),
+			'subscriber delete' => array( self::factory()->user->create( array( 'role' => 'subscriber' ) ), SEB_Bookings_Page::BULK_DELETE, 'bulk-seb_bookings' ),
+		);
+		foreach ( $cases as $label => list( $user, $action, $nonce ) ) {
+			wp_set_current_user( $user );
+			$post = array(
+				'action'  => $action,
+				'booking' => array( (string) $id ),
+			);
+			if ( '' !== $nonce ) {
+				$post['_wpnonce'] = wp_create_nonce( $nonce );
+			}
+			try {
+				$this->post_bulk( $post );
+				$this->fail( $label . ' must be stopped.' );
+			} catch ( WPDieException $e ) {
+				$this->assertNotNull( SEB_Booking::get( $id ), $label );
+				$this->assertSame( 'pending', SEB_Booking::get( $id )['status'], $label );
+			}
+		}
+
+		// Administrators can delete in bulk.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$args = $this->post_bulk(
+			array(
+				'action'   => SEB_Bookings_Page::BULK_DELETE,
+				'booking'  => array( (string) $id ),
+				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
+			),
+			array( 'status' => 'pending' )
+		);
+		$this->assertNull( SEB_Booking::get( $id ) );
+		$this->assertSame( 1, $args['seb_deleted'] );
+		$this->assertSame( 'pending', $args['status'] );
+	}
+
+	/**
+	 * The Apply buttons send the list by POST to the filtered list; the form itself (filtering) stays GET.
+	 */
+	public function test_bulk_buttons_post_to_the_filtered_list() {
+		$this->book();
+		require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-list-table.php';
+		set_current_screen( 'seb_event_page_seb-bookings' );
+		wp_set_current_user( $this->staff_id );
+		$_GET = array(
+			'page'   => SEB_Bookings_Page::SLUG,
+			'status' => 'pending',
+			'from'   => '2027-01-01',
+		);
+
+		ob_start();
+		SEB_Bookings_Page::render();
+		$html = (string) ob_get_clean();
+		set_current_screen( 'front' );
+
+		$this->assertMatchesRegularExpression( '/<form method="get"[^>]*data-seb-bulk-confirm/', $html );
+		$this->assertSame( 2, preg_match_all( '/id="doaction2?" formmethod="post" formaction="([^"]+)"/', $html, $m ) );
+		foreach ( $m[1] as $url ) {
+			$url = html_entity_decode( $url );
+			$this->assertStringContainsString( 'page=' . SEB_Bookings_Page::SLUG, $url );
+			$this->assertStringContainsString( 'status=pending', $url );
+			$this->assertStringContainsString( 'from=2027-01-01', $url );
 		}
 	}
 
@@ -476,16 +630,16 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 			}
 
 			// The bulk action of the list.
-			$_SERVER['REQUEST_METHOD'] = 'GET';
-			$_GET                      = array();
-			$_POST                     = array();
+			$_GET = array();
 
 			wp_set_current_user( $this->staff_id );
-			$_REQUEST = array(
+			$post     = array(
 				'action'   => SEB_Bookings_Page::BULK_DELETE,
 				'booking'  => array( (string) $id ),
 				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
 			);
+			$_POST    = $post;
+			$_REQUEST = $post;
 			try {
 				SEB_Bookings_Page::handle_load();
 				$this->fail( 'Booking staff must not delete bookings in bulk.' );
@@ -495,12 +649,14 @@ class SEB_Bookings_Admin_Test extends WP_UnitTestCase {
 
 			// Different actions above and below the table: nothing is done.
 			wp_set_current_user( $admin );
-			$_REQUEST = array(
+			$post     = array(
 				'action'   => SEB_Bookings_Page::BULK_APPROVE,
 				'action2'  => SEB_Bookings_Page::BULK_DELETE,
 				'booking'  => array( (string) $id ),
 				'_wpnonce' => wp_create_nonce( 'bulk-seb_bookings' ),
 			);
+			$_POST    = $post;
+			$_REQUEST = $post;
 			SEB_Bookings_Page::handle_load();
 			$this->assertSame( 'pending', SEB_Booking::get( $id )['status'] );
 		} finally {

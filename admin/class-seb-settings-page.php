@@ -236,6 +236,34 @@ final class SEB_Settings_Page {
 					</table>
 				<?php endforeach; ?>
 
+				<h2><?php esc_html_e( 'Keeping personal data', 'simple-event-booking' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Anonymizing', 'simple-event-booking' ); ?></th>
+						<td>
+							<input type="hidden" name="seb_settings[retention_enabled]" value="0">
+							<label>
+								<input type="checkbox" name="seb_settings[retention_enabled]" value="1" <?php checked( '1', $settings['retention_enabled'] ); ?>>
+								<?php esc_html_e( 'Anonymize the personal data of bookings automatically when the retention period after the event has passed', 'simple-event-booking' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="seb-retention-months"><?php esc_html_e( 'Retention period', 'simple-event-booking' ); ?></label></th>
+						<td>
+							<?php
+							printf(
+								/* translators: %s: number field. */
+								esc_html__( '%s months after the event', 'simple-event-booking' ),
+								'<input type="number" id="seb-retention-months" name="seb_settings[retention_months]" min="1" max="' . esc_attr( (string) SEB_Privacy::MAX_MONTHS ) . '" step="1" class="small-text" value="' . esc_attr( $settings['retention_months'] ) . '">'
+							);
+							?>
+							<p class="description"><?php esc_html_e( 'Names, readings, email addresses, phone numbers, notes, other answers, and the addresses, messages and errors in the sent email records are removed, and cannot be restored. The booking number, event, date and time, people and status are kept, so the counts do not change. Anonymized bookings get no emails and cannot be changed.', 'simple-event-booking' ); ?></p>
+							<p class="description seb-retention-status"><?php echo esc_html( self::retention_status() ); ?></p>
+						</td>
+					</tr>
+				</table>
+
 				<h2><?php esc_html_e( 'Deleting the plugin', 'simple-event-booking' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -258,6 +286,47 @@ final class SEB_Settings_Page {
 	}
 
 	/**
+	 * Which bookings the saved retention setting applies to now, and when.
+	 *
+	 * @param DateTimeImmutable|null $now Current time (for tests).
+	 * @return string
+	 */
+	public static function retention_status( ?DateTimeImmutable $now = null ): string {
+		$saved  = SEB_Settings::get();
+		$cutoff = SEB_Privacy::cutoff( $saved['retention_months'], $now );
+		$count  = SEB_Privacy::expired( $cutoff, 0 );
+		$date   = mysql2date( (string) get_option( 'date_format' ), $cutoff );
+
+		if ( $saved['retention_enabled'] ) {
+			return sprintf(
+				/* translators: 1: number of bookings, 2: date, 3: most bookings in one run. */
+				_n(
+					'With the saved period, %1$d booking held before %2$s is still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time.',
+					'With the saved period, %1$d bookings held before %2$s are still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time.',
+					$count,
+					'simple-event-booking'
+				),
+				$count,
+				$date,
+				SEB_Privacy::BATCH
+			);
+		}
+
+		return sprintf(
+			/* translators: 1: number of bookings, 2: date, 3: most bookings in one run. */
+			_n(
+				'Off. If it is turned on with the saved period, %1$d booking held before %2$s is anonymized, starting from the next hourly task (up to %3$d bookings at a time).',
+				'Off. If it is turned on with the saved period, %1$d bookings held before %2$s are anonymized, starting from the next hourly task (up to %3$d bookings at a time).',
+				$count,
+				'simple-event-booking'
+			),
+			$count,
+			$date,
+			SEB_Privacy::BATCH
+		);
+	}
+
+	/**
 	 * Values to show in the form: the saved ones, or after a failed save, what the user typed.
 	 *
 	 * @return array{settings: array<string, string>, templates: array<string, array{subject: string, body: string}>}
@@ -275,6 +344,8 @@ final class SEB_Settings_Page {
 				'reminder'            => $saved['reminder'] ? '1' : '',
 				'reminder_hour'       => (string) $saved['reminder_hour'],
 				'delete_on_uninstall' => $saved['delete_on_uninstall'] ? '1' : '',
+				'retention_enabled'   => $saved['retention_enabled'] ? '1' : '',
+				'retention_months'    => (string) $saved['retention_months'],
 				'few_seats'           => (string) SEB_Settings::few_seats(),
 				'turnstile_site_key'  => $saved['turnstile_site_key'],
 			),
@@ -316,11 +387,11 @@ final class SEB_Settings_Page {
 			'templates' => array(),
 		);
 
-		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'reminder_hour', 'turnstile_site_key' ) as $key ) {
+		foreach ( array( 'shop_name', 'shop_phone', 'from_name', 'from_email', 'few_seats', 'reminder_hour', 'turnstile_site_key', 'retention_months' ) as $key ) {
 			$draft['settings'][ $key ] = sanitize_text_field( (string) ( $settings[ $key ] ?? '' ) );
 		}
 		$draft['settings']['notify_to'] = sanitize_textarea_field( (string) ( $settings['notify_to'] ?? '' ) );
-		foreach ( array( 'pending_notice', 'reminder', 'delete_on_uninstall' ) as $key ) {
+		foreach ( array( 'pending_notice', 'reminder', 'delete_on_uninstall', 'retention_enabled' ) as $key ) {
 			$draft['settings'][ $key ] = '1' === (string) ( $settings[ $key ] ?? '' ) ? '1' : '';
 		}
 
@@ -377,6 +448,8 @@ final class SEB_Settings_Page {
 			/* translators: %d: most addresses. */
 			'notify_to'            => sprintf( __( 'Enter valid email addresses for notifications, up to %d.', 'simple-event-booking' ), SEB_Settings::MAX_NOTIFY ),
 			'few_seats'            => __( 'Enter a number from 1 to 99 for "few seats left".', 'simple-event-booking' ),
+			/* translators: %d: most months. */
+			'retention_months'     => sprintf( __( 'Enter a retention period from 1 to %d months.', 'simple-event-booking' ), SEB_Privacy::MAX_MONTHS ),
 			'turnstile_site_key'   => __( 'Enter the Turnstile site key as shown by Cloudflare (letters, numbers, "-" and "_").', 'simple-event-booking' ),
 			'turnstile_secret_key' => __( 'Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, "-" and "_").', 'simple-event-booking' ),
 		);

@@ -200,19 +200,12 @@ final class SEB_Bookings_Page {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification -- Each branch checks its nonce before anything changes.
-		$bulk = self::requested_bulk_action();
 		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
-		$post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+		$post = self::is_post();
 
-		if ( '' !== $bulk ) {
-			check_admin_referer( 'bulk-seb_bookings' );
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to integers.
-			$ids = isset( $_REQUEST['booking'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['booking'] ) ) : array();
-			if ( self::BULK_DELETE === $bulk ) {
-				self::check_delete_permission();
-				self::redirect( self::process_delete( $ids ) + self::current_filter_args() );
-			}
-			self::redirect( self::process_bulk( $ids ) + self::current_filter_args() );
+		$bulk = self::process_bulk_request();
+		if ( null !== $bulk ) {
+			self::redirect( $bulk );
 		}
 
 		if ( 'booking' === $view && $post && isset( $_POST['seb_delete'] ) ) {
@@ -262,7 +255,55 @@ final class SEB_Bookings_Page {
 	}
 
 	/**
-	 * Bulk action chosen in the list: one of BULK_APPROVE and BULK_DELETE, or '' for none.
+	 * Whether the current request was sent by POST.
+	 *
+	 * @return bool
+	 */
+	private static function is_post(): bool {
+		return isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+	}
+
+	/**
+	 * Takes the bulk action of the list, if one was sent.
+	 *
+	 * The bulk action is taken only from a POST request with the nonce of the list: approving needs
+	 * the capability of the list, deleting that of administrators. A bulk action in the address (GET),
+	 * such as from filtering with a bulk action chosen, is ignored. The filters, sorting and page
+	 * shown are kept from the address.
+	 *
+	 * @return array<string, string|int>|null Query arguments to go to, or null when no bulk action was sent.
+	 */
+	public static function process_bulk_request(): ?array {
+		$bulk = self::requested_bulk_action();
+		if ( '' === $bulk || ! self::is_post() ) {
+			return null;
+		}
+
+		check_admin_referer( 'bulk-seb_bookings' );
+		if ( self::BULK_DELETE === $bulk ) {
+			self::check_delete_permission();
+		} elseif ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to approve bookings.', 'simple-event-booking' ), 403 );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked above; cast to integers.
+		$ids    = isset( $_POST['booking'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['booking'] ) ) : array();
+		$result = self::BULK_DELETE === $bulk ? self::process_delete( $ids ) : self::process_bulk( $ids );
+
+		return $result + self::current_filter_args();
+	}
+
+	/**
+	 * Address the bulk action buttons send the list to: the list as it is filtered, sorted and paged now.
+	 *
+	 * @return string
+	 */
+	public static function bulk_action_url(): string {
+		return self::url( self::current_filter_args() );
+	}
+
+	/**
+	 * Bulk action chosen in the list (sent by POST): one of BULK_APPROVE and BULK_DELETE, or '' for none.
 	 *
 	 * The list has a bulk action menu above (action) and below (action2) the table. If they ask
 	 * for different actions, nothing is done.
@@ -272,8 +313,8 @@ final class SEB_Bookings_Page {
 	private static function requested_bulk_action(): string {
 		$actions = array();
 		foreach ( array( 'action', 'action2' ) as $key ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked before the action is taken.
-			$value = isset( $_REQUEST[ $key ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $key ] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is checked before the action is taken.
+			$value = isset( $_POST[ $key ] ) ? sanitize_key( wp_unslash( $_POST[ $key ] ) ) : '';
 			if ( in_array( $value, array( self::BULK_APPROVE, self::BULK_DELETE ), true ) ) {
 				$actions[ $value ] = true;
 			}
@@ -699,7 +740,7 @@ final class SEB_Bookings_Page {
 				printf( '<a class="button%1$s" href="%2$s">%3$s</a> ', 'approve' === $operation ? ' button-primary' : '', esc_url( $url ), esc_html( $label ) );
 			}
 		}
-		if ( SEB_Booking::can_edit( (string) $booking['status'] ) ) {
+		if ( SEB_Booking::can_edit( (string) $booking['status'] ) && ! SEB_Privacy::is_anonymized( $booking ) ) {
 			printf( '<a class="button" href="%1$s">%2$s</a>', esc_url( SEB_Booking_Edit::url( (int) $booking['id'] ) ), esc_html__( 'Change the booking', 'simple-event-booking' ) );
 		}
 		echo '</p>';
@@ -857,6 +898,9 @@ final class SEB_Bookings_Page {
 		if ( null !== $booking['updated_at'] && in_array( $booking['status'], array( 'declined', 'cancelled' ), true ) ) {
 			$label  = 'declined' === $booking['status'] ? __( 'Declined', 'simple-event-booking' ) : __( 'Cancelled', 'simple-event-booking' );
 			$rows[] = array( $label, self::by_whom( (int) $booking['updated_by'], (string) $booking['updated_at'] ) );
+		}
+		if ( SEB_Privacy::is_anonymized( $booking ) ) {
+			$rows[] = array( __( 'Personal data anonymized', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', (string) $booking['anonymized_at'] ) );
 		}
 		?>
 		<table class="widefat striped seb-booking-details">

@@ -234,6 +234,21 @@ class SEB_Booking_Window_Test extends WP_UnitTestCase {
 		$this->assertSame( array(), $sessions['2027-02-06'] );
 		$this->assertNull( $february['next'] );
 
+		// A closed day after the period is not shown either; the last day of the period is, even closed.
+		SEB_Closures::add( '2027-02-07', null );
+		SEB_Closures::add( '2027-02-05', null );
+		$sessions = array_column( SEB_Rest::build_month( array( $this->event_id ), SEB_Schedule::parse_date( '2027-02-01' ), $now )['days'], 'sessions', 'date' );
+		$this->assertSame( array(), $sessions['2027-02-07'] );
+		$this->assertSame( array( 'closed' ), array_column( $sessions['2027-02-05'], 'status' ) );
+		$this->assertSame( array( 'available' ), array_column( $sessions['2027-02-04'], 'status' ) );
+
+		// Each event keeps its own period.
+		$longer = $this->create_event( 'Longer tour' );
+		SEB_Booking_Window::save( $longer, 2 );
+		$sessions = array_column( SEB_Rest::build_month( array( $this->event_id, $longer ), SEB_Schedule::parse_date( '2027-02-01' ), $now )['days'], 'sessions', 'date' );
+		$this->assertSame( array( $longer ), array_column( $sessions['2027-02-07'], 'event' ) );
+		$this->assertSame( array( $longer ), array_column( $sessions['2027-02-06'], 'event' ) );
+
 		$january = SEB_Rest::build_month( array( $this->event_id ), SEB_Schedule::parse_date( '2027-01-01' ), $now );
 		$this->assertSame( '2027-02', $january['next'] );
 		$this->assertSame( '2027-02-01', SEB_Rest::last_month( array( $this->event_id ), $now )->format( 'Y-m-d' ) );
