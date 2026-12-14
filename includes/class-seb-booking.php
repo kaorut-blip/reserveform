@@ -228,6 +228,9 @@ final class SEB_Booking {
 		if ( ! self::can_edit( (string) $current['status'] ) ) {
 			return self::error( 'status', __( 'Only pending and confirmed bookings can be changed.', 'simple-event-booking' ), 409 );
 		}
+		if ( SEB_Privacy::is_anonymized( $current ) ) {
+			return self::error( 'anonymized', __( 'The personal data of this booking has been anonymized, so it cannot be changed.', 'simple-event-booking' ), 409 );
+		}
 
 		$booking = self::validate( $input, true, $current );
 		if ( is_wp_error( $booking ) ) {
@@ -267,6 +270,9 @@ final class SEB_Booking {
 		}
 		if ( ! self::can_edit( (string) $current['status'] ) ) {
 			return self::error( 'status', __( 'Only pending and confirmed bookings can be changed.', 'simple-event-booking' ), 409 );
+		}
+		if ( SEB_Privacy::is_anonymized( $current ) ) {
+			return self::error( 'anonymized', __( 'The personal data of this booking has been anonymized, so it cannot be changed.', 'simple-event-booking' ), 409 );
 		}
 
 		$booking = self::validate( $input, true, $current );

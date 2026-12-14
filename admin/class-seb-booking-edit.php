@@ -247,6 +247,10 @@ final class SEB_Booking_Edit {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Only pending and confirmed bookings can be changed.', 'simple-event-booking' ) . '</p></div>';
 			return;
 		}
+		if ( SEB_Privacy::is_anonymized( $current ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'The personal data of this booking has been anonymized, so it cannot be changed.', 'simple-event-booking' ) . '</p></div>';
+			return;
+		}
 
 		$events = SEB_Manual_Booking::events();
 		if ( ! in_array( (int) $current['event_id'], $events, true ) ) {

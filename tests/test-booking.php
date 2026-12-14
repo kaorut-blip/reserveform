@@ -316,13 +316,187 @@ class SEB_Booking_Test extends WP_UnitTestCase {
 	 */
 	public function test_rest_protection() {
 		$this->assertContains( $this->post( array(), false )->get_status(), array( 401, 403 ) );
-		$this->assertSame( 400, $this->post( array( 'website' => 'x' ) )->get_status() );
+		$this->assertSame( 400, $this->post( array( 'website' => 'x' ) )->get_status(), 'Counted too.' );
 
-		for ( $i = 0; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
+		for ( $i = 1; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
 			$date = wp_date( 'Y-m-d', time() + ( 30 + $i ) * DAY_IN_SECONDS );
 			$this->assertSame( 201, $this->post( array( 'date' => $date ) )->get_status() );
 		}
+		$response = $this->post();
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertSame( 'seb_rate_limit', $response->get_data()['code'] );
+	}
+
+	/**
+	 * Checking has a limit of its own: checking again and again stops, refused input counts, and the
+	 * booking can still be sent.
+	 */
+	public function test_rate_limit_of_checking() {
+		$this->assertSame(
+			400,
+			$this->post(
+				array(
+					'check'  => true,
+					'fields' => array(),
+				)
+			)->get_status()
+		);
+		for ( $i = 1; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
+			$this->assertSame( 200, $this->post( array( 'check' => true ) )->get_status() );
+		}
+		$response = $this->post( array( 'check' => true ) );
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertSame( 'seb_rate_limit', $response->get_data()['code'] );
+		$this->assertSame(
+			429,
+			$this->post(
+				array(
+					'check'   => true,
+					'website' => 'x',
+				)
+			)->get_status()
+		);
+
+		$this->assertSame( 201, $this->post()->get_status(), 'Checking does not use the limit of sending.' );
+	}
+
+	/**
+	 * Refused bookings count toward the limit of sending.
+	 */
+	public function test_rate_limit_counts_refused_bookings() {
+		for ( $i = 0; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
+			$this->assertSame( 400, $this->post( array( 'fields' => array() ) )->get_status() );
+		}
 		$this->assertSame( 429, $this->post()->get_status() );
+		$this->assertSame( 200, $this->post( array( 'check' => true ) )->get_status() );
+	}
+
+	/**
+	 * Over the limit, the request stops before Cloudflare, saving and email.
+	 */
+	public function test_rate_limit_stops_before_everything() {
+		global $wpdb;
+
+		$answer = array( 'success' => true );
+		$sent   = array();
+		$filter = $this->mock_turnstile( $answer, $sent );
+		for ( $i = 0; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
+			$this->post( array( 'website' => 'x' ) );
+		}
+		reset_phpmailer_instance();
+
+		$this->assertSame( 429, $this->post( array( 'turnstile' => 'good-token' ) )->get_status() );
+		remove_filter( 'pre_http_request', $filter, 10 );
+
+		$this->assertSame( array(), $sent, 'Cloudflare is not asked.' );
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE event_id = %d', SEB_Install::table_name( 'bookings' ), $this->event_id ) ) );
+		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent( 0 ), 'No email is sent.' );
+	}
+
+	/**
+	 * The count is kept per kind and per visitor, with a hashed IP address, and ends with its period.
+	 */
+	public function test_rate_limit_record() {
+		$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+		$key                    = SEB_Rest::rate_key( SEB_Rest::RATE_SUBMIT );
+		$this->assertStringNotContainsString( '192.0.2.10', $key );
+		$this->assertNotSame( $key, SEB_Rest::rate_key( SEB_Rest::RATE_CHECK ) );
+
+		$this->assertTrue( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+		$record = get_transient( $key );
+		$this->assertSame( 1, $record['count'] );
+		$this->assertEqualsWithDelta( time() + SEB_Rest::RATE_PERIOD, $record['until'], 5 );
+		$this->assertContains( $key, SEB_Transients::recorded(), 'Its name is recorded, so the hourly task and uninstalling can remove it.' );
+
+		// The period does not start again with each request.
+		SEB_Transients::set(
+			$key,
+			array(
+				'count' => SEB_Rest::RATE_LIMIT - 1,
+				'until' => time() + 30,
+			),
+			30
+		);
+		$this->assertTrue( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+		$this->assertEqualsWithDelta( time() + 30, get_transient( $key )['until'], 2 );
+		$this->assertWPError( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+
+		// Another visitor is not affected.
+		$_SERVER['REMOTE_ADDR'] = '192.0.2.11';
+		$this->assertTrue( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+
+		// After the period, sending works again.
+		$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+		SEB_Transients::set(
+			$key,
+			array(
+				'count' => SEB_Rest::RATE_LIMIT,
+				'until' => time() - 1,
+			),
+			30
+		);
+		$this->assertSame( 201, $this->post()->get_status() );
+		$this->assertSame( 1, get_transient( $key )['count'] );
+
+		unset( $_SERVER['REMOTE_ADDR'] );
+	}
+
+	/**
+	 * While another request holds the count of the same visitor, the request waits and does not
+	 * count on its own.
+	 */
+	public function test_rate_limit_waits_for_the_lock() {
+		global $wpdb;
+
+		$key  = SEB_Rest::rate_key( SEB_Rest::RATE_SUBMIT );
+		$lock = 'seb_' . md5( DB_NAME . $wpdb->options . '|' . $key );
+
+		// A second connection holds the lock, like a request at the same time.
+		$other = $this->other_connection();
+		$this->assertSame( '1', $other->query( "SELECT GET_LOCK('" . $other->real_escape_string( $lock ) . "', 0)" )->fetch_row()[0] );
+
+		$started = microtime( true );
+		$result  = SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT );
+		$this->assertWPError( $result );
+		$this->assertSame( 503, $result->get_error_data()['status'] );
+		$this->assertGreaterThanOrEqual( SEB_Booking::LOCK_TIMEOUT - 1, microtime( true ) - $started, 'It waited for the other request.' );
+		$this->assertFalse( get_transient( $key ), 'Nothing was counted without the lock.' );
+
+		$other->query( "SELECT RELEASE_LOCK('" . $other->real_escape_string( $lock ) . "')" );
+		$other->close();
+		$this->assertTrue( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+	}
+
+	/**
+	 * A second database connection, like the one of another request.
+	 *
+	 * @return mysqli
+	 */
+	private function other_connection(): mysqli {
+		global $wpdb;
+
+		list( $host, $port, $socket ) = $wpdb->parse_db_host( DB_HOST );
+		$link                         = mysqli_init(); // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_init -- A second connection, which $wpdb cannot give.
+		$this->assertTrue( $link->real_connect( (string) $host, DB_USER, DB_PASSWORD, DB_NAME, (int) $port, $socket ) );
+
+		return $link;
+	}
+
+	/**
+	 * On a network each site counts on its own.
+	 */
+	public function test_rate_limit_per_site() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Multisite only.' );
+		}
+		for ( $i = 0; $i < SEB_Rest::RATE_LIMIT; $i++ ) {
+			SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT );
+		}
+		$this->assertWPError( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+
+		switch_to_blog( self::factory()->blog->create() );
+		$this->assertTrue( SEB_Rest::count_request( SEB_Rest::RATE_SUBMIT ) );
+		restore_current_blog();
 	}
 
 	/**

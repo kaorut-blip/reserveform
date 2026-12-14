@@ -23,9 +23,14 @@ final class SEB_Rest {
 	const MONTHS_AHEAD = 12;
 
 	/**
-	 * Most events one request may ask for.
+	 * Most events one request may ask for. The calendar shortcode shows at most this many.
 	 */
 	const MAX_EVENTS = 20;
+
+	/**
+	 * Longest list of event IDs accepted, in characters: MAX_EVENTS IDs of up to 20 digits and the commas.
+	 */
+	const MAX_EVENTS_LENGTH = self::MAX_EVENTS * 21 - 1;
 
 	/**
 	 * Option: sessions with this many seats left or fewer are shown as "few seats left".
@@ -43,14 +48,25 @@ final class SEB_Rest {
 	const DEFAULT_FEW_SEATS = 3;
 
 	/**
-	 * Most bookings accepted from one IP address within RATE_PERIOD.
+	 * Most requests accepted from one IP address within RATE_PERIOD, for each of RATE_CHECK and
+	 * RATE_SUBMIT. Every request counts, also one refused for its input or as spam.
 	 */
 	const RATE_LIMIT = 10;
 
 	/**
-	 * Period of RATE_LIMIT in seconds.
+	 * Period of RATE_LIMIT in seconds, from the first request counted.
 	 */
 	const RATE_PERIOD = 600;
+
+	/**
+	 * Count of the confirmation step (`check`).
+	 */
+	const RATE_CHECK = 'check';
+
+	/**
+	 * Count of sending the booking.
+	 */
+	const RATE_SUBMIT = 'submit';
 
 	/**
 	 * Hooks the routes.
@@ -79,8 +95,9 @@ final class SEB_Rest {
 					'events' => array(
 						'type'              => 'string',
 						'required'          => true,
-						'pattern'           => '^\d+(,\d+)*$',
-						'validate_callback' => 'rest_validate_request_arg',
+						'maxLength'         => self::MAX_EVENTS_LENGTH,
+						'pattern'           => '^\d{1,20}(,\d{1,20})*$',
+						'validate_callback' => array( __CLASS__, 'validate_events_arg' ),
 					),
 					'month'  => array(
 						'type'              => 'string',
@@ -199,6 +216,12 @@ final class SEB_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function create_booking( WP_REST_Request $request ) {
+		// Before anything else: spam checks, Cloudflare, the seats, saving and email.
+		$counted = self::count_request( $request['check'] ? self::RATE_CHECK : self::RATE_SUBMIT );
+		if ( is_wp_error( $counted ) ) {
+			return $counted;
+		}
+
 		if ( '' !== $request['website'] ) {
 			return new WP_Error( 'seb_spam', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), array( 'status' => 400 ) );
 		}
@@ -210,13 +233,6 @@ final class SEB_Rest {
 			return is_wp_error( $booking ) ? $booking : new WP_REST_Response( array( 'summary' => SEB_Booking::summary( $booking ) ) );
 		}
 
-		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key   = 'seb_rate_' . wp_hash( $ip );
-		$count = (int) get_transient( $key );
-		if ( $count >= self::RATE_LIMIT ) {
-			return new WP_Error( 'seb_rate_limit', __( 'Too many bookings were sent. Please try again later.', 'simple-event-booking' ), array( 'status' => 429 ) );
-		}
-
 		$verified = self::verify_turnstile( (string) $request['turnstile'] );
 		if ( is_wp_error( $verified ) ) {
 			return $verified;
@@ -226,9 +242,76 @@ final class SEB_Rest {
 		if ( is_wp_error( $number ) ) {
 			return $number;
 		}
-		SEB_Transients::set( $key, $count + 1, self::RATE_PERIOD );
 
 		return new WP_REST_Response( array( 'number' => $number ), 201 );
+	}
+
+	/**
+	 * Name of the transient that counts the requests of the current visitor. The IP address is
+	 * hashed; transients belong to the current site, so each site of a network counts on its own.
+	 *
+	 * @param string $kind RATE_CHECK or RATE_SUBMIT.
+	 * @return string
+	 */
+	public static function rate_key( string $kind ): string {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		return 'seb_rate_' . $kind . '_' . wp_hash( $ip );
+	}
+
+	/**
+	 * Counts one request of the current visitor, unless RATE_LIMIT requests were already counted
+	 * within RATE_PERIOD.
+	 *
+	 * The count is read and written while a database lock of this site and visitor is held, so
+	 * requests sent at the same time are counted one after the other. The period starts with the
+	 * first request; the transient expires with it, and the hourly task removes its recorded name.
+	 *
+	 * @param string $kind RATE_CHECK or RATE_SUBMIT.
+	 * @return true|WP_Error 429 when the limit is reached; 503 when the lock cannot be taken.
+	 */
+	public static function count_request( string $kind ) {
+		global $wpdb;
+
+		$key  = self::rate_key( $kind );
+		$lock = 'seb_' . md5( DB_NAME . $wpdb->options . '|' . $key );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, SEB_Booking::LOCK_TIMEOUT ) );
+		if ( 1 !== (int) $locked ) {
+			return new WP_Error( 'seb_busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), array( 'status' => 503 ) );
+		}
+
+		try {
+			$now    = time();
+			$record = get_transient( $key );
+			$until  = is_array( $record ) ? (int) ( $record['until'] ?? 0 ) : 0;
+			$count  = $until > $now ? (int) ( $record['count'] ?? 0 ) : 0;
+			if ( $count >= self::RATE_LIMIT ) {
+				return new WP_Error(
+					'seb_rate_limit',
+					self::RATE_CHECK === $kind
+						? __( 'Too many requests were sent. Please wait a few minutes and try again.', 'simple-event-booking' )
+						: __( 'Too many bookings were sent. Please try again later.', 'simple-event-booking' ),
+					array( 'status' => 429 )
+				);
+			}
+			if ( 0 === $count ) {
+				$until = $now + self::RATE_PERIOD;
+			}
+			SEB_Transients::set(
+				$key,
+				array(
+					'count' => $count + 1,
+					'until' => $until,
+				),
+				max( 1, $until - $now )
+			);
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+
+		return true;
 	}
 
 	/**
@@ -277,6 +360,32 @@ final class SEB_Rest {
 	}
 
 	/**
+	 * Checks the `events` argument of the calendar before anything is looked up: its form, its length
+	 * and that it names at most MAX_EVENTS events.
+	 *
+	 * @param mixed           $value   Value sent.
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $param   Argument name.
+	 * @return true|WP_Error
+	 */
+	public static function validate_events_arg( $value, WP_REST_Request $request, string $param ) {
+		$valid = rest_validate_request_arg( $value, $request, $param );
+		if ( true !== $valid ) {
+			return $valid;
+		}
+		if ( substr_count( (string) $value, ',' ) >= self::MAX_EVENTS ) {
+			return new WP_Error(
+				'rest_invalid_param',
+				/* translators: 1: argument name, 2: number of events */
+				sprintf( __( '%1$s can name at most %2$d events.', 'simple-event-booking' ), $param, self::MAX_EVENTS ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Returns the sessions of a month. Without `month`, the current month.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -319,8 +428,9 @@ final class SEB_Rest {
 		$sessions = array();
 
 		foreach ( $event_ids as $event_id ) {
-			$settings = SEB_Event_Type::get_settings( $event_id );
-			$events[] = array(
+			$settings  = SEB_Event_Type::get_settings( $event_id );
+			$last_date = SEB_Booking_Window::last_date_for( $event_id, $now );
+			$events[]  = array(
 				'id'    => $event_id,
 				'title' => self::plain_title( $event_id ),
 				'color' => $settings['color'],
@@ -328,11 +438,10 @@ final class SEB_Rest {
 
 			foreach ( SEB_Schedule::get_month( $event_id, (int) $month->format( 'Y' ), (int) $month->format( 'n' ), $now ) as $date => $list ) {
 				// Sessions on past dates are only noise for visitors.
-				foreach ( $date < $today ? array() : $list as $session ) {
-					// Sessions after the booking period are not shown at all.
-					if ( SEB_Schedule::STATUS_OUTSIDE === $session['status'] ) {
-						continue;
-					}
+				// Sessions after the booking period are not shown at all, even on a closed day. The
+				// last day of the period is still shown.
+				$outside = null !== $last_date && $date > $last_date;
+				foreach ( $date < $today || $outside ? array() : $list as $session ) {
 					$sessions[ $date ][] = array(
 						'event'     => $event_id,
 						'time'      => $session['time'],
