@@ -429,6 +429,10 @@ final class SEB_Mailer {
 		if ( null === $booking || ! in_array( $type, self::TYPES, true ) ) {
 			return false;
 		}
+		if ( SEB_Privacy::is_anonymized( $booking ) ) {
+			// Nothing is sent or logged: the email would bring the personal data back.
+			return false;
+		}
 
 		$mail     = self::compose( $booking, $type, $message );
 		$settings = SEB_Settings::get();
@@ -580,7 +584,7 @@ final class SEB_Mailer {
 	 * @return bool
 	 */
 	public static function can_resend( array $row, ?array $booking, ?DateTimeImmutable $now = null ): bool {
-		if ( null === $booking || 'failed' !== $row['result'] || ! in_array( $row['mail_type'], self::TYPES, true ) ) {
+		if ( null === $booking || SEB_Privacy::is_anonymized( $booking ) || 'failed' !== $row['result'] || ! in_array( $row['mail_type'], self::TYPES, true ) ) {
 			return false;
 		}
 		if ( 'reminder' !== $row['mail_type'] ) {
