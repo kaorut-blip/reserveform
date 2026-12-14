@@ -1787,7 +1787,7 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:283
+#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:283 includes/class-seb-rest.php:281
 msgid "The site is busy. Please try again in a moment."
 msgstr ""
 
@@ -1881,7 +1881,7 @@ msgid_plural "Only %d seats are left for this session."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:1000 includes/class-seb-rest.php:209
+#: includes/class-seb-booking.php:1000 includes/class-seb-rest.php:226
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
@@ -2214,37 +2214,41 @@ msgstr ""
 msgid "Some sent email records could not be cleared. Please try again."
 msgstr ""
 
-#: includes/class-seb-rest.php:223
+#: includes/class-seb-rest.php:293
+msgid "Too many requests were sent. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/class-seb-rest.php:294
 msgid "Too many bookings were sent. Please try again later."
 msgstr ""
 
-#: includes/class-seb-rest.php:256
+#: includes/class-seb-rest.php:333
 msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
 msgstr ""
 
-#: includes/class-seb-rest.php:259
+#: includes/class-seb-rest.php:336
 msgid "Please complete this check."
 msgstr ""
 
-#: includes/class-seb-rest.php:277
+#: includes/class-seb-rest.php:354
 msgid "The spam check could not be completed. Please try again in a moment."
 msgstr ""
 
 #. translators: 1: argument name, 2: number of events
-#: includes/class-seb-rest.php:303
+#: includes/class-seb-rest.php:380
 msgid "%1$s can name at most %2$d events."
 msgstr ""
 
-#: includes/class-seb-rest.php:328
+#: includes/class-seb-rest.php:405
 msgid "This month cannot be shown."
 msgstr ""
 
-#: includes/class-seb-rest.php:391
+#: includes/class-seb-rest.php:468
 msgctxt "booking calendar day"
 msgid "D, M j"
 msgstr ""
 
-#: includes/class-seb-rest.php:399
+#: includes/class-seb-rest.php:476
 msgctxt "booking calendar month"
 msgid "F Y"
 msgstr ""
