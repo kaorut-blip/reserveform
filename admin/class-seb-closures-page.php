@@ -115,6 +115,7 @@ final class SEB_Closures_Page {
 		$count    = isset( $_GET['seb_count'] ) ? absint( $_GET['seb_count'] ) : 0;
 		$selected = isset( $_GET['seb_date'] ) ? sanitize_text_field( wp_unslash( $_GET['seb_date'] ) ) : '';
 		$day      = SEB_Schedule::parse_date( isset( $_GET['day'] ) ? sanitize_text_field( wp_unslash( $_GET['day'] ) ) : '' );
+		$failed   = isset( $_GET['seb_failed'] ) ? sanitize_text_field( wp_unslash( $_GET['seb_failed'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( false === $target ) {
@@ -125,7 +126,7 @@ final class SEB_Closures_Page {
 		<div class="wrap seb-closures-page">
 			<h1><?php esc_html_e( 'Closures', 'simple-event-booking' ); ?></h1>
 
-			<?php self::render_message( $message, $count, $selected ); ?>
+			<?php self::render_message( $message, $count, $selected, self::failed_labels( $failed, $target ) ); ?>
 
 			<form method="get" class="seb-closures-filter">
 				<input type="hidden" name="post_type" value="<?php echo esc_attr( SEB_Event_Type::POST_TYPE ); ?>">
@@ -656,12 +657,13 @@ final class SEB_Closures_Page {
 	/**
 	 * Renders the result message of the last action.
 	 *
-	 * @param string $code  Message code.
-	 * @param int    $count Number of days changed.
-	 * @param string $date  Date toggled.
+	 * @param string   $code   Message code.
+	 * @param int      $count  Number of days (or sessions) changed.
+	 * @param string   $date   Date toggled.
+	 * @param string[] $failed Sessions whose closure could not be saved.
 	 * @return void
 	 */
-	private static function render_message( string $code, int $count, string $date ) {
+	private static function render_message( string $code, int $count, string $date, array $failed = array() ) {
 		$day   = SEB_Schedule::parse_date( $date );
 		$label = $day ? wp_date( get_option( 'date_format' ), $day->getTimestamp() ) : '';
 
@@ -677,9 +679,24 @@ final class SEB_Closures_Page {
 				$type = 'success';
 				break;
 			case 'sessions_saved':
-				/* translators: %s: date */
-				$text = sprintf( __( 'Saved the session closures on %s.', 'simple-event-booking' ), $label );
+				/* translators: 1: date, 2: number of sessions */
+				$text = sprintf( _n( 'Saved the session closures on %1$s (%2$d session changed).', 'Saved the session closures on %1$s (%2$d sessions changed).', $count, 'simple-event-booking' ), $label, $count );
 				$type = 'success';
+				break;
+			case 'sessions_unchanged':
+				/* translators: %s: date */
+				$text = sprintf( __( 'Nothing changed in the session closures on %s.', 'simple-event-booking' ), $label );
+				$type = 'info';
+				break;
+			case 'sessions_partial':
+				/* translators: 1: date, 2: number of sessions, 3: start times */
+				$text = sprintf( _n( 'On %1$s, %2$d session was changed, but these could not be saved: %3$s. Check the sessions below and try again.', 'On %1$s, %2$d sessions were changed, but these could not be saved: %3$s. Check the sessions below and try again.', $count, 'simple-event-booking' ), $label, $count, implode( ', ', $failed ) );
+				$type = 'warning';
+				break;
+			case 'sessions_failed':
+				/* translators: 1: date, 2: start times */
+				$text = sprintf( __( 'The session closures on %1$s could not be saved: %2$s. Check the sessions below and try again.', 'simple-event-booking' ), $label, implode( ', ', $failed ) );
+				$type = 'error';
 				break;
 			case 'bulk_added':
 				/* translators: %d: number of days */
@@ -864,24 +881,62 @@ final class SEB_Closures_Page {
 		$shown = is_array( $request['shown'] ?? null ) ? $request['shown'] : array();
 		$stops = is_array( $request['stops'] ?? null ) ? $request['stops'] : array();
 
+		$changed = 0;
+		$failed  = array();
 		foreach ( array_unique( array_map( 'strval', array_filter( $ids, 'is_scalar' ) ) ) as $raw_id ) {
 			$event_id = SEB_Closures::parse_target( $raw_id );
 			if ( ! is_int( $event_id ) ) {
 				continue;
 			}
-			SEB_Rules::save_session_stops(
+			$saved    = SEB_Rules::save_session_stops(
 				$event_id,
 				$date,
 				is_array( $shown[ $event_id ] ?? null ) ? $shown[ $event_id ] : array(),
 				is_array( $stops[ $event_id ] ?? null ) ? $stops[ $event_id ] : array()
 			);
+			$changed += $saved['changed'];
+			foreach ( $saved['failed'] as $time ) {
+				$failed[] = $event_id . '@' . $time;
+			}
 		}
 
-		return $args + array(
+		if ( array() === $failed ) {
+			$message = $changed > 0 ? 'sessions_saved' : 'sessions_unchanged';
+		} else {
+			$message = $changed > 0 ? 'sessions_partial' : 'sessions_failed';
+		}
+
+		$args += array(
 			'day'         => $date,
-			'seb_message' => 'sessions_saved',
+			'seb_message' => $message,
 			'seb_date'    => $date,
+			'seb_count'   => $changed,
 		);
+		if ( array() !== $failed ) {
+			$args['seb_failed'] = implode( ',', $failed );
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Labels of the sessions whose closure could not be saved, from the "seb_failed" query argument.
+	 *
+	 * @param string   $value    Comma separated "event ID@H:i".
+	 * @param int|null $event_id Target shown on the screen; the event title is added for all events.
+	 * @return string[] Labels such as "11:00" or "Winery tour 11:00".
+	 */
+	public static function failed_labels( string $value, ?int $event_id ): array {
+		$labels = array();
+		foreach ( array_slice( explode( ',', $value ), 0, 50 ) as $item ) {
+			if ( ! preg_match( '/^(\d+)@(\d{2}:\d{2})$/', $item, $m ) || null === SEB_Schedule::normalize_time( $m[2] ) ) {
+				continue;
+			}
+			$title    = get_the_title( (int) $m[1] );
+			$labels[] = null === $event_id && '' !== $title ? $title . ' ' . $m[2] : $m[2];
+		}
+
+		return $labels;
 	}
 
 	/**

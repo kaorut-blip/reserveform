@@ -235,7 +235,7 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 			'<label class="screen-reader-text" for="seb-booking-%1$d">%2$s</label><input type="checkbox" id="seb-booking-%1$d" name="booking[]" value="%1$d">',
 			(int) $item['id'],
 			/* translators: %s: customer name. */
-			esc_html( sprintf( __( 'Select %s', 'simple-event-booking' ), $item['name'] ) )
+			esc_html( sprintf( __( 'Select %s', 'simple-event-booking' ), SEB_Privacy::is_anonymized( $item ) ? $item['booking_number'] : $item['name'] ) )
 		);
 	}
 
@@ -252,7 +252,8 @@ final class SEB_Bookings_List_Table extends WP_List_Table {
 				'id'   => (int) $item['id'],
 			)
 		);
-		$html = sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $url ), esc_html( $item['name'] ) );
+		$name = SEB_Privacy::is_anonymized( $item ) ? __( '(Anonymized)', 'simple-event-booking' ) : (string) $item['name'];
+		$html = sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $url ), esc_html( $name ) );
 		if ( '' !== $item['name_kana'] ) {
 			$html .= '<br><span class="seb-kana">' . esc_html( $item['name_kana'] ) . '</span>';
 		}
