@@ -8,7 +8,8 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Runs every hour: sends the "still pending" notices to the shop and the reminders to customers.
+ * Runs every hour: sends the "still pending" notices to the shop and the reminders to customers, and
+ * anonymizes bookings past the retention period.
  */
 final class SEB_Cron {
 
@@ -95,6 +96,7 @@ final class SEB_Cron {
 		try {
 			self::send_pending_notices( $now );
 			self::send_reminders( $now );
+			SEB_Privacy::anonymize_expired( $now );
 			SEB_Transients::forget_expired();
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
