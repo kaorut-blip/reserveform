@@ -207,7 +207,61 @@ class SEB_Calendar_Test extends WP_UnitTestCase {
 					'month'  => '2999-01',
 				),
 			),
+			'21 events'     => array( array( 'events' => implode( ',', range( 1, 21 ) ) ) ),
+			'21 same IDs'   => array( array( 'events' => implode( ',', array_fill( 0, 21, '1' ) ) ) ),
+			'long ID'       => array( array( 'events' => str_repeat( '9', 21 ) ) ),
+			'long list'     => array( array( 'events' => implode( ',', array_fill( 0, 20, str_repeat( '9', 25 ) ) ) ) ),
 		);
+	}
+
+	/**
+	 * Too many or too long event IDs are refused before any event is looked up; 20 are accepted.
+	 */
+	public function test_rest_limits_events_before_lookup() {
+		$queries = 0;
+		$count   = static function () use ( &$queries ) {
+			++$queries;
+		};
+		add_action( 'pre_get_posts', $count );
+
+		$request = new WP_REST_Request( 'GET', '/seb/v1/availability' );
+		$request->set_param( 'events', implode( ',', range( 1, 21 ) ) );
+		$response = rest_do_request( $request );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'rest_invalid_param', $response->get_data()['code'] );
+		$this->assertSame( 0, $queries, 'No event is looked up.' );
+
+		$request->set_param( 'events', implode( ',', array_merge( array( $this->event_id ), range( 900001, 900019 ) ) ) );
+		$response = rest_do_request( $request );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( array( $this->event_id ), array_column( $response->get_data()['events'], 'id' ) );
+
+		remove_action( 'pre_get_posts', $count );
+	}
+
+	/**
+	 * The shortcode asks for the first 20 bookable events in the display order, with or without a list.
+	 */
+	public function test_shortcode_limits_events() {
+		$draft = $this->create_event( 'Draft', 'draft' );
+		$ids   = array( $this->event_id );
+		for ( $i = 2; $i <= 22; $i++ ) {
+			$ids[] = $this->create_event( sprintf( 'Tour %02d', $i ) );
+		}
+		// The draft comes first in the display order, but it is not bookable.
+		$this->assertTrue( SEB_Event_List::move( $draft, 'up' ) );
+		$expected = array_slice( SEB_Event_Type::sort_by_display_order( $ids ), 0, SEB_Rest::MAX_EVENTS );
+		$this->assertCount( 20, $expected );
+
+		$this->assertSame( $expected, $this->get_config( do_shortcode( '[seb_calendar]' ) )['events'] );
+
+		$listed = implode( ',', array_reverse( array_merge( array( $draft ), $ids ) ) );
+		$this->assertSame( $expected, $this->get_config( do_shortcode( '[seb_calendar events="' . $listed . '"]' ) )['events'] );
+
+		// What the shortcode sends is accepted by the calendar.
+		$request = new WP_REST_Request( 'GET', '/seb/v1/availability' );
+		$request->set_param( 'events', implode( ',', $expected ) );
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
 	}
 
 	/**

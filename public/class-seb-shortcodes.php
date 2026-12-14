@@ -163,7 +163,8 @@ final class SEB_Shortcodes {
 		);
 
 		$event_ids = '' === trim( $atts['events'] ) ? self::get_event_ids() : SEB_Event_Type::sort_by_display_order( wp_parse_id_list( $atts['events'] ) );
-		$event_ids = array_values( array_filter( $event_ids, array( 'SEB_Schedule', 'is_bookable_event' ) ) );
+		// The calendar asks for at most SEB_Rest::MAX_EVENTS events: the first ones in the display order.
+		$event_ids = array_slice( array_values( array_filter( $event_ids, array( 'SEB_Schedule', 'is_bookable_event' ) ) ), 0, SEB_Rest::MAX_EVENTS );
 		if ( array() === $event_ids ) {
 			return '<p class="seb-calendar-empty">' . esc_html__( 'There are no events to book at the moment.', 'simple-event-booking' ) . '</p>';
 		}
@@ -219,9 +220,11 @@ final class SEB_Shortcodes {
 			array(
 				'post_type'      => SEB_Event_Type::POST_TYPE,
 				'post_status'    => 'publish',
-				'posts_per_page' => SEB_Rest::MAX_EVENTS,
+				// All of them: some may not take bookings, and the first bookable ones are kept.
+				'posts_per_page' => -1,
 				'orderby'        => SEB_Event_Type::DISPLAY_ORDER,
 				'fields'         => 'ids',
+				'no_found_rows'  => true,
 			)
 		);
 	}
