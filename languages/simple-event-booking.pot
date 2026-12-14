@@ -131,11 +131,11 @@ msgstr ""
 msgid "Sorry, you are not allowed to see bookings."
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:837 includes/class-seb-mailer.php:118 templates/booking-form.php:117
+#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:837 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:195 templates/booking-form.php:117
 msgid "Booking number"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:868
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:868 includes/class-seb-privacy.php:196
 msgid "Status"
 msgstr ""
 
@@ -143,7 +143,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:179 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114
+#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:179 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114 includes/class-seb-privacy.php:226
 msgid "Date"
 msgstr ""
 
@@ -163,7 +163,7 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:841
+#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:841 includes/class-seb-privacy.php:200
 msgid "Received"
 msgstr ""
 
@@ -378,11 +378,11 @@ msgstr ""
 msgid "Sent at"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:738
+#: admin/class-seb-bookings-page.php:738 includes/class-seb-privacy.php:223
 msgid "Email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:740
+#: admin/class-seb-bookings-page.php:740 includes/class-seb-privacy.php:225
 msgid "Result"
 msgstr ""
 
@@ -390,11 +390,11 @@ msgstr ""
 msgid "Message:"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:756
+#: admin/class-seb-bookings-page.php:756 includes/class-seb-privacy.php:225
 msgid "Sent"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:758
+#: admin/class-seb-bookings-page.php:758 includes/class-seb-privacy.php:225
 msgid "Failed"
 msgstr ""
 
@@ -2160,6 +2160,35 @@ msgstr ""
 
 #: includes/class-seb-mailer.php:494
 msgid "The email could not be sent."
+msgstr ""
+
+#: includes/class-seb-privacy.php:59 includes/class-seb-privacy.php:74 includes/class-seb-privacy.php:163
+msgid "Event bookings"
+msgstr ""
+
+#: includes/class-seb-privacy.php:222
+msgid "Booking ID"
+msgstr ""
+
+#: includes/class-seb-privacy.php:224
+msgid "Sent to"
+msgstr ""
+
+#: includes/class-seb-privacy.php:229
+msgid "Message"
+msgstr ""
+
+#: includes/class-seb-privacy.php:234
+msgid "Event booking emails"
+msgstr ""
+
+#. translators: %d: booking ID.
+#: includes/class-seb-privacy.php:279
+msgid "The personal data of booking %d could not be removed. Please try again."
+msgstr ""
+
+#: includes/class-seb-privacy.php:295
+msgid "Some sent email records could not be cleared. Please try again."
 msgstr ""
 
 #: includes/class-seb-rest.php:217
