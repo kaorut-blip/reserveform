@@ -96,13 +96,29 @@ class SEB_Conflicts_Test extends WP_UnitTestCase {
 
 		include SEB_PLUGIN_DIR . 'simple-event-booking.php';
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		// On multisite only network (super) administrators can activate plugins by default.
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $admin );
+		}
+		wp_set_current_user( $admin );
 		ob_start();
 		do_action( 'admin_notices' );
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( 'another plugin already uses these names', $html );
 		$this->assertStringContainsString( 'SEB_Settings', $html );
 		$this->assertStringContainsString( 'SEB_VERSION', $html );
+
+		if ( is_multisite() ) {
+			ob_start();
+			do_action( 'network_admin_notices' );
+			$this->assertStringContainsString( 'another plugin already uses these names', (string) ob_get_clean(), 'Also in the network admin.' );
+
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+			ob_start();
+			do_action( 'admin_notices' );
+			$this->assertStringNotContainsString( 'another plugin already uses these names', (string) ob_get_clean(), 'A site administrator cannot activate plugins on multisite by default.' );
+		}
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		ob_start();
