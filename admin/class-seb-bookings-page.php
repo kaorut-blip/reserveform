@@ -699,7 +699,7 @@ final class SEB_Bookings_Page {
 				printf( '<a class="button%1$s" href="%2$s">%3$s</a> ', 'approve' === $operation ? ' button-primary' : '', esc_url( $url ), esc_html( $label ) );
 			}
 		}
-		if ( SEB_Booking::can_edit( (string) $booking['status'] ) ) {
+		if ( SEB_Booking::can_edit( (string) $booking['status'] ) && ! SEB_Privacy::is_anonymized( $booking ) ) {
 			printf( '<a class="button" href="%1$s">%2$s</a>', esc_url( SEB_Booking_Edit::url( (int) $booking['id'] ) ), esc_html__( 'Change the booking', 'simple-event-booking' ) );
 		}
 		echo '</p>';
@@ -857,6 +857,9 @@ final class SEB_Bookings_Page {
 		if ( null !== $booking['updated_at'] && in_array( $booking['status'], array( 'declined', 'cancelled' ), true ) ) {
 			$label  = 'declined' === $booking['status'] ? __( 'Declined', 'simple-event-booking' ) : __( 'Cancelled', 'simple-event-booking' );
 			$rows[] = array( $label, self::by_whom( (int) $booking['updated_by'], (string) $booking['updated_at'] ) );
+		}
+		if ( SEB_Privacy::is_anonymized( $booking ) ) {
+			$rows[] = array( __( 'Personal data anonymized', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', (string) $booking['anonymized_at'] ) );
 		}
 		?>
 		<table class="widefat striped seb-booking-details">
