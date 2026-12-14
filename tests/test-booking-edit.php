@@ -201,7 +201,8 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( 'rescheduled' => false ), $result );
+		$this->assertFalse( $result['rescheduled'] );
+		$this->assertSame( SEB_Booking::get( $id ), $result['booking'], 'The booking as saved.' );
 		$after = SEB_Booking::get( $id );
 		$this->assertSame( 'Renamed Customer', $after['name'] );
 		$this->assertSame( 'Window seat', $after['note'] );
@@ -245,7 +246,7 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( 'rescheduled' => true ), $result );
+		$this->assertTrue( $result['rescheduled'] );
 		$booking = SEB_Booking::get( $id );
 		$this->assertSame( '2027-01-21', $booking['event_date'] );
 		$this->assertSame( '14:00', $booking['start_time'] );
@@ -478,7 +479,8 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		SEB_Booking_Edit::render();
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( 'Someone else changed this booking first.', $html );
-		$this->assertStringContainsString( 'Other Staff', $html, 'The changes are shown against the current booking.' );
+		$this->assertStringContainsString( 'Other Staff', $html, 'The form shows the booking as it is now.' );
+		$this->assertStringContainsString( 'name="seb_time" value="11:00"  checked=\'checked\'', $html, 'Not the time of the input that was not saved.' );
 		$this->assertStringContainsString( 'value="' . SEB_Booking::version( SEB_Booking::get( $id ) ) . '"', $html );
 
 		SEB_Booking_Edit::reset();
@@ -554,5 +556,334 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		} catch ( WPDieException $e ) {
 			$this->assertSame( 'Online Customer', SEB_Booking::get( $id )['name'] );
 		}
+	}
+
+	/**
+	 * Saves the categories of the event: adult, infant and, if $senior, senior (uses seats).
+	 *
+	 * @param bool $senior Whether the event has the senior category.
+	 * @return void
+	 */
+	private function set_categories( bool $senior ) {
+		$categories = array(
+			array(
+				'key'    => 'adult',
+				'label'  => 'Adult',
+				'price'  => 1000,
+				'counts' => true,
+			),
+			array(
+				'key'    => 'infant',
+				'label'  => 'Infant',
+				'price'  => 0,
+				'counts' => false,
+			),
+		);
+		if ( $senior ) {
+			$categories[] = array(
+				'key'    => 'senior',
+				'label'  => 'Senior',
+				'price'  => 800,
+				'counts' => true,
+			);
+		}
+		SEB_Event_Type::save_settings(
+			$this->event_id,
+			array(
+				'capacity'        => 8,
+				'deadline_days'   => 3,
+				'max_per_booking' => 4,
+				'categories'      => $categories,
+			)
+		);
+	}
+
+	/**
+	 * A booking with 1 adult and 2 seniors, made before the senior category was deleted.
+	 *
+	 * @return int
+	 */
+	private function book_with_deleted_category(): int {
+		$this->set_categories( true );
+		$id = SEB_Booking::create_manual(
+			array(
+				'event'      => $this->event_id,
+				'date'       => '2030-01-10',
+				'time'       => '11:00',
+				'quantities' => array(
+					'adult'  => 1,
+					'senior' => 2,
+				),
+				'fields'     => array(
+					'name'  => 'Senior Group',
+					'email' => 'group@example.com',
+					'phone' => '090-0000-2222',
+				),
+			),
+			$this->staff_id,
+			true,
+			$this->now()
+		);
+		$this->assertIsArray( $id );
+		$this->set_categories( false );
+
+		return (int) $id['id'];
+	}
+
+	/**
+	 * People columns of the CSV file of a booking.
+	 *
+	 * @param int $id Booking ID.
+	 * @return array<string, mixed>
+	 */
+	private function csv_people( int $id ): array {
+		if ( ! class_exists( 'SEB_Bookings_Export' ) ) {
+			require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-export.php';
+		}
+		$rows = SEB_Bookings_Export::rows( array( SEB_Booking::get( $id ) ) );
+		$row  = array_combine( $rows[0], $rows[1] );
+
+		return array_intersect_key( $row, array_flip( array( 'Adult', 'Infant', 'senior', 'Total people' ) ) );
+	}
+
+	/**
+	 * Changing other details keeps people in categories the event no longer has: the people, the
+	 * seats and the CSV file do not change.
+	 */
+	public function test_keeps_people_of_deleted_categories() {
+		$id     = $this->book_with_deleted_category();
+		$before = SEB_Booking::get( $id );
+		$csv    = $this->csv_people( $id );
+		$this->assertSame( 5, $this->remaining( '2030-01-10' ) );
+		$this->assertSame( 3, $before['counted_people'] );
+		$this->assertStringContainsString( 'senior: 2', SEB_Booking::format_people( $this->event_id, $before['quantities'] ), 'Shown with its key, as in the CSV file.' );
+
+		$this->assertIsArray( $this->update( $id, array( 'fields' => array( 'phone' => '090-9999-0000' ) ) ) );
+		$after = SEB_Booking::get( $id );
+		$this->assertSame( '090-9999-0000', $after['phone'] );
+		$this->assertSame( $before['quantities'], $after['quantities'] );
+		$this->assertSame( 3, $after['total_people'] );
+		$this->assertSame( 3, $after['counted_people'] );
+		$this->assertSame( 5, $this->remaining( '2030-01-10' ) );
+		$this->assertSame( $csv, $this->csv_people( $id ) );
+
+		// More adults: the seniors and their seats are kept.
+		$this->assertIsArray( $this->update( $id, array( 'quantities' => array( 'adult' => 2 ) ) ) );
+		$after = SEB_Booking::get( $id );
+		$this->assertSame( 2, $after['quantities']['adult'] );
+		$this->assertSame( 2, $after['quantities']['senior'] );
+		$this->assertSame( 4, $after['total_people'] );
+		$this->assertSame( 4, $after['counted_people'] );
+		$this->assertSame( 4, $this->remaining( '2030-01-10' ) );
+
+		// Only the seniors are left: other details can still be changed.
+		$this->assertIsArray( $this->update( $id, array( 'quantities' => array( 'adult' => 0 ) ) ) );
+		$this->assertSame( 2, SEB_Booking::get( $id )['counted_people'] );
+		$this->assertIsArray( $this->update( $id, array( 'fields' => array( 'name' => 'Seniors Only' ) ) ) );
+		$this->assertSame( 2, SEB_Booking::get( $id )['total_people'] );
+
+		// The screen tells that they are kept.
+		$_GET = array(
+			'view' => SEB_Booking_Edit::VIEW,
+			'id'   => (string) $id,
+		);
+		ob_start();
+		SEB_Booking_Edit::render();
+		$this->assertStringContainsString( 'categories the event no longer has: senior: 2', (string) ob_get_clean() );
+	}
+
+	/**
+	 * When the seats of the deleted categories cannot be told, the people cannot be changed, but other
+	 * details can.
+	 */
+	public function test_people_of_old_bookings_that_cannot_be_carried_over() {
+		global $wpdb;
+
+		$id = $this->book_with_deleted_category();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data: a count that cannot be right.
+		$wpdb->update( SEB_Install::table_name( 'bookings' ), array( 'counted_people' => 6 ), array( 'id' => $id ) );
+
+		$result = $this->update( $id, array( 'quantities' => array( 'adult' => 2 ) ) );
+		$this->assertWPError( $result );
+		$this->assertStringContainsString( 'cannot be changed', $result->get_error_data()['fields']['quantities'] );
+		$this->assertStringContainsString( 'senior: 2', $result->get_error_data()['fields']['quantities'] );
+		$this->assertSame( 1, SEB_Booking::get( $id )['quantities']['adult'] );
+
+		$this->assertIsArray( $this->update( $id, array( 'fields' => array( 'name' => 'Still Possible' ) ) ) );
+		$this->assertSame( 6, SEB_Booking::get( $id )['counted_people'] );
+		$this->assertSame( 3, SEB_Booking::get( $id )['total_people'] );
+	}
+
+	/**
+	 * Moving to another event uses the categories of that event.
+	 */
+	public function test_people_when_the_event_changes() {
+		global $wpdb;
+
+		$id    = $this->book_with_deleted_category();
+		$other = self::factory()->post->create(
+			array(
+				'post_type'  => SEB_Event_Type::POST_TYPE,
+				'post_title' => 'River tour',
+			)
+		);
+		SEB_Event_Type::save_settings(
+			$other,
+			array(
+				'capacity'        => 8,
+				'deadline_days'   => 3,
+				'max_per_booking' => 4,
+				'categories'      => array(
+					array(
+						'key'    => 'guest',
+						'label'  => 'Guest',
+						'price'  => 500,
+						'counts' => true,
+					),
+				),
+			)
+		);
+		$wpdb->insert(
+			SEB_Install::table_name( 'rules' ),
+			array(
+				'event_id'    => $other,
+				'weekdays'    => '1,2,3,4,5,6,7,8',
+				'start_times' => '["11:00"]',
+			)
+		);
+
+		$result = $this->update(
+			$id,
+			array(
+				'event'      => $other,
+				'quantities' => array( 'adult' => 1 ),
+			)
+		);
+		$this->assertWPError( $result, 'The people of the old event are not used.' );
+
+		$this->assertIsArray(
+			$this->update(
+				$id,
+				array(
+					'event'      => $other,
+					'quantities' => array( 'guest' => 3 ),
+				)
+			)
+		);
+		$after = SEB_Booking::get( $id );
+		$this->assertSame( array( 'guest' => 3 ), $after['quantities'] );
+		$this->assertSame( 3, $after['counted_people'] );
+	}
+
+	/**
+	 * After someone else changed the booking, the form shows the booking as it is now with the input
+	 * next to it. Saving the old screen again keeps the other change and sends nothing to the old address.
+	 */
+	public function test_conflict_shows_the_booking_as_it_is_now() {
+		$id   = $this->book_online( '2030-01-10', 2 );
+		$post = array(
+			'seb_event'      => (string) $this->event_id,
+			'seb_date'       => '2030-01-10',
+			'seb_time'       => '14:00',
+			'seb_quantities' => array( 'adult' => '2' ),
+			'seb_fields'     => SEB_Booking_Edit::answers( SEB_Booking::get( $id ) ),
+			'seb_version'    => SEB_Booking::version( SEB_Booking::get( $id ) ),
+			'seb_send'       => '1',
+			'seb_save'       => '1',
+		);
+
+		// Another staff member corrects the email address.
+		$this->update( $id, array( 'fields' => array( 'email' => 'corrected@example.com' ) ) );
+		reset_phpmailer_instance();
+
+		for ( $i = 0; $i < 2; $i++ ) {
+			SEB_Booking_Edit::reset();
+			$this->assertNull( SEB_Booking_Edit::process( $id, $post ), 'The old screen cannot save.' );
+			$this->assertSame( 'corrected@example.com', SEB_Booking::get( $id )['email'] );
+			$this->assertSame( '11:00', SEB_Booking::get( $id )['start_time'] );
+		}
+		$this->assertSame( array(), tests_retrieve_phpmailer_instance()->mock_sent, 'Nothing is sent to the old address.' );
+
+		$_GET = array(
+			'view'  => SEB_Booking_Edit::VIEW,
+			'id'    => (string) $id,
+			'event' => (string) $this->event_id,
+			'date'  => '2030-01-10',
+		);
+		ob_start();
+		SEB_Booking_Edit::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'Someone else changed this booking first.', $html );
+		$this->assertStringContainsString( 'Your input (not saved)', $html );
+		$this->assertMatchesRegularExpression( '/corrected@example\.com<\/td>\s*<td>online@example\.com/', $html, 'Now and the input, side by side.' );
+		$this->assertStringContainsString( 'value="corrected@example.com"', $html, 'The form has the booking as it is now.' );
+		$this->assertStringNotContainsString( 'value="online@example.com"', $html );
+		$this->assertStringContainsString( 'name="seb_time" value="11:00"  checked=\'checked\'', $html );
+		$this->assertStringContainsString( 'value="' . SEB_Booking::version( SEB_Booking::get( $id ) ) . '"', $html );
+	}
+
+	/**
+	 * The notice tells what this change saved, even if the booking changes again before it is sent.
+	 */
+	public function test_notice_uses_the_saved_booking() {
+		global $wpdb;
+
+		$id     = $this->book_online( '2030-01-10', 2 );
+		$fields = array_merge( SEB_Booking_Edit::answers( SEB_Booking::get( $id ) ), array( 'email' => 'saved@example.com' ) );
+		$later  = static function ( $booking_id ) use ( $wpdb ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Another change right after this one.
+			$wpdb->update( SEB_Install::table_name( 'bookings' ), array( 'email' => 'later@example.com' ), array( 'id' => $booking_id ) );
+		};
+		add_action( 'seb_booking_changed', $later );
+
+		$args = SEB_Booking_Edit::process(
+			$id,
+			array(
+				'seb_event'      => (string) $this->event_id,
+				'seb_date'       => '2030-01-10',
+				'seb_time'       => '11:00',
+				'seb_quantities' => array( 'adult' => '2' ),
+				'seb_fields'     => $fields,
+				'seb_version'    => SEB_Booking::version( SEB_Booking::get( $id ) ),
+				'seb_send'       => '1',
+				'seb_save'       => '1',
+			)
+		);
+		remove_action( 'seb_booking_changed', $later );
+
+		$this->assertSame( 'sent', $args['seb_mail'] );
+		$this->assertSame( 'saved@example.com', tests_retrieve_phpmailer_instance()->get_recipient( 'to', 0 )->address );
+		$this->assertSame( array( 'saved@example.com' ), array_column( wp_list_filter( SEB_Mailer::get_log( $id ), array( 'mail_type' => 'changed' ) ), 'recipient' ) );
+	}
+
+	/**
+	 * A change waits while another change of the same booking is being saved, even to another session.
+	 */
+	public function test_changes_of_one_booking_are_saved_one_at_a_time() {
+		global $wpdb;
+
+		$id      = $this->book_online( '2030-01-10', 2 );
+		$version = SEB_Booking::version( SEB_Booking::get( $id ) );
+
+		list( $host, $port, $socket ) = $wpdb->parse_db_host( DB_HOST );
+		$other                        = mysqli_init(); // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_init -- A second connection, like another request.
+		$this->assertTrue( $other->real_connect( (string) $host, DB_USER, DB_PASSWORD, DB_NAME, (int) $port, $socket ) );
+		$lock = $other->real_escape_string( SEB_Booking::booking_lock_name( $id ) );
+		$this->assertSame( '1', $other->query( "SELECT GET_LOCK('{$lock}', 0)" )->fetch_row()[0] );
+
+		$result = SEB_Booking::update( $id, $this->input( $id, array( 'time' => '14:00' ) ), $version, $this->staff_id, true, $this->now() );
+		$this->assertSame( 'seb_busy', $result->get_error_code() );
+		$this->assertSame( '11:00', SEB_Booking::get( $id )['start_time'] );
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s) IS NOT NULL AND IS_USED_LOCK(%s) = CONNECTION_ID()', SEB_Booking::lock_name( $this->event_id, '2030-01-10', '14:00' ), SEB_Booking::lock_name( $this->event_id, '2030-01-10', '14:00' ) ) ), 'No lock is left behind.' );
+
+		$other->query( "SELECT RELEASE_LOCK('{$lock}')" );
+		$other->close();
+
+		// From the same version, only the first of two changes to different sessions is saved.
+		$this->assertIsArray( SEB_Booking::update( $id, $this->input( $id, array( 'time' => '14:00' ) ), $version, $this->staff_id, true, $this->now() ) );
+		$second = SEB_Booking::update( $id, $this->input( $id, array( 'date' => '2030-01-11' ) ), $version, $this->staff_id, true, $this->now() );
+		$this->assertSame( 'seb_changed', $second->get_error_code() );
+		$this->assertSame( '2030-01-10', SEB_Booking::get( $id )['event_date'] );
+		$this->assertSame( '14:00', SEB_Booking::get( $id )['start_time'] );
 	}
 }

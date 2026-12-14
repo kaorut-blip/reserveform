@@ -232,7 +232,7 @@ final class SEB_Booking {
 			return self::error( 'anonymized', __( 'The personal data of this booking has been anonymized, so it cannot be changed.', 'simple-event-booking' ), 409 );
 		}
 
-		$booking = self::validate( $input, true, (int) $current['event_id'] );
+		$booking = self::validate( $input, true, $current );
 		if ( is_wp_error( $booking ) ) {
 			return $booking;
 		}
@@ -248,14 +248,18 @@ final class SEB_Booking {
 	 * confirms it. Changing only other details (or fewer people) gives no warning. The change is saved
 	 * only if nobody changed the booking since the screen was opened ($version). No email is sent here.
 	 *
+	 * The booking and the new session are both locked while the version is checked and the row is
+	 * written, so two changes made from the same version (even to different sessions) never both succeed.
+	 *
 	 * @param int                    $id        Booking ID.
 	 * @param array<string, mixed>   $input     Input (see class description).
 	 * @param string                 $version   version() of the booking when the screen was opened.
 	 * @param int                    $user_id   Staff member who changes the booking.
 	 * @param bool                   $confirmed Whether the staff member confirmed the warning.
 	 * @param DateTimeImmutable|null $now       Current time (for tests).
-	 * @return array{rescheduled: bool}|WP_Error The error `seb_warning` asks for the confirmation;
-	 *                                           `seb_changed` means someone else changed it first.
+	 * @return array{rescheduled: bool, booking: array<string, mixed>}|WP_Error The booking as saved, for the
+	 *                                           notice to the customer. The error `seb_warning` asks for
+	 *                                           the confirmation; `seb_changed` means someone else changed it first.
 	 */
 	public static function update( int $id, array $input, string $version, int $user_id, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
 		global $wpdb;
@@ -271,31 +275,47 @@ final class SEB_Booking {
 			return self::error( 'anonymized', __( 'The personal data of this booking has been anonymized, so it cannot be changed.', 'simple-event-booking' ), 409 );
 		}
 
-		$booking = self::validate( $input, true, (int) $current['event_id'] );
+		$booking = self::validate( $input, true, $current );
 		if ( is_wp_error( $booking ) ) {
 			return $booking;
 		}
 
-		$lock = self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
-		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) );
-		if ( 1 !== (int) $locked ) {
-			return self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+		// The booking first, then the session: always in this order.
+		$locks = array(
+			self::booking_lock_name( $id ),
+			self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] ),
+		);
+		$taken = array();
+		foreach ( $locks as $lock ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) ) ) {
+				break;
+			}
+			$taken[] = $lock;
 		}
 
 		try {
-			// Read again while the session is locked: the seats are counted from here on.
-			$current = self::get( $id );
-			$checked = null === $current || self::version( $current ) !== $version ? self::conflict() : self::check_edit( $current, $booking, $now );
-			if ( ! is_wp_error( $checked ) && '' !== $checked['warning'] && ! $confirmed ) {
-				$checked = self::error( 'warning', $checked['warning'], 409 );
-			}
-			if ( ! is_wp_error( $checked ) ) {
-				$checked = self::save_edit( $current, $checked, $user_id, $now );
+			if ( count( $taken ) < count( $locks ) ) {
+				$checked = self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+			} else {
+				// Read again while the booking and the session are locked: the seats are counted from here on.
+				$current = self::get( $id );
+				$checked = null === $current || self::version( $current ) !== $version ? self::conflict() : self::check_edit( $current, $booking, $now );
+				if ( ! is_wp_error( $checked ) && '' !== $checked['warning'] && ! $confirmed ) {
+					$checked = self::error( 'warning', $checked['warning'], 409 );
+				}
+				if ( ! is_wp_error( $checked ) ) {
+					$checked = self::save_edit( $current, $checked, $user_id, $now );
+				}
+				if ( ! is_wp_error( $checked ) ) {
+					$checked['booking'] = self::get( $id );
+				}
 			}
 		} finally {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
-			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			foreach ( array_reverse( $taken ) as $lock ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			}
 		}
 
 		if ( is_wp_error( $checked ) ) {
@@ -685,13 +705,19 @@ final class SEB_Booking {
 	 * @return string
 	 */
 	public static function format_people( int $event_id, array $quantities ): string {
-		$people = array();
-		foreach ( SEB_Event_Type::get_settings( $event_id )['categories'] as $category ) {
+		$people     = array();
+		$categories = SEB_Event_Type::get_settings( $event_id )['categories'];
+		foreach ( $categories as $category ) {
 			$quantity = (int) ( $quantities[ $category['key'] ] ?? 0 );
 			if ( $quantity > 0 ) {
 				/* translators: 1: category such as "Adult", 2: number of people. */
 				$people[] = sprintf( __( '%1$s: %2$d', 'simple-event-booking' ), $category['label'], $quantity );
 			}
+		}
+		// Categories the event no longer has are shown with their key, as in the CSV file.
+		$removed = array_filter( array_diff_key( array_map( 'intval', $quantities ), array_flip( array_column( $categories, 'key' ) ) ) );
+		if ( array() !== $removed ) {
+			$people[] = self::format_quantities( $removed );
 		}
 
 		return implode( ' / ', $people );
@@ -711,6 +737,16 @@ final class SEB_Booking {
 		}
 
 		return $price;
+	}
+
+	/**
+	 * Name of the database lock for changing one booking.
+	 *
+	 * @param int $id Booking ID.
+	 * @return string
+	 */
+	public static function booking_lock_name( int $id ): string {
+		return 'seb_' . md5( DB_NAME . SEB_Install::table_name( 'bookings' ) . "|booking|{$id}" );
 	}
 
 	/**
@@ -813,14 +849,16 @@ final class SEB_Booking {
 	 * @param array<string, mixed> $input      Input (see class description).
 	 * @param bool                 $staff      Whether staff add or change the booking: only the name is
 	 *                                         required, and the limit per booking does not apply.
-	 * @param int                  $keep_event Event the booking already has: it may stay even if it can no
-	 *                                         longer take bookings (such as an event made private).
+	 * @param array<string, mixed> $current    Booking being changed (from get()), or none. Its event may
+	 *                                         stay even if it can no longer take bookings (such as an
+	 *                                         event made private), and its people are kept (see edit_people()).
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private static function validate( array $input, bool $staff = false, int $keep_event = 0 ) {
-		$event_id = absint( $input['event'] ?? 0 );
-		$time     = SEB_Schedule::normalize_time( is_scalar( $input['time'] ?? '' ) ? (string) ( $input['time'] ?? '' ) : '' );
-		$date     = is_scalar( $input['date'] ?? '' ) ? (string) ( $input['date'] ?? '' ) : '';
+	private static function validate( array $input, bool $staff = false, array $current = array() ) {
+		$keep_event = (int) ( $current['event_id'] ?? 0 );
+		$event_id   = absint( $input['event'] ?? 0 );
+		$time       = SEB_Schedule::normalize_time( is_scalar( $input['time'] ?? '' ) ? (string) ( $input['time'] ?? '' ) : '' );
+		$date       = is_scalar( $input['date'] ?? '' ) ? (string) ( $input['date'] ?? '' ) : '';
 		if ( $staff && ( null === $time || null === SEB_Schedule::parse_date( $date ) ) ) {
 			return self::error( 'invalid', __( 'Please check the highlighted fields.', 'simple-event-booking' ), 400, array( 'fields' => array( 'time' => __( 'Choose a session.', 'simple-event-booking' ) ) ) );
 		}
@@ -832,7 +870,10 @@ final class SEB_Booking {
 		$settings = SEB_Event_Type::get_settings( $event_id );
 		$answers  = SEB_Form_Fields::validate( (array) ( $input['fields'] ?? array() ), $staff ? SEB_Form_Fields::get_staff_fields() : null );
 		$people   = self::validate_people( (array) ( $input['quantities'] ?? array() ), $settings, ! $staff );
-		$errors   = $answers['errors'];
+		if ( $keep_event > 0 && $keep_event === $event_id ) {
+			$people = self::edit_people( $current, $settings, $people );
+		}
+		$errors = $answers['errors'];
 		if ( '' !== $people['error'] ) {
 			$errors['quantities'] = $people['error'];
 		}
@@ -854,7 +895,7 @@ final class SEB_Booking {
 			'event_date'     => $date,
 			'start_time'     => $time,
 			'quantities'     => $people['quantities'],
-			'total_people'   => array_sum( $people['quantities'] ),
+			'total_people'   => $people['total'] ?? array_sum( $people['quantities'] ),
 			'counted_people' => $people['counted'],
 			'answers'        => $answers['values'],
 		);
@@ -898,7 +939,8 @@ final class SEB_Booking {
 			$labels = array_column( $settings['categories'], 'label' );
 		}
 
-		if ( '' === $error && 0 === $needed ) {
+		$empty = '' === $error && 0 === $needed;
+		if ( $empty ) {
 			/* translators: %s: categories such as "Adult". */
 			$error = sprintf( __( 'Enter at least 1 person for: %s', 'simple-event-booking' ), implode( ', ', $labels ) );
 		} elseif ( $limit && $counted > $settings['max_per_booking'] ) {
@@ -910,7 +952,101 @@ final class SEB_Booking {
 			'quantities' => $quantities,
 			'counted'    => $counted,
 			'error'      => $error,
+			'empty'      => $empty,
 		);
+	}
+
+	/**
+	 * People of a booking changed by staff without changing its event.
+	 *
+	 * - If the number of people of each category of the event is the same as saved, the saved people
+	 *   are kept as they are: also categories the event no longer has, the total and the number of
+	 *   people who use seats (even if a category was changed to use seats or not since).
+	 * - If the number changes and the booking has people in categories the event no longer has, they
+	 *   are kept, and so are the seats they used: the saved number of people who use seats, minus the
+	 *   people of the current categories that use seats. If that cannot be right (fewer than 0, or
+	 *   more than those people), the number of people cannot be changed.
+	 *
+	 * @param array<string, mixed> $current  Booking from get().
+	 * @param array<string, mixed> $settings Event settings.
+	 * @param array<string, mixed> $people   Result of validate_people().
+	 * @return array{quantities: array<string, int>, counted: int, total?: int, error: string, empty?: bool}
+	 */
+	private static function edit_people( array $current, array $settings, array $people ): array {
+		$saved   = array_map( 'intval', (array) $current['quantities'] );
+		$keys    = array_column( $settings['categories'], 'key' );
+		$removed = array_filter( array_diff_key( $saved, array_flip( $keys ) ) );
+
+		$same = '' === $people['error'] || $people['empty'];
+		foreach ( $keys as $key ) {
+			$same = $same && ( $saved[ $key ] ?? 0 ) === $people['quantities'][ $key ];
+		}
+		if ( $same ) {
+			return array(
+				'quantities' => $saved,
+				'counted'    => (int) $current['counted_people'],
+				'total'      => (int) $current['total_people'],
+				'error'      => '',
+			);
+		}
+		if ( array() === $removed || ( '' !== $people['error'] && ! $people['empty'] ) ) {
+			return $people;
+		}
+
+		$counted_now = 0;
+		foreach ( $settings['categories'] as $category ) {
+			$counted_now += $category['counts'] ? ( $saved[ $category['key'] ] ?? 0 ) : 0;
+		}
+		$removed_counted = (int) $current['counted_people'] - $counted_now;
+		if ( $removed_counted < 0 || $removed_counted > array_sum( $removed ) ) {
+			$people['error'] = sprintf(
+				/* translators: %s: keys of the categories such as "senior: 2". */
+				__( 'The number of people cannot be changed: this booking has people in categories the event no longer has (%s), and how many of them use seats is not known. Other details can be changed.', 'simple-event-booking' ),
+				self::format_quantities( $removed )
+			);
+
+			return $people;
+		}
+
+		$counted = $people['counted'] + $removed_counted;
+		if ( $people['empty'] && 0 === $counted && array() !== wp_list_filter( $settings['categories'], array( 'counts' => true ) ) ) {
+			return $people;
+		}
+
+		return array(
+			'quantities' => $people['quantities'] + $removed,
+			'counted'    => $counted,
+			'total'      => array_sum( $people['quantities'] ) + array_sum( $removed ),
+			'error'      => '',
+		);
+	}
+
+	/**
+	 * People in categories that are not those of the event, such as "senior: 2".
+	 *
+	 * @param array<string, int> $quantities People keyed by category key.
+	 * @return string
+	 */
+	private static function format_quantities( array $quantities ): string {
+		$text = array();
+		foreach ( $quantities as $key => $quantity ) {
+			/* translators: 1: category such as "Adult", 2: number of people. */
+			$text[] = sprintf( __( '%1$s: %2$d', 'simple-event-booking' ), (string) $key, (int) $quantity );
+		}
+
+		return implode( ' / ', $text );
+	}
+
+	/**
+	 * People saved in categories the event no longer has, keyed by category key.
+	 *
+	 * @param array<string, mixed> $booking Booking from get().
+	 * @return array<string, int>
+	 */
+	public static function removed_people( array $booking ): array {
+		$keys = array_column( SEB_Event_Type::get_settings( (int) $booking['event_id'] )['categories'], 'key' );
+
+		return array_filter( array_diff_key( array_map( 'intval', (array) $booking['quantities'] ), array_flip( $keys ) ) );
 	}
 
 	/**
