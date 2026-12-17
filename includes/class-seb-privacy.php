@@ -83,9 +83,9 @@ final class SEB_Privacy {
 	 *
 	 * @param string $email  Email address.
 	 * @param int    $offset Bookings to skip.
-	 * @return int[]
+	 * @return int[]|null Booking IDs, or null if the query failed.
 	 */
-	private static function bookings_of( string $email, int $offset ): array {
+	private static function bookings_of( string $email, int $offset ): ?array {
 		global $wpdb;
 
 		$query = $wpdb->prepare(
@@ -98,7 +98,7 @@ final class SEB_Privacy {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; the result changes as bookings are erased. Prepared above.
 		$ids = SEB_DB::run_private( static fn() => $wpdb->get_col( $query ), 'privacy_bookings' );
 
-		return array_map( 'intval', (array) $ids );
+		return self::query_failed() ? null : array_map( 'intval', (array) $ids );
 	}
 
 	/**
@@ -108,9 +108,9 @@ final class SEB_Privacy {
 	 *
 	 * @param string   $email      Email address.
 	 * @param int|null $booking_id Booking ID, or null for the rows of other bookings.
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<string, mixed>>|null Rows, or null if the query failed.
 	 */
-	private static function mail_rows( string $email, ?int $booking_id ): array {
+	private static function mail_rows( string $email, ?int $booking_id ): ?array {
 		global $wpdb;
 
 		$query = null === $booking_id
@@ -129,7 +129,31 @@ final class SEB_Privacy {
 			);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom tables; prepared above.
-		return (array) SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'privacy_mail_log', (int) $booking_id );
+		$rows = SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'privacy_mail_log', (int) $booking_id );
+
+		return self::query_failed() ? null : (array) $rows;
+	}
+
+	/**
+	 * Whether the last query failed. Reading returns the same empty result for a failure and for no
+	 * rows; WordPress clears the error before every query.
+	 *
+	 * @return bool
+	 */
+	private static function query_failed(): bool {
+		global $wpdb;
+
+		return '' !== (string) $wpdb->last_error;
+	}
+
+	/**
+	 * Error of an export that could not read everything. WordPress then stops the export: no file is
+	 * made and no email is sent, so nobody gets an incomplete export as if it were complete.
+	 *
+	 * @return WP_Error
+	 */
+	private static function export_error(): WP_Error {
+		return new WP_Error( 'seb_export_failed', __( 'Some bookings or emails could not be read, so the personal data was not exported. Please try again.', 'simple-event-booking' ) );
 	}
 
 	/**
@@ -139,7 +163,7 @@ final class SEB_Privacy {
 	 *
 	 * @param string $email Email address confirmed by WordPress.
 	 * @param int    $page  Page, from 1.
-	 * @return array{data: array<int, array<string, mixed>>, done: bool}
+	 * @return array{data: array<int, array<string, mixed>>, done: bool}|WP_Error Error if a query failed.
 	 */
 	public static function export( $email, $page = 1 ) {
 		$email = (string) $email;
@@ -152,10 +176,16 @@ final class SEB_Privacy {
 		}
 
 		$ids = self::bookings_of( $email, ( max( 1, (int) $page ) - 1 ) * self::PAGE_SIZE );
+		if ( null === $ids ) {
+			return self::export_error();
+		}
 		foreach ( $ids as $id ) {
 			$booking = SEB_Booking::get( $id );
 			if ( null === $booking ) {
-				continue;
+				if ( self::query_failed() ) {
+					return self::export_error();
+				}
+				continue; // Deleted meanwhile.
 			}
 			$data[] = array(
 				'group_id'    => 'seb-bookings',
@@ -163,14 +193,22 @@ final class SEB_Privacy {
 				'item_id'     => 'seb-booking-' . $id,
 				'data'        => self::export_fields( $booking ),
 			);
-			foreach ( self::mail_rows( $email, $id ) as $row ) {
+			$rows   = self::mail_rows( $email, $id );
+			if ( null === $rows ) {
+				return self::export_error();
+			}
+			foreach ( $rows as $row ) {
 				$data[] = self::export_mail( $row );
 			}
 		}
 
 		$done = count( $ids ) < self::PAGE_SIZE;
 		if ( $done ) {
-			foreach ( self::mail_rows( $email, null ) as $row ) {
+			$rows = self::mail_rows( $email, null );
+			if ( null === $rows ) {
+				return self::export_error();
+			}
+			foreach ( $rows as $row ) {
 				$data[] = self::export_mail( $row );
 			}
 		}
@@ -247,7 +285,8 @@ final class SEB_Privacy {
 	 * anonymizing as the retention period. Emails sent to the address about bookings that now have
 	 * another address lose the address, the message and the error, but those bookings are kept.
 	 *
-	 * Erased bookings no longer match, so every page starts from the first remaining booking.
+	 * Erased bookings no longer match, so every page starts from the first remaining booking. If the
+	 * bookings cannot be looked up, nothing is erased and the data is reported as retained.
 	 *
 	 * @param string $email Email address confirmed by WordPress.
 	 * @param int    $page  Page, from 1 (not used: see above).
@@ -269,6 +308,12 @@ final class SEB_Privacy {
 		}
 
 		$ids = self::bookings_of( $email, 0 );
+		if ( null === $ids ) {
+			$result['items_retained'] = true;
+			$result['messages'][]     = __( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', 'simple-event-booking' );
+
+			return $result;
+		}
 		foreach ( $ids as $id ) {
 			if ( self::anonymize( $id ) ) {
 				$result['items_removed'] = true;
