@@ -542,7 +542,7 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		$log    = $this->log_rows( $id );
 		$erase  = static fn() => SEB_Privacy::erase( 'guest@example.com', 1 );
 
-		$result = $this->with_failing_query( 'SELECT id FROM `{bookings}`', $erase );
+		$result = $this->with_failing_query( 'SELECT * FROM `{bookings}` WHERE email', $erase );
 		$this->assertWPError( $result );
 		$this->assertSame( 'seb_erase_failed', $result->get_error_code() );
 		$this->assertSame( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', $result->get_error_message() );
@@ -583,20 +583,125 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 	 */
 	public function data_export_queries(): array {
 		return array(
-			'search of the bookings'   => array( 'SELECT id FROM `{bookings}`' ),
-			'a booking'                => array( 'SELECT * FROM {bookings} WHERE id' ),
+			'search of the bookings'   => array( 'SELECT * FROM `{bookings}` WHERE email' ),
 			'emails of a booking'      => array( 'SELECT * FROM `{mail_log}` WHERE recipient' ),
 			'emails of other bookings' => array( 'SELECT l.* FROM `{mail_log}`' ),
 		);
 	}
 
 	/**
-	 * A booking deleted while the export runs is not an error: there is nothing to export.
+	 * Runs something, and changes the customer of a booking just before the first query that matches a
+	 * pattern, as if staff saved the change at that moment.
+	 *
+	 * @param int      $id      Booking ID.
+	 * @param string   $pattern Regular expression.
+	 * @param callable $run     What to run.
+	 * @return mixed What $run returned.
 	 */
-	public function test_export_of_a_booking_deleted_meanwhile() {
+	private function with_customer_changed_before( int $id, string $pattern, callable $run ) {
+		$changed = false;
+		$change  = function ( $query ) use ( $id, $pattern, &$changed ) {
+			global $wpdb;
+
+			if ( ! $changed && preg_match( $pattern, $query ) ) {
+				$changed = true;
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data.
+				$wpdb->update(
+					SEB_Install::table_name( 'bookings' ),
+					array(
+						'name'         => 'New Customer',
+						'email'        => 'new@example.com',
+						'phone'        => '090-0000-4444',
+						'extra_fields' => '[{"key":"allergy","label":"Allergy","value":"nuts"}]',
+					),
+					array( 'id' => $id )
+				);
+				$this->add_mail( $id, 'new@example.com', 'changed' );
+			}
+			return $query;
+		};
+
+		add_filter( 'query', $change );
+		try {
+			$result = $run();
+		} finally {
+			remove_filter( 'query', $change );
+		}
+		$this->assertTrue( $changed, 'The query was run.' );
+
+		return $result;
+	}
+
+	/**
+	 * If the customer of a booking is changed while the export runs, nothing of the new customer is
+	 * exported, and the emails sent to the address still are.
+	 *
+	 * @dataProvider data_moments_of_the_export
+	 * @param string $pattern  Query before which the customer is changed.
+	 * @param int    $bookings Number of bookings in the export.
+	 */
+	public function test_export_while_the_customer_is_changed( string $pattern, int $bookings ) {
+		$id     = $this->add_booking( '2026-12-01' );
+		$result = $this->with_customer_changed_before( $id, $pattern, static fn() => SEB_Privacy::export( 'GUEST@example.com', 1 ) );
+
+		$this->assertTrue( $result['done'] );
+		$this->assertCount( $bookings, wp_list_filter( $result['data'], array( 'group_id' => 'seb-bookings' ) ) );
+		$emails = wp_list_filter( $result['data'], array( 'group_id' => 'seb-emails' ) );
+		$this->assertCount( 2, array_unique( array_column( $emails, 'item_id' ) ) );
+		$export = wp_json_encode( $result );
+		foreach ( array( 'New Customer', 'new@example.com', '090-0000-4444', 'nuts' ) as $text ) {
+			$this->assertStringNotContainsString( $text, $export );
+		}
+	}
+
+	/**
+	 * Moments at which the customer is changed.
+	 *
+	 * @return array<string, array{string, int}>
+	 */
+	public function data_moments_of_the_export(): array {
+		return array(
+			'before the search' => array( '/^SELECT .* WHERE email/', 0 ),
+			'after the search'  => array( '/^SELECT (?!.* WHERE email)/', 1 ),
+		);
+	}
+
+	/**
+	 * If the customer of a booking is changed between the search and the erasure, the booking and the
+	 * emails to the new address are kept. The emails sent to the address are cleared, and the other
+	 * bookings of the address are erased.
+	 */
+	public function test_erase_while_the_customer_is_changed() {
+		$id    = $this->add_booking( '2026-12-01' );
+		$other = $this->add_booking( '2026-12-02' );
+
+		$result = $this->with_customer_changed_before( $id, '/^UPDATE .* SET name/', static fn() => SEB_Privacy::erase( 'GUEST@example.com', 1 ) );
+		$this->assertSame(
+			array(
+				'items_removed'  => true,
+				'items_retained' => false,
+				'messages'       => array(),
+				'done'           => true,
+			),
+			$result
+		);
+
+		$booking = SEB_Booking::get( $id );
+		$this->assertFalse( SEB_Privacy::is_anonymized( $booking ) );
+		$this->assertSame( array( 'New Customer', 'new@example.com', '090-0000-4444' ), array( $booking['name'], $booking['email'], $booking['phone'] ) );
+		$this->assertSame( 'nuts', $booking['extra_fields'][0]['value'] );
+		$this->assertSame( array( '', '', 'new@example.com' ), array_column( $this->log_rows( $id ), 'recipient' ) );
+		$this->assertSame( array( null, null, null ), array_column( $this->log_rows( $id ), 'message' ) );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $other ) ) );
+	}
+
+	/**
+	 * A booking deleted between the search and the erasure is not a failure: nothing is left of it.
+	 */
+	public function test_erase_of_a_booking_deleted_meanwhile() {
 		$id     = $this->add_booking( '2026-12-01' );
 		$delete = static function ( $query ) use ( $id, &$delete ) {
-			if ( str_starts_with( $query, 'SELECT * FROM ' . SEB_Install::table_name( 'bookings' ) ) ) {
+			if ( str_starts_with( $query, 'UPDATE `' . SEB_Install::table_name( 'bookings' ) . '` SET name' ) ) {
 				remove_filter( 'query', $delete );
 				SEB_Booking::delete( $id );
 			}
@@ -604,12 +709,21 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		};
 		add_filter( 'query', $delete );
 
-		$this->assertSame(
-			array(
-				'data' => array(),
-				'done' => true,
-			),
-			SEB_Privacy::export( 'guest@example.com', 1 )
-		);
+		$result = SEB_Privacy::erase( 'guest@example.com', 1 );
+		$this->assertNull( SEB_Booking::get( $id ) );
+		$this->assertFalse( $result['items_retained'] );
+		$this->assertTrue( $result['done'] );
+	}
+
+	/**
+	 * A failed write is reported, and the booking is kept as it is.
+	 */
+	public function test_erase_when_a_write_fails() {
+		$id     = $this->add_booking( '2026-12-01' );
+		$result = $this->with_failing_query( 'UPDATE `{bookings}` SET name', static fn() => SEB_Privacy::erase( 'guest@example.com', 1 ) );
+
+		$this->assertTrue( $result['items_retained'] );
+		$this->assertCount( 1, $result['messages'] );
+		$this->assertFalse( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
 	}
 }

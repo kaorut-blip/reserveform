@@ -103,24 +103,28 @@ final class SEB_Privacy {
 	/**
 	 * Bookings made with an email address that are not anonymized, oldest first.
 	 *
+	 * The bookings are read in the same query that looks for the address. Read later by ID, a booking
+	 * whose address was changed in between would show the data of the new address.
+	 *
 	 * @param string $email  Email address.
 	 * @param int    $offset Bookings to skip.
-	 * @return int[]|null Booking IDs, or null if the query failed.
+	 * @return array<int, array<string, mixed>>|null Bookings as from SEB_Booking::get(), or null if the
+	 *                                               query failed.
 	 */
 	private static function bookings_of( string $email, int $offset ): ?array {
 		global $wpdb;
 
 		$query = $wpdb->prepare(
-			'SELECT id FROM %i WHERE email = %s AND anonymized_at IS NULL ORDER BY id ASC LIMIT %d OFFSET %d',
+			'SELECT * FROM %i WHERE email = %s AND anonymized_at IS NULL ORDER BY id ASC LIMIT %d OFFSET %d',
 			SEB_Install::table_name( 'bookings' ),
 			$email,
 			self::PAGE_SIZE,
 			$offset
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; the result changes as bookings are erased. Prepared above.
-		$ids = SEB_DB::run_private( static fn() => $wpdb->get_col( $query ), 'privacy_bookings' );
+		$rows = SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'privacy_bookings' );
 
-		return self::query_failed() ? null : array_map( 'intval', (array) $ids );
+		return self::query_failed() ? null : array_map( array( SEB_Booking::class, 'decode' ), (array) $rows );
 	}
 
 	/**
@@ -197,25 +201,18 @@ final class SEB_Privacy {
 			);
 		}
 
-		$ids = self::bookings_of( $email, ( max( 1, (int) $page ) - 1 ) * self::PAGE_SIZE );
-		if ( null === $ids ) {
+		$bookings = self::bookings_of( $email, ( max( 1, (int) $page ) - 1 ) * self::PAGE_SIZE );
+		if ( null === $bookings ) {
 			return self::export_error();
 		}
-		foreach ( $ids as $id ) {
-			$booking = SEB_Booking::get( $id );
-			if ( null === $booking ) {
-				if ( self::query_failed() ) {
-					return self::export_error();
-				}
-				continue; // Deleted meanwhile.
-			}
+		foreach ( $bookings as $booking ) {
 			$data[] = array(
 				'group_id'    => 'seb-bookings',
 				'group_label' => __( 'Event bookings', 'simple-event-booking' ),
-				'item_id'     => 'seb-booking-' . $id,
+				'item_id'     => 'seb-booking-' . $booking['id'],
 				'data'        => self::export_fields( $booking ),
 			);
-			$rows   = self::mail_rows( $email, $id );
+			$rows   = self::mail_rows( $email, $booking['id'] );
 			if ( null === $rows ) {
 				return self::export_error();
 			}
@@ -224,7 +221,7 @@ final class SEB_Privacy {
 			}
 		}
 
-		$done = count( $ids ) < self::PAGE_SIZE;
+		$done = count( $bookings ) < self::PAGE_SIZE;
 		if ( $done ) {
 			$rows = self::mail_rows( $email, null );
 			if ( null === $rows ) {
@@ -305,7 +302,8 @@ final class SEB_Privacy {
 	/**
 	 * Eraser: anonymizes the bookings made with the address, a page at a time, with the same
 	 * anonymizing as the retention period. Emails sent to the address about bookings that now have
-	 * another address lose the address, the message and the error, but those bookings are kept.
+	 * another address lose the address, the message and the error, but those bookings are kept. That
+	 * includes a booking whose address is changed while the eraser runs.
 	 *
 	 * Erased bookings no longer match, so every page starts from the first remaining booking.
 	 *
@@ -333,21 +331,25 @@ final class SEB_Privacy {
 			return $result;
 		}
 
-		$ids = self::bookings_of( $email, 0 );
-		if ( null === $ids ) {
+		$bookings = self::bookings_of( $email, 0 );
+		if ( null === $bookings ) {
 			return new WP_Error( 'seb_erase_failed', __( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', 'simple-event-booking' ) );
 		}
-		foreach ( $ids as $id ) {
-			if ( self::anonymize( $id ) ) {
+		foreach ( $bookings as $booking ) {
+			$emptied = self::empty_booking( $booking['id'], new DateTimeImmutable( 'now', wp_timezone() ), $email );
+			if ( 0 === $emptied ) {
+				continue; // It has another address now, or was deleted or anonymized: nothing of this address is left in it.
+			}
+			if ( false !== $emptied && self::clear_mail_log( $booking['id'] ) ) {
 				$result['items_removed'] = true;
 			} else {
 				$result['items_retained'] = true;
 				/* translators: %d: booking ID. */
-				$result['messages'][] = sprintf( __( 'The personal data of booking %d could not be removed. Please try again.', 'simple-event-booking' ), $id );
+				$result['messages'][] = sprintf( __( 'The personal data of booking %d could not be removed. Please try again.', 'simple-event-booking' ), $booking['id'] );
 			}
 		}
 
-		if ( count( $ids ) < self::PAGE_SIZE ) {
+		if ( count( $bookings ) < self::PAGE_SIZE ) {
 			$query = $wpdb->prepare(
 				'UPDATE %i SET recipient = %s, message = NULL, error_message = NULL WHERE recipient = %s',
 				SEB_Install::table_name( 'mail_log' ),
@@ -461,36 +463,62 @@ final class SEB_Privacy {
 	 * @return bool False if there is no such booking or a write failed.
 	 */
 	public static function anonymize( int $id, ?DateTimeImmutable $now = null ): bool {
+		// Marked first: from now on no email is sent, so nothing new is written to the mail log.
+		$emptied = self::empty_booking( $id, ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->setTimezone( wp_timezone() ) );
+		if ( false === $emptied ) {
+			return false;
+		}
+		if ( 0 === $emptied && null === SEB_Booking::get( $id ) ) {
+			return false;
+		}
+
+		return self::clear_mail_log( $id );
+	}
+
+	/**
+	 * Empties the personal data of a booking and marks it as anonymized.
+	 *
+	 * @param int               $id    Booking ID.
+	 * @param DateTimeImmutable $now   Current time, in the site's time zone.
+	 * @param string            $email If given, only while the booking has this address and is not
+	 *                                 anonymized. Checked by the update itself, so an address changed
+	 *                                 a moment before is not missed.
+	 * @return int|false Number of bookings changed, or false if the write failed.
+	 */
+	private static function empty_booking( int $id, DateTimeImmutable $now, string $email = '' ) {
 		global $wpdb;
 
-		$now      = ( $now ?? new DateTimeImmutable( 'now', wp_timezone() ) )->setTimezone( wp_timezone() );
-		$bookings = SEB_Install::table_name( 'bookings' );
-		$values   = array_fill_keys( self::EMPTIED, '' );
-
-		// Marked first: from now on no email is sent, so nothing new is written to the mail log.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				'UPDATE %i SET name = %s, name_kana = %s, email = %s, phone = %s, note = %s, token = %s, extra_fields = %s,
-				anonymized_at = COALESCE( anonymized_at, %s ) WHERE id = %d',
-				$bookings,
-				$values['name'],
-				$values['name_kana'],
-				$values['email'],
-				$values['phone'],
-				$values['note'],
-				$values['token'],
-				'[]',
-				$now->format( 'Y-m-d H:i:s' ),
-				$id
-			)
+		$values = array_fill_keys( self::EMPTIED, '' );
+		$query  = $wpdb->prepare(
+			'UPDATE %i SET name = %s, name_kana = %s, email = %s, phone = %s, note = %s, token = %s, extra_fields = %s,
+			anonymized_at = COALESCE( anonymized_at, %s ) WHERE id = %d',
+			SEB_Install::table_name( 'bookings' ),
+			$values['name'],
+			$values['name_kana'],
+			$values['email'],
+			$values['phone'],
+			$values['note'],
+			$values['token'],
+			'[]',
+			$now->format( 'Y-m-d H:i:s' ),
+			$id
 		);
-		if ( false === $updated ) {
-			return false;
+		if ( '' !== $email ) {
+			$query .= $wpdb->prepare( ' AND email = %s AND anonymized_at IS NULL', $email );
 		}
-		if ( 0 === $updated && null === SEB_Booking::get( $id ) ) {
-			return false;
-		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; prepared above.
+		return SEB_DB::run_private( static fn() => $wpdb->query( $query ), 'privacy_booking_erase', $id );
+	}
+
+	/**
+	 * Removes the personal data of the mail log of a booking.
+	 *
+	 * @param int $id Booking ID.
+	 * @return bool False if the write failed.
+	 */
+	private static function clear_mail_log( int $id ): bool {
+		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
 		$cleared = $wpdb->query(

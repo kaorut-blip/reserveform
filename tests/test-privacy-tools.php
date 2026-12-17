@@ -168,7 +168,7 @@ class SEB_Privacy_Tools_Test extends WP_Ajax_UnitTestCase {
 		global $wpdb;
 
 		$table = SEB_Install::table_name( 'bookings' );
-		$break = static fn( $query ) => str_starts_with( $query, "SELECT id FROM `{$table}`" ) ? str_replace( $table, 'seb_no_such_table', $query ) : $query;
+		$break = static fn( $query ) => str_starts_with( $query, "SELECT * FROM `{$table}` WHERE email" ) ? str_replace( $table, 'seb_no_such_table', $query ) : $query;
 
 		$suppressed = $wpdb->suppress_errors( true );
 		add_filter( 'query', $break );

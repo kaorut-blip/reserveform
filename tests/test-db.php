@@ -264,14 +264,22 @@ class SEB_DB_Test extends WP_UnitTestCase {
 		$id = $this->book();
 		SEB_Mailer::send( $id, 'declined' );
 
-		$export = static fn() => SEB_Privacy::export( self::EMAIL );
-		$this->watch( $export, array( '1146 (privacy_bookings)' ), 'SELECT id FROM', self::EMAIL );
-		$this->watch( $export, array( "1146 (privacy_mail_log, booking {$id})" ), 'SELECT * FROM', self::EMAIL );
+		$bookings = '`' . SEB_Install::table_name( 'bookings' ) . '`';
+		$mail_log = '`' . SEB_Install::table_name( 'mail_log' ) . '`';
+		$export   = static fn() => SEB_Privacy::export( self::EMAIL );
+		$this->watch( $export, array( '1146 (privacy_bookings)' ), "SELECT * FROM {$bookings}", self::EMAIL );
+		$this->watch( $export, array( "1146 (privacy_mail_log, booking {$id})" ), "SELECT * FROM {$mail_log}", self::EMAIL );
 		$this->watch( $export, array( '1146 (privacy_mail_log)' ), 'SELECT l.* FROM', self::EMAIL );
 		$this->assertCount( 2, $this->watch( $export, array() )['data'] );
 
+		// The address is a condition of the update that anonymizes a booking.
+		$erase  = static fn() => SEB_Privacy::erase( self::EMAIL );
+		$result = $this->watch( $erase, array( "1146 (privacy_booking_erase, booking {$id})" ), "UPDATE {$bookings}", self::EMAIL );
+		$this->assertTrue( $result['items_retained'] );
+
 		// The last step clears the address in the mail log of other bookings.
-		$result = $this->watch( static fn() => SEB_Privacy::erase( self::EMAIL ), array( '1146 (privacy_mail_log_erase)' ), 'UPDATE', self::EMAIL );
+		SEB_Mailer::send( $id, 'declined' );
+		$result = $this->watch( $erase, array( '1146 (privacy_mail_log_erase)' ), "UPDATE {$mail_log}", self::EMAIL );
 		$this->assertTrue( $result['items_retained'] );
 		$this->assertSame( array( 'Some sent email records could not be cleared. Please try again.' ), $result['messages'] );
 	}
