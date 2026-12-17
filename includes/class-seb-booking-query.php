@@ -98,7 +98,9 @@ final class SEB_Booking_Query {
 
 		$where = self::where( $filters );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1].
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where[0]}", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) ) );
+		$query = $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where[0]}", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+		$total = (int) SEB_DB::run_private( static fn() => $wpdb->get_var( $query ), 'booking_search' );
 
 		return array(
 			'items' => self::select( $filters, $orderby, $order, $per_page, max( 0, $page - 1 ) * $per_page ),
@@ -150,7 +152,9 @@ final class SEB_Booking_Query {
 		$values  = array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1], array( $limit, $offset ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1], and $sort comes from a fixed list.
-		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$where[0]} ORDER BY {$sort} LIMIT %d OFFSET %d", $values ), ARRAY_A );
+		$query = $wpdb->prepare( "SELECT * FROM %i WHERE {$where[0]} ORDER BY {$sort} LIMIT %d OFFSET %d", $values );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+		$items = SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'booking_search' );
 
 		return is_array( $items ) ? $items : array();
 	}
@@ -178,7 +182,9 @@ final class SEB_Booking_Query {
 
 		$where = self::where( array( 'status' => '' ) + $filters );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Custom table; $where[0] has only placeholders, whose values are $where[1].
-		$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) AS total FROM %i WHERE {$where[0]} GROUP BY status", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) ), ARRAY_A );
+		$query = $wpdb->prepare( "SELECT status, COUNT(*) AS total FROM %i WHERE {$where[0]} GROUP BY status", array_merge( array( SEB_Install::table_name( 'bookings' ) ), $where[1] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+		$rows   = SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'booking_search' );
 		$counts = array_fill_keys( self::STATUSES, 0 );
 
 		foreach ( (array) $rows as $row ) {

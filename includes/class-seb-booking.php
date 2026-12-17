@@ -251,13 +251,7 @@ final class SEB_Booking {
 				} elseif ( '' !== $warning && $warning !== $accepted ) {
 					$saved = self::error( 'warning', $warning, 409 );
 				} else {
-					// WordPress writes failed queries to the error log, and this one has personal data.
-					$suppressed = $wpdb->suppress_errors( true );
-					try {
-						$saved = self::insert( $booking, $now, $user_id, $changes );
-					} finally {
-						$wpdb->suppress_errors( $suppressed );
-					}
+					$saved = self::insert( $booking, $now, $user_id, $changes );
 				}
 			}
 		} finally {
@@ -605,12 +599,11 @@ final class SEB_Booking {
 		array_push( $args, (int) $current['id'], (string) $current['status'], (string) $current['updated_at'], (string) $current['changed_at'] );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table; the placeholders are built above, one per value.
-		$changed = $wpdb->query(
-			$wpdb->prepare(
-				'UPDATE %i SET ' . implode( ', ', $sets ) . " WHERE id = %d AND status = %s AND COALESCE( updated_at, '' ) = %s AND COALESCE( changed_at, '' ) = %s",
-				$args
-			)
+		$query   = $wpdb->prepare(
+			'UPDATE %i SET ' . implode( ', ', $sets ) . " WHERE id = %d AND status = %s AND COALESCE( updated_at, '' ) = %s AND COALESCE( changed_at, '' ) = %s",
+			$args
 		);
+		$changed = SEB_DB::run_private( static fn() => $wpdb->query( $query ), 'booking_update', (int) $current['id'] );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		if ( 0 === $changed ) {
@@ -1258,7 +1251,8 @@ final class SEB_Booking {
 		$row                 = array_merge( $row, $changes );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-		if ( ! $wpdb->insert( SEB_Install::table_name( 'bookings' ), $row ) ) {
+		$inserted = SEB_DB::run_private( static fn() => $wpdb->insert( SEB_Install::table_name( 'bookings' ), $row ), 'booking_insert' );
+		if ( ! $inserted ) {
 			return self::error( 'not_saved', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), 500 );
 		}
 

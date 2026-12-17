@@ -1246,7 +1246,11 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		wp_delete_file( $log );
 
 		$this->assertSame( 1, $failed );
-		$this->assertSame( '', $logged );
+		$this->assertStringEndsWith( 'Simple Event Booking: database error 1054 (booking_insert). The query is left out because it contains personal data.', trim( $logged ) );
+		$this->assertSame( 1, substr_count( $logged, 'database error' ), 'Nothing else is logged.' );
+		foreach ( array( 'INSERT', 'Taro', '090-', 'taro@', 'Eggs' ) as $text ) {
+			$this->assertStringNotContainsString( $text, $logged );
+		}
 		$this->assertFalse( $after, 'The setting is the same as before.' );
 		$this->assertStringContainsString( 'Imported 1 booking.', $html );
 		$this->assertStringContainsString( "Submission #{$failing}: Error while writing to the database.", $html );

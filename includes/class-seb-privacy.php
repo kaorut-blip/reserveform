@@ -88,16 +88,15 @@ final class SEB_Privacy {
 	private static function bookings_of( string $email, int $offset ): array {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table; the result changes as bookings are erased.
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				'SELECT id FROM %i WHERE email = %s AND anonymized_at IS NULL ORDER BY id ASC LIMIT %d OFFSET %d',
-				SEB_Install::table_name( 'bookings' ),
-				$email,
-				self::PAGE_SIZE,
-				$offset
-			)
+		$query = $wpdb->prepare(
+			'SELECT id FROM %i WHERE email = %s AND anonymized_at IS NULL ORDER BY id ASC LIMIT %d OFFSET %d',
+			SEB_Install::table_name( 'bookings' ),
+			$email,
+			self::PAGE_SIZE,
+			$offset
 		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; the result changes as bookings are erased. Prepared above.
+		$ids = SEB_DB::run_private( static fn() => $wpdb->get_col( $query ), 'privacy_bookings' );
 
 		return array_map( 'intval', (array) $ids );
 	}
@@ -130,7 +129,7 @@ final class SEB_Privacy {
 			);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom tables; prepared above.
-		return (array) $wpdb->get_results( $query, ARRAY_A );
+		return (array) SEB_DB::run_private( static fn() => $wpdb->get_results( $query, ARRAY_A ), 'privacy_mail_log', (int) $booking_id );
 	}
 
 	/**
@@ -281,15 +280,14 @@ final class SEB_Privacy {
 		}
 
 		if ( count( $ids ) < self::PAGE_SIZE ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-			$cleared = $wpdb->query(
-				$wpdb->prepare(
-					'UPDATE %i SET recipient = %s, message = NULL, error_message = NULL WHERE recipient = %s',
-					SEB_Install::table_name( 'mail_log' ),
-					'',
-					$email
-				)
+			$query = $wpdb->prepare(
+				'UPDATE %i SET recipient = %s, message = NULL, error_message = NULL WHERE recipient = %s',
+				SEB_Install::table_name( 'mail_log' ),
+				'',
+				$email
 			);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; prepared above.
+			$cleared = SEB_DB::run_private( static fn() => $wpdb->query( $query ), 'privacy_mail_log_erase' );
 			if ( false === $cleared ) {
 				$result['items_retained'] = true;
 				$result['messages'][]     = __( 'Some sent email records could not be cleared. Please try again.', 'simple-event-booking' );
