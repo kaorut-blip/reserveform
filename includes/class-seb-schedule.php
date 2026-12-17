@@ -53,6 +53,20 @@ final class SEB_Schedule {
 	 *                                                          Empty if the event cannot take bookings or the range is invalid.
 	 */
 	public static function get_sessions( int $event_id, string $from, string $to, ?DateTimeImmutable $now = null ): array {
+		return self::compute_sessions( $event_id, $from, $to, $now, array() );
+	}
+
+	/**
+	 * Computes sessions as get_sessions() does, with overrides that are not saved yet.
+	 *
+	 * @param int                              $event_id Event post ID.
+	 * @param string                           $from     First date, Y-m-d.
+	 * @param string                           $to       Last date, Y-m-d.
+	 * @param DateTimeImmutable|null           $now      Current time.
+	 * @param array<int, array<string, mixed>> $extra    Rows like those of seb_overrides, applied after the saved ones.
+	 * @return array<string, array<int, array<string, mixed>>>
+	 */
+	private static function compute_sessions( int $event_id, string $from, string $to, ?DateTimeImmutable $now, array $extra ): array {
 		$start = self::parse_date( $from );
 		$end   = self::parse_date( $to );
 		if ( ! $start || ! $end || $end < $start || $start->diff( $end )->days >= self::MAX_RANGE_DAYS ) {
@@ -66,6 +80,9 @@ final class SEB_Schedule {
 		$settings  = SEB_Event_Type::get_settings( $event_id );
 		$rules     = self::load_rules( $event_id, $from, $to );
 		$overrides = self::load_overrides( $event_id, $from, $to );
+		foreach ( $extra as $override ) {
+			$overrides[ $override['event_date'] ][] = $override;
+		}
 		$closures  = self::load_closed_dates( $event_id, $from, $to );
 		$holidays  = self::load_holidays( $from, $to );
 		$booked    = self::load_booked( $event_id, $from, $to );
@@ -152,6 +169,64 @@ final class SEB_Schedule {
 		}
 
 		return null;
+	}
+
+	/**
+	 * The session that an "add" override without a capacity would create, for a time without a session.
+	 *
+	 * Its capacity is the capacity of the rule of the day, or the standard capacity of the event.
+	 *
+	 * @param int                    $event_id Event post ID.
+	 * @param string                 $date     Date, Y-m-d.
+	 * @param string                 $time     Start time, H:i or H:i:s.
+	 * @param DateTimeImmutable|null $now      Current time (for tests).
+	 * @return array<string, mixed>|null Null if there is a session at that time already, the time is stopped,
+	 *                                   or the event cannot take bookings.
+	 */
+	public static function get_added_session( int $event_id, string $date, string $time, ?DateTimeImmutable $now = null ): ?array {
+		$time = self::normalize_time( $time );
+		if ( null === $time || ! self::parse_date( $date ) || null !== self::get_session( $event_id, $date, $time, $now ) || self::is_stopped( $event_id, $date, $time ) ) {
+			return null;
+		}
+
+		$added = array(
+			'event_date' => $date,
+			'start_time' => $time,
+			'status'     => 'add',
+			'capacity'   => null,
+		);
+		foreach ( self::compute_sessions( $event_id, $date, $date, $now, array( $added ) )[ $date ] ?? array() as $session ) {
+			if ( $session['time'] === $time ) {
+				return $session;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether a per-date override stops this time, such as a session stopped on the Closures screen.
+	 *
+	 * Any "stop" counts, even when no rule creates the time now: an "add" override saved after it would
+	 * open a session that the administrator stopped on purpose.
+	 *
+	 * @param int    $event_id Event post ID.
+	 * @param string $date     Date, Y-m-d.
+	 * @param string $time     Start time, H:i or H:i:s.
+	 * @return bool
+	 */
+	public static function is_stopped( int $event_id, string $date, string $time ): bool {
+		$time = self::normalize_time( $time );
+		if ( null === $time || ! self::parse_date( $date ) ) {
+			return false;
+		}
+		foreach ( self::load_overrides( $event_id, $date, $date )[ $date ] ?? array() as $override ) {
+			if ( 'stop' === $override['status'] && self::normalize_time( (string) $override['start_time'] ) === $time ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

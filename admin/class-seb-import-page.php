@@ -158,6 +158,7 @@ final class SEB_Import_Page {
 			'forms'    => array(),
 			'checks'   => array(),
 			'rest'     => isset( $post['seb_people'] ) ? ! empty( $post['seb_rest'] ) : true,
+			'add'      => ! empty( $post['seb_add'] ),
 		);
 		$sent_events = is_array( $post['seb_event'] ?? null ) ? $post['seb_event'] : array();
 		$sent_people = is_array( $post['seb_people'] ?? null ) ? $post['seb_people'] : array();
@@ -344,9 +345,13 @@ final class SEB_Import_Page {
 	 *
 	 * @param array<string, mixed> $mapping Mapping.
 	 * @param bool                 $all     Whether to keep the choices of the second step too.
+	 * @param bool                 $add     Whether to keep the choice to add sessions (false if the form has it).
 	 * @return void
 	 */
-	private static function keep_mapping( array $mapping, bool $all ) {
+	private static function keep_mapping( array $mapping, bool $all, bool $add = true ) {
+		if ( $add && $mapping['add'] ) {
+			self::hidden( 'seb_add', '1' );
+		}
 		foreach ( $mapping['services'] as $key => $service ) {
 			self::hidden( "seb_event[$key]", (string) $service['event'] );
 			foreach ( $all ? $service['people'] : array() as $category => $source ) {
@@ -565,7 +570,8 @@ final class SEB_Import_Page {
 		}
 		echo '</ul>';
 
-		self::render_options( $orders, $forms, $mapping, $warnings, $counts['warning'] > 0 );
+		$missing = array() !== array_filter( array_column( $entries, 'missing' ) );
+		self::render_options( $orders, $forms, $mapping, $warnings, $counts['warning'] > 0, $missing );
 
 		/* translators: %d: number of bookings. */
 		echo '<h3>' . esc_html( sprintf( __( 'Bookings to import now: %d', 'simple-event-booking' ), count( $batch ) ) ) . '</h3>';
@@ -604,24 +610,25 @@ final class SEB_Import_Page {
 	}
 
 	/**
-	 * Choices that change the list: what old answers mean for a checkbox, and whether bookings that
-	 * need checking are imported. They apply after the list was made again.
+	 * Choices that change the list: what old answers mean for a checkbox, whether sessions are added,
+	 * and whether bookings that need checking are imported. They apply after the list was made again.
 	 *
 	 * @param array<int, array<string, mixed>> $orders   Orders.
 	 * @param array<int, array<string, mixed>> $forms    Forms.
 	 * @param array<string, mixed>             $mapping  Mapping.
 	 * @param bool                             $warnings Whether bookings with a warning are imported too.
 	 * @param bool                             $ask      Whether there are bookings with a warning.
+	 * @param bool                             $missing  Whether there are bookings without a session.
 	 * @return void
 	 */
-	private static function render_options( array $orders, array $forms, array $mapping, bool $warnings, bool $ask ) {
+	private static function render_options( array $orders, array $forms, array $mapping, bool $warnings, bool $ask, bool $missing ) {
 		$values = SEB_Importer::check_values( $orders, $mapping );
-		if ( array() === $values && ! $ask && ! $warnings ) {
+		if ( array() === $values && ! $ask && ! $warnings && ! $missing && ! $mapping['add'] ) {
 			return;
 		}
 
 		self::open_form( 'check' );
-		self::keep_mapping( $mapping, true );
+		self::keep_mapping( $mapping, true, false );
 		if ( array() !== $values ) {
 			$fields = SEB_Form_Fields::get_staff_fields();
 			echo '<h3>' . esc_html__( 'Answers for checkboxes', 'simple-event-booking' ) . '</h3>';
@@ -652,6 +659,10 @@ final class SEB_Import_Page {
 				}
 			}
 			echo '</tbody></table>';
+		}
+		if ( $missing || $mapping['add'] ) {
+			echo '<p><label><input type="checkbox" name="seb_add" value="1" ' . checked( $mapping['add'], true, false ) . '> ' . esc_html__( 'Add a session on that day only for bookings at dates and times that are not in the schedule', 'simple-event-booking' ) . '</label></p>';
+			echo '<p class="description">' . esc_html__( 'Each session is added as an "Add session" override of the event, with the capacity of the schedule rule of that day (or the standard capacity). It is a normal session: it is shown on the calendars, and customers can book its remaining seats within the booking period. Sessions stopped on purpose are not added.', 'simple-event-booking' ) . '</p>';
 		}
 		if ( $ask || $warnings ) {
 			echo '<p><label><input type="checkbox" name="seb_warnings" value="1" ' . checked( $warnings, true, false ) . '> ' . esc_html__( 'Also import the bookings that need checking (the reason is in the list)', 'simple-event-booking' ) . '</label></p>';
@@ -749,6 +760,13 @@ final class SEB_Import_Page {
 						<strong><?php echo esc_html( $labels[ $entry['result'] ] ); ?></strong>
 						<?php if ( '' !== $entry['message'] ) : ?>
 							<br><?php echo esc_html( $entry['message'] ); ?>
+						<?php endif; ?>
+						<?php if ( $entry['added'] ) : ?>
+							<br>
+							<?php
+							/* translators: %d: number of seats. */
+							echo esc_html( sprintf( __( 'Adds a session on that day only (capacity %d).', 'simple-event-booking' ), $entry['capacity'] ) );
+							?>
 						<?php endif; ?>
 						<?php if ( array() !== $entry['moved'] ) : ?>
 							<br>

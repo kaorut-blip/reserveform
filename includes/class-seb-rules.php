@@ -288,6 +288,50 @@ final class SEB_Rules {
 	}
 
 	/**
+	 * Adds a session on one date: an "add" override without a capacity.
+	 *
+	 * @param int    $event_id Event post ID.
+	 * @param string $date     Date, Y-m-d.
+	 * @param string $time     Start time, H:i.
+	 * @return int ID of the override; 0 if it could not be saved.
+	 */
+	public static function add_session( int $event_id, string $date, string $time ): int {
+		global $wpdb;
+
+		$time = SEB_Schedule::normalize_time( $time );
+		if ( null === $time || ! SEB_Schedule::parse_date( $date ) ) {
+			return 0;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		$written = $wpdb->insert(
+			SEB_Install::table_name( 'overrides' ),
+			array(
+				'event_id'   => $event_id,
+				'event_date' => $date,
+				'start_time' => $time,
+				'status'     => 'add',
+				'capacity'   => null,
+			)
+		);
+
+		return 1 === $written ? (int) $wpdb->insert_id : 0;
+	}
+
+	/**
+	 * Deletes one override.
+	 *
+	 * @param int $id ID.
+	 * @return bool Whether it was deleted.
+	 */
+	public static function delete_override( int $id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		return 1 === $wpdb->delete( SEB_Install::table_name( 'overrides' ), array( 'id' => $id ), array( '%d' ) );
+	}
+
+	/**
 	 * Valid, de-duplicated H:i times from a raw list.
 	 *
 	 * @param mixed $value Raw value.
