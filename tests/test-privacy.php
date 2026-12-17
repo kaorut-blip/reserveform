@@ -494,4 +494,122 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		$this->assertFalse( SEB_Privacy::is_anonymized( $booking ) );
 		$this->assertSame( array( '', '', 'new@example.com' ), array_column( $this->log_rows( $id ), 'recipient' ) );
 	}
+
+	/**
+	 * Runs something while the queries that start with a text fail in MySQL (the table is missing).
+	 *
+	 * @param string   $start Start of the queries. "{bookings}" and "{mail_log}" are the tables.
+	 * @param callable $run   What to run.
+	 * @return mixed What $run returned.
+	 */
+	private function with_failing_query( string $start, callable $run ) {
+		global $wpdb;
+
+		$tables = array(
+			'{bookings}' => SEB_Install::table_name( 'bookings' ),
+			'{mail_log}' => SEB_Install::table_name( 'mail_log' ),
+		);
+		$start  = strtr( $start, $tables );
+		$failed = 0;
+		$break  = static function ( $query ) use ( $start, $tables, &$failed ) {
+			if ( ! str_starts_with( $query, $start ) ) {
+				return $query;
+			}
+			++$failed;
+			return str_replace( array_values( $tables ), 'seb_no_such_table', $query );
+		};
+
+		$suppressed = $wpdb->suppress_errors( true );
+		add_filter( 'query', $break );
+		try {
+			$result = $run();
+		} finally {
+			remove_filter( 'query', $break );
+			$wpdb->suppress_errors( $suppressed );
+		}
+		$this->assertGreaterThan( 0, $failed, 'The query was run.' );
+
+		return $result;
+	}
+
+	/**
+	 * If the bookings cannot be searched, erasing stops with an error and changes nothing, unlike when
+	 * there are no bookings. Trying again erases them.
+	 */
+	public function test_erase_when_the_search_fails() {
+		$id     = $this->add_booking( '2026-12-01' );
+		$before = SEB_Booking::get( $id );
+		$log    = $this->log_rows( $id );
+		$erase  = static fn() => SEB_Privacy::erase( 'guest@example.com', 1 );
+
+		$result = $this->with_failing_query( 'SELECT id FROM `{bookings}`', $erase );
+		$this->assertWPError( $result );
+		$this->assertSame( 'seb_erase_failed', $result->get_error_code() );
+		$this->assertSame( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', $result->get_error_message() );
+		$this->assertSame( $before, SEB_Booking::get( $id ) );
+		$this->assertSame( $log, $this->log_rows( $id ) );
+
+		$again = $erase();
+		$this->assertTrue( $again['items_removed'] );
+		$this->assertFalse( $again['items_retained'] );
+		$this->assertSame( array(), $again['messages'] );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+	}
+
+	/**
+	 * If something cannot be read, the export stops with an error instead of leaving it out.
+	 *
+	 * @dataProvider data_export_queries
+	 * @param string $start Start of the query that fails.
+	 */
+	public function test_export_when_a_query_fails( string $start ) {
+		$this->add_booking( '2026-12-01' );
+		$export = static fn() => SEB_Privacy::export( 'guest@example.com', 1 );
+
+		$result = $this->with_failing_query( $start, $export );
+		$this->assertWPError( $result );
+		$this->assertSame( 'seb_export_failed', $result->get_error_code() );
+		$this->assertSame( 'Some bookings or emails could not be read, so the personal data was not exported. Please try again.', $result->get_error_message() );
+
+		$again = $export();
+		$this->assertTrue( $again['done'] );
+		$this->assertCount( 3, $again['data'], 'The booking and its two emails.' );
+	}
+
+	/**
+	 * Queries of the export.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function data_export_queries(): array {
+		return array(
+			'search of the bookings'   => array( 'SELECT id FROM `{bookings}`' ),
+			'a booking'                => array( 'SELECT * FROM {bookings} WHERE id' ),
+			'emails of a booking'      => array( 'SELECT * FROM `{mail_log}` WHERE recipient' ),
+			'emails of other bookings' => array( 'SELECT l.* FROM `{mail_log}`' ),
+		);
+	}
+
+	/**
+	 * A booking deleted while the export runs is not an error: there is nothing to export.
+	 */
+	public function test_export_of_a_booking_deleted_meanwhile() {
+		$id     = $this->add_booking( '2026-12-01' );
+		$delete = static function ( $query ) use ( $id, &$delete ) {
+			if ( str_starts_with( $query, 'SELECT * FROM ' . SEB_Install::table_name( 'bookings' ) ) ) {
+				remove_filter( 'query', $delete );
+				SEB_Booking::delete( $id );
+			}
+			return $query;
+		};
+		add_filter( 'query', $delete );
+
+		$this->assertSame(
+			array(
+				'data' => array(),
+				'done' => true,
+			),
+			SEB_Privacy::export( 'guest@example.com', 1 )
+		);
+	}
 }

@@ -150,11 +150,11 @@ msgstr "メールアドレスがないため、お知らせは送られません
 msgid "Sorry, you are not allowed to see bookings."
 msgstr "予約を表示する権限がありません。"
 
-#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:888 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:194 templates/booking-form.php:117
+#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:888 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:254 templates/booking-form.php:117
 msgid "Booking number"
 msgstr "予約番号"
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:915 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:195
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:915 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:255
 msgid "Status"
 msgstr "状態"
 
@@ -162,7 +162,7 @@ msgstr "状態"
 msgid "Event"
 msgstr "イベント"
 
-#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:202 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114 includes/class-seb-privacy.php:225
+#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:202 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114 includes/class-seb-privacy.php:285
 msgid "Date"
 msgstr "日付"
 
@@ -182,7 +182,7 @@ msgstr "定員対象人数"
 msgid "Price"
 msgstr "料金"
 
-#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:892 includes/class-seb-privacy.php:199
+#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:892 includes/class-seb-privacy.php:259
 msgid "Received"
 msgstr "受付日時"
 
@@ -396,11 +396,11 @@ msgstr "この予約のメールはまだ送信していません。"
 msgid "Sent at"
 msgstr "日時"
 
-#: admin/class-seb-bookings-page.php:779 includes/class-seb-privacy.php:222
+#: admin/class-seb-bookings-page.php:779 includes/class-seb-privacy.php:282
 msgid "Email"
 msgstr "種類"
 
-#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:224
+#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:284
 msgid "Result"
 msgstr "結果"
 
@@ -408,11 +408,11 @@ msgstr "結果"
 msgid "Message:"
 msgstr "追記："
 
-#: admin/class-seb-bookings-page.php:797 includes/class-seb-privacy.php:224
+#: admin/class-seb-bookings-page.php:797 includes/class-seb-privacy.php:284
 msgid "Sent"
 msgstr "送信済み"
 
-#: admin/class-seb-bookings-page.php:799 includes/class-seb-privacy.php:224
+#: admin/class-seb-bookings-page.php:799 includes/class-seb-privacy.php:284
 msgid "Failed"
 msgstr "送信失敗"
 
@@ -2503,32 +2503,40 @@ msgstr "{氏名} 様\n\n次のご予約をキャンセルしました。\n\n{追
 msgid "The email could not be sent."
 msgstr "メールを送信できませんでした。"
 
-#: includes/class-seb-privacy.php:59 includes/class-seb-privacy.php:74 includes/class-seb-privacy.php:162
+#: includes/class-seb-privacy.php:81 includes/class-seb-privacy.php:96 includes/class-seb-privacy.php:214
 msgid "Event bookings"
 msgstr "イベント予約"
 
-#: includes/class-seb-privacy.php:221
+#: includes/class-seb-privacy.php:178
+msgid "Some bookings or emails could not be read, so the personal data was not exported. Please try again."
+msgstr "予約または送信履歴の一部を読み込めなかったため、個人データを書き出しませんでした。もう一度実行してください。"
+
+#: includes/class-seb-privacy.php:281
 msgid "Booking ID"
 msgstr "予約ID"
 
-#: includes/class-seb-privacy.php:223
+#: includes/class-seb-privacy.php:283
 msgid "Sent to"
 msgstr "宛先"
 
-#: includes/class-seb-privacy.php:228
+#: includes/class-seb-privacy.php:288
 msgid "Message"
 msgstr "追記"
 
-#: includes/class-seb-privacy.php:233
+#: includes/class-seb-privacy.php:293
 msgid "Event booking emails"
 msgstr "イベント予約のメール"
 
+#: includes/class-seb-privacy.php:338
+msgid "The bookings with this email address could not be looked up, so their personal data may remain. Please try again."
+msgstr "このメールアドレスの予約を検索できなかったため、個人情報が残っている可能性があります。もう一度実行してください。"
+
 #. translators: %d: booking ID.
-#: includes/class-seb-privacy.php:278
+#: includes/class-seb-privacy.php:346
 msgid "The personal data of booking %d could not be removed. Please try again."
 msgstr "予約（ID %d）の個人情報を消せませんでした。もう一度実行してください。"
 
-#: includes/class-seb-privacy.php:293
+#: includes/class-seb-privacy.php:361
 msgid "Some sent email records could not be cleared. Please try again."
 msgstr "送信履歴の一部を消せませんでした。もう一度実行してください。"
 
