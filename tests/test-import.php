@@ -411,7 +411,9 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->assertSame( '090-0000-0000', $booking['phone'] );
 		$this->assertSame( 'Allergies: Eggs & milk', $booking['note'] );
 		$this->assertSame( '2026-12-01 09:30:00', $booking['created_at'] );
-		$this->assertSame( '2027-01-05 10:00:00', $booking['approved_at'] );
+		$this->assertSame( '2026-12-01 09:30:00', $booking['approved_at'], 'Not the time of the import.' );
+		$this->assertNull( $booking['approved_by'] );
+		$this->assertSame( '2027-01-05 10:00:00', $booking['updated_at'] );
 		$this->assertSame( (string) get_current_user_id(), $booking['created_by'] );
 		$this->assertSame( sprintf( 'ahb:%d:2027-01-20:11:00:%d', $id, $this->event_id ), $booking['source_key'] );
 		$this->assertSame( $created, did_action( 'seb_booking_created' ) );
@@ -430,6 +432,61 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		foreach ( array( 'approved_by', 'approved_at', 'updated_by', 'updated_at' ) as $column ) {
 			$this->assertNull( $booking[ $column ], $column );
 		}
+	}
+
+	/**
+	 * Bookings for tomorrow get their reminder, also if they are imported after the reminder hour (10:00)
+	 * of today. As for other bookings, one that was made after that hour does not.
+	 */
+	public function test_reminder_for_imported_bookings() {
+		global $wpdb;
+
+		$tomorrow = array( $this->app( array( 'date' => '2027-01-06' ) ) );
+		$times    = array(
+			'long ago'     => '2026-12-01 09:30:00',
+			'just before'  => '2027-01-05 09:59:59',
+			'at that hour' => '2027-01-05 10:00:00',
+		);
+		$reminded = array();
+		foreach ( $times as $name => $time ) {
+			$wpdb->update( $wpdb->prefix . 'cpappbk_messages', array( 'time' => $time ), array( 'id' => $this->submit( $tomorrow, array( 'fieldname2' => $name ) ) ) );
+		}
+		$this->submit( array( $this->app( array( 'date' => '2027-01-07' ) ) ), array( 'fieldname2' => 'the day after' ) );
+		$this->submit( array( $this->app( array( 'date' => '2027-01-06', 'cancelled' => 'Pending' ) ) ), array( 'fieldname2' => 'pending' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$evening = new DateTimeImmutable( '2027-01-05 18:30', wp_timezone() );
+
+		$entries = SEB_Importer::batch( $this->plan( array(), true ), true );
+		$this->assertSame( 5, SEB_Importer::run( $entries, get_current_user_id(), $evening )['saved'] );
+
+		$names = array_column( $this->bookings(), 'name', 'id' );
+		foreach ( SEB_Cron::reminders_to_send( $evening ) as $id ) {
+			$reminded[] = $names[ $id ];
+		}
+		$this->assertSame( array( 'long ago', 'just before' ), $reminded );
+	}
+
+	/**
+	 * The details tell that the booking was confirmed before the import, until staff approve one here.
+	 */
+	public function test_details_of_the_approval() {
+		$this->submit( array( $this->app() ) );
+		$this->submit( array( $this->app( array( 'cancelled' => 'Pending' ) ) ) );
+		$this->import();
+		list( $approved, $pending ) = array_column( $this->bookings(), 'id' );
+
+		$method = new ReflectionMethod( 'SEB_Bookings_Page', 'render_details' );
+		$method->setAccessible( true );
+		$show = static fn( $id ) => get_echo( static fn() => $method->invoke( null, SEB_Booking::get( (int) $id ) ) );
+
+		$this->assertStringContainsString( 'Before the import (time and person are not known)', $show( $approved ) );
+		$this->assertStringNotContainsString( 'Unknown user', $show( $approved ) );
+		$this->assertStringNotContainsString( 'Before the import', $show( $pending ) );
+
+		// Confirmation emails need the phone number of the shop.
+		SEB_Settings::save( array( 'shop_phone' => '000-1111-2222' ) + SEB_Settings::get() );
+		SEB_Booking::change_status( (int) $pending, 'approved', '', get_current_user_id(), $this->now() );
+		$this->assertSame( 'approved', SEB_Booking::get( (int) $pending )['status'] );
+		$this->assertStringNotContainsString( 'Before the import', $show( $pending ) );
 	}
 
 	/**

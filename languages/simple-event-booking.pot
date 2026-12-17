@@ -16,479 +16,2365 @@ msgstr ""
 msgid "Event booking calendar with multiple start times, closures and staff approval."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:238 admin/class-seb-bookings-page.php:744
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:238 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:744 admin/class-seb-booking-edit.php:238 admin/class-seb-bookings-page.php:744
 msgid "Change the booking"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:239 admin/class-seb-booking-edit.php:477 admin/class-seb-bookings-page.php:972 admin/class-seb-bookings-page.php:978 admin/class-seb-bookings-page.php:1039
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:239 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:477 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:968 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:974 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1035 admin/class-seb-booking-edit.php:239 admin/class-seb-booking-edit.php:477 admin/class-seb-bookings-page.php:974 admin/class-seb-bookings-page.php:980 admin/class-seb-bookings-page.php:1041
 msgid "Back to the booking"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:389 includes/class-seb-booking.php:771
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:243 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:715 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:269 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:651 admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:393 includes/class-seb-booking.php:775
 msgid "This booking was not found."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:349 includes/class-seb-booking.php:392
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:247 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:229 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:272 admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:353 includes/class-seb-booking.php:396
 msgid "Only pending and confirmed bookings can be changed."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:352 includes/class-seb-booking.php:395
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:251 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:232 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:275 admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:356 includes/class-seb-booking.php:399
 msgid "The personal data of this booking has been anonymized, so it cannot be changed."
 msgstr ""
 
 #. translators: 1: customer name, 2: date and time, 3: event.
-#: admin/class-seb-booking-edit.php:272 admin/class-seb-bookings-page.php:995
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:272 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:991 admin/class-seb-booking-edit.php:272 admin/class-seb-bookings-page.php:997
 msgid "%1$s — %2$s, %3$s"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:280
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:280 admin/class-seb-booking-edit.php:280
 msgid "Change the session, the number of people or the answers. Only the session, the number of people and the name are required."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:297 admin/class-seb-manual-booking.php:161
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:297 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:161 admin/class-seb-booking-edit.php:297 admin/class-seb-manual-booking.php:161
 msgid "There are no sessions on this day. Choose another date."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:324
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:324 admin/class-seb-booking-edit.php:324
 msgid "Current session of this booking"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:331
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:331 admin/class-seb-booking-edit.php:331
 msgid "Current session of this booking (not in the schedule)"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:365
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:365 admin/class-seb-booking-edit.php:365
 msgid "The form below now shows the booking as it is now. Your input was not saved. Compare it with the booking as it is now, enter again the changes you want to keep, and save."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:370 admin/class-seb-booking-edit.php:499
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:370 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:499 admin/class-seb-booking-edit.php:370 admin/class-seb-booking-edit.php:499
 msgid "Item"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:371
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:371 admin/class-seb-booking-edit.php:371
 msgid "Now"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:372
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:372 admin/class-seb-booking-edit.php:372
 msgid "Your input (not saved)"
 msgstr ""
 
 #. translators: %s: people such as "senior: 2".
-#: admin/class-seb-booking-edit.php:440
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:440 admin/class-seb-booking-edit.php:440
 msgid "This booking also has people in categories the event no longer has: %s. They are kept when the booking is changed."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:447
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:447 admin/class-seb-booking-edit.php:447
 msgid "Notice to the customer"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:449
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:449 admin/class-seb-booking-edit.php:449
 msgid "Send a notice of the change to the customer by email"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:450
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:450 admin/class-seb-booking-edit.php:450
 msgid "Sent to the email address above. If it is empty, no notice is sent."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:453 admin/class-seb-bookings-page.php:1005
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:453 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1001 admin/class-seb-booking-edit.php:453 admin/class-seb-bookings-page.php:1007
 msgid "Message to add to the email (optional)"
 msgstr ""
 
 #. translators: %s: placeholder for the message.
-#: admin/class-seb-booking-edit.php:459 admin/class-seb-bookings-page.php:1011
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:459 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1007 admin/class-seb-booking-edit.php:459 admin/class-seb-bookings-page.php:1013
 msgid "Inserted where the email template has %s. The template can be changed in Settings."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:475 admin/class-seb-bookings-page.php:1017
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:475 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1013 admin/class-seb-booking-edit.php:475 admin/class-seb-bookings-page.php:1019
 msgid "Update the preview"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:476
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:476 admin/class-seb-booking-edit.php:476
 msgid "Save the change"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:492
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:492 admin/class-seb-booking-edit.php:492
 msgid "Changes"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:494
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:494 admin/class-seb-booking-edit.php:494
 msgid "Nothing is changed yet."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:500
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:500 admin/class-seb-booking-edit.php:500
 msgid "Before"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:501
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:501 admin/class-seb-booking-edit.php:501
 msgid "After"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:517 admin/class-seb-bookings-page.php:1019
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:517 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1015 admin/class-seb-booking-edit.php:517 admin/class-seb-bookings-page.php:1021
 msgid "Email preview"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:521 admin/class-seb-bookings-page.php:780 admin/class-seb-bookings-page.php:1023
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:521 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:780 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1019 admin/class-seb-booking-edit.php:521 admin/class-seb-bookings-page.php:780 admin/class-seb-bookings-page.php:1025
 msgctxt "email recipient"
 msgid "To"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:525 admin/class-seb-bookings-page.php:1027 admin/class-seb-settings-page.php:216
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:525 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1023 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:216 admin/class-seb-booking-edit.php:525 admin/class-seb-bookings-page.php:1029 admin/class-seb-settings-page.php:216
 msgid "Subject"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:529 admin/class-seb-bookings-page.php:1031 admin/class-seb-settings-page.php:220
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:529 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:1027 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:220 admin/class-seb-booking-edit.php:529 admin/class-seb-bookings-page.php:1033 admin/class-seb-settings-page.php:220
 msgid "Body"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:535
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-booking-edit.php:535 admin/class-seb-booking-edit.php:535
 msgid "No notice will be sent, because there is no email address."
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:52 admin/class-seb-bookings-page.php:92
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:52 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:92 admin/class-seb-bookings-export.php:52 admin/class-seb-bookings-page.php:92
 msgid "Sorry, you are not allowed to see bookings."
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:888 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:195 templates/booking-form.php:117
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:177 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:878 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:118 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:195 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:117 admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:888 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:195 templates/booking-form.php:117
 msgid "Booking number"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:913 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:196
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:178 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:87 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:909 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:196 admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:915 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:196
 msgid "Status"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-import-page.php:739 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:705 includes/class-seb-booking.php:893
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:179 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:89 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:195 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:190 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:204 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:585 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:773 admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-import-page.php:739 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:709 includes/class-seb-booking.php:897
 msgid "Event"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:202 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114 includes/class-seb-privacy.php:226
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:180 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:202 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:150 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:178 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:210 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:100 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:179 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:114 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:226 admin/class-seb-bookings-export.php:180 admin/class-seb-bookings-list-table.php:202 admin/class-seb-holidays-page.php:150 admin/class-seb-holidays-page.php:178 admin/class-seb-manual-booking.php:210 admin/class-seb-schedule-meta-box.php:100 admin/class-seb-schedule-meta-box.php:179 includes/class-seb-mailer.php:114 includes/class-seb-privacy.php:226
 msgid "Date"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:181 admin/class-seb-bookings-list-table.php:206 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:115
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:181 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:206 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:101 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:182 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:115 admin/class-seb-bookings-export.php:181 admin/class-seb-bookings-list-table.php:206 admin/class-seb-schedule-meta-box.php:101 admin/class-seb-schedule-meta-box.php:182 includes/class-seb-mailer.php:115
 msgid "Start time"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:186
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:186 admin/class-seb-bookings-export.php:186
 msgid "Total people"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:187
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:187 admin/class-seb-bookings-export.php:187
 msgid "People counted toward capacity"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:708 includes/class-seb-booking.php:896
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:188 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:132 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:217 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:588 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:776 admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:712 includes/class-seb-booking.php:900
 msgid "Price"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:892 includes/class-seb-privacy.php:200
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:194 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:92 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:882 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:200 admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:892 includes/class-seb-privacy.php:200
 msgid "Received"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:194
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-export.php:194
 msgid "Approved at"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:86 admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:86 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:131 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:214 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:151 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:180 admin/class-seb-bookings-list-table.php:86 admin/class-seb-event-meta-box.php:131 admin/class-seb-event-meta-box.php:214 admin/class-seb-holidays-page.php:151 admin/class-seb-holidays-page.php:180
 msgid "Name"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:88 admin/class-seb-import-page.php:738 includes/class-seb-booking.php:706 includes/class-seb-booking.php:894
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:88 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:586 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:774 admin/class-seb-bookings-list-table.php:88 admin/class-seb-import-page.php:738 includes/class-seb-booking.php:710 includes/class-seb-booking.php:898
 msgid "Date and time"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-import-page.php:467 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:707 includes/class-seb-booking.php:895 templates/booking-form.php:47
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:90 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:305 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:587 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:775 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:47 admin/class-seb-bookings-list-table.php:90 admin/class-seb-import-page.php:467 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:711 includes/class-seb-booking.php:899 templates/booking-form.php:47
 msgid "Number of people"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:91 admin/class-seb-form-fields-page.php:201 includes/class-seb-form-fields.php:48
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:91 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:201 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:48 admin/class-seb-bookings-list-table.php:91 admin/class-seb-form-fields-page.php:201 includes/class-seb-form-fields.php:48
 msgid "Phone number"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:115
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:115 admin/class-seb-bookings-list-table.php:115
 msgid "Approve and send confirmation emails"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:118
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:118 admin/class-seb-bookings-list-table.php:118
 msgid "Delete (no emails are sent)"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:154
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:154 admin/class-seb-bookings-list-table.php:154
 msgid "All"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:197 admin/class-seb-calendar-page.php:192
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:197 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:192 admin/class-seb-bookings-list-table.php:197 admin/class-seb-calendar-page.php:192
 msgctxt "bookings filter"
 msgid "All events"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:204
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:204 admin/class-seb-bookings-list-table.php:204
 msgctxt "date range"
 msgid "to"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:208
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:208 admin/class-seb-bookings-list-table.php:208
 msgid "Filter"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:219
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:219 admin/class-seb-bookings-list-table.php:219
 msgid "No bookings found."
 msgstr ""
 
 #. translators: %s: customer name.
-#: admin/class-seb-bookings-list-table.php:238
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:238 admin/class-seb-bookings-list-table.php:238
 msgid "Select %s"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:255
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:255 admin/class-seb-bookings-list-table.php:255
 msgid "(Anonymized)"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:263
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:263 admin/class-seb-bookings-list-table.php:263
 msgid "An email could not be sent"
 msgstr ""
 
 #. translators: %d: number of people.
 #. translators: %d: number of people
-#: admin/class-seb-bookings-list-table.php:295 admin/class-seb-calendar-page.php:357
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-list-table.php:295 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:357 admin/class-seb-bookings-list-table.php:295 admin/class-seb-calendar-page.php:357
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-bookings-page.php:131 admin/class-seb-bookings-page.php:546
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:131 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:546 admin/class-seb-bookings-page.php:131 admin/class-seb-bookings-page.php:546
 msgid "Bookings"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:138
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:138 admin/class-seb-bookings-page.php:138
 msgid "Booking Management"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:286
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:286 admin/class-seb-bookings-page.php:286
 msgid "Sorry, you are not allowed to approve bookings."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:333
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:333 admin/class-seb-bookings-page.php:333
 msgid "Sorry, you are not allowed to delete bookings."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:547
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:547 admin/class-seb-bookings-page.php:547
 msgid "Add manually"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:548
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:548 admin/class-seb-bookings-page.php:548
 msgid "Download CSV"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:549
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:549 admin/class-seb-bookings-page.php:549
 msgid "The CSV file has every booking that matches the filters below, on all pages."
 msgstr ""
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:560
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:560 admin/class-seb-bookings-page.php:560
 msgid "Approve %d booking and send the confirmation email to the customer?"
 msgstr ""
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:562
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:562 admin/class-seb-bookings-page.php:562
 msgid "Approve %d bookings and send the confirmation emails to the customers?"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:563
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:563 admin/class-seb-bookings-page.php:563
 msgid "Select the bookings to approve."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:570
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:570 admin/class-seb-bookings-page.php:570
 msgid "Select the bookings to delete."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:582
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:582 admin/class-seb-bookings-page.php:582
 msgid "Search bookings"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:583
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:583 admin/class-seb-bookings-page.php:583
 msgid "Search by name, reading, phone number, email address or booking number."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:599
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:599 admin/class-seb-bookings-page.php:599
 msgid "Bookings cannot be approved until the shop phone number is set, because the confirmation email must include it."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:601
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:601 admin/class-seb-bookings-page.php:601
 msgid "Open Settings"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:603
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:603 admin/class-seb-bookings-page.php:603
 msgid "Please ask an administrator to set it in Settings."
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:624
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:624 admin/class-seb-bookings-page.php:624
 msgid "Approved %d booking and sent the confirmation email."
 msgid_plural "Approved %d bookings and sent the confirmation emails."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:627
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:627 admin/class-seb-bookings-page.php:627
 msgid "%d booking was not approved because it is no longer pending."
 msgid_plural "%d bookings were not approved because they are no longer pending."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of emails.
-#: admin/class-seb-bookings-page.php:631
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:631 admin/class-seb-bookings-page.php:631
 msgid "%d email could not be sent."
 msgid_plural "%d emails could not be sent."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:651
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:651 admin/class-seb-bookings-page.php:651
 msgid "Delete %d bookings? No emails will be sent. This cannot be undone."
 msgstr ""
 
 #. translators: %d: number of bookings. Keep "%d".
-#: admin/class-seb-bookings-page.php:653
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:653 admin/class-seb-bookings-page.php:653
 msgid "Delete %d booking? No email will be sent. This cannot be undone."
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-bookings-page.php:670
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:670 admin/class-seb-bookings-page.php:670
 msgid "Deleted %d booking. No email was sent."
 msgid_plural "Deleted %d bookings. No emails were sent."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-bookings-page.php:693 admin/class-seb-bookings-page.php:697
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:693 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:697 admin/class-seb-bookings-page.php:693 admin/class-seb-bookings-page.php:697
 msgid "Delete this booking"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:694
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:694 admin/class-seb-bookings-page.php:694
 msgid "Deletes the booking and its email history, for example a test booking. No email is sent to the customer or the shop. This cannot be undone."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:710
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:710 admin/class-seb-bookings-page.php:710
 msgid "Booking"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:711 admin/class-seb-manual-booking.php:147
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:711 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:147 admin/class-seb-bookings-page.php:711 admin/class-seb-manual-booking.php:147
 msgid "Back to the list"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:726
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:726 admin/class-seb-bookings-page.php:726
 msgid "Approve"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:727
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:727 admin/class-seb-bookings-page.php:727
 msgid "Decline"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:728
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:728 admin/class-seb-bookings-page.php:728
 msgid "Cancel booking"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:768
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:768 admin/class-seb-bookings-page.php:768
 msgid "Emails"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:770
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:770 admin/class-seb-bookings-page.php:770
 msgid "No emails have been sent for this booking."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:778
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:778 admin/class-seb-bookings-page.php:778
 msgid "Sent at"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:779 includes/class-seb-privacy.php:223
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:779 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:223 admin/class-seb-bookings-page.php:779 includes/class-seb-privacy.php:223
 msgid "Email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:225
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:781 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:225 admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:225
 msgid "Result"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:791
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:791 admin/class-seb-bookings-page.php:791
 msgid "Message:"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:797 includes/class-seb-privacy.php:225
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:797 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:225 admin/class-seb-bookings-page.php:797 includes/class-seb-privacy.php:225
 msgid "Sent"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:799 includes/class-seb-privacy.php:225
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:799 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:225 admin/class-seb-bookings-page.php:799 includes/class-seb-privacy.php:225
 msgid "Failed"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:802
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:802 admin/class-seb-bookings-page.php:802
 msgid "Sent again later."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:806
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:806 admin/class-seb-bookings-page.php:806
 msgid "Send again"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:809
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:809 admin/class-seb-bookings-page.php:809
 msgid "A reminder can be sent again only on the day before the event, while the booking is confirmed."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:817
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:817 admin/class-seb-bookings-page.php:817
 msgid "An email sent again uses the current template and booking details."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:834
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:834 admin/class-seb-bookings-page.php:834
 msgid "The email was sent again."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:835
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:835 admin/class-seb-bookings-page.php:835
 msgid "The email could not be sent again. Check the mail settings of the site, or contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:836 includes/class-seb-mailer.php:619
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:836 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:619 admin/class-seb-bookings-page.php:836 includes/class-seb-mailer.php:619
 msgid "This email cannot be sent again."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:843
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:843 admin/class-seb-bookings-page.php:843
 msgid "The booking was added as confirmed. No email was sent to the customer."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:844
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:844 admin/class-seb-bookings-page.php:844
 msgid "The booking was changed."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:845
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:845 admin/class-seb-bookings-page.php:845
 msgid "The booking was approved."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:846
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:846 admin/class-seb-bookings-page.php:846
 msgid "The booking was declined."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:847
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:847 admin/class-seb-bookings-page.php:847
 msgid "The booking was cancelled."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:848
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:848 admin/class-seb-bookings-page.php:848
 msgid "The status was not changed, because someone else changed it first. Please check the booking again."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:849
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:849 admin/class-seb-bookings-page.php:849
 msgid "This operation is not available."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:850
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:850 admin/class-seb-bookings-page.php:850
 msgid "The booking was not approved, because the shop phone number is not set."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:859
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:859 admin/class-seb-bookings-page.php:859
 msgid "The email was sent to the customer."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:861
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:861 admin/class-seb-bookings-page.php:861
 msgid "The email could not be sent. Please contact the customer in another way."
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:863
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:863 admin/class-seb-bookings-page.php:863
 msgid "No email was sent to the customer."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:884 admin/class-seb-bookings-page.php:893
+msgid "Received through"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:886 admin/class-seb-bookings-page.php:880
+msgid "Booking form"
+msgstr ""
+
+#. translators: %s: date and user, such as "January 5, 2027 10:00 by Staff".
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:888 admin/class-seb-bookings-page.php:883
+msgid "Added manually (%s)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:893 admin/class-seb-bookings-page.php:897 admin/class-seb-bookings-page.php:899
+msgid "Approved"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:896 admin/class-seb-bookings-page.php:902
+msgid "Details changed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:899 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking-query.php:39 admin/class-seb-bookings-page.php:905 includes/class-seb-booking-query.php:39
+msgid "Declined"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:899 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking-query.php:40 admin/class-seb-bookings-page.php:905 includes/class-seb-booking-query.php:40
+msgid "Cancelled"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:903 admin/class-seb-bookings-page.php:909
+msgid "Personal data anonymized"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:932 admin/class-seb-bookings-page.php:938
+msgid "Unknown user"
+msgstr ""
+
+#. translators: 1: date and time, 2: user name.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:935 admin/class-seb-bookings-page.php:941
+msgid "%1$s by %2$s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:954 admin/class-seb-bookings-page.php:960
+msgid "Approve this booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:955 admin/class-seb-bookings-page.php:961
+msgid "Decline this booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:956 admin/class-seb-bookings-page.php:962
+msgid "Cancel this booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:959 admin/class-seb-bookings-page.php:965
+msgid "Approve and send the email"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:960 admin/class-seb-bookings-page.php:966
+msgid "Decline and send the email"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:961 admin/class-seb-bookings-page.php:967
+msgid "Cancel and send the email"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-bookings-page.php:967 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:654 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:683 admin/class-seb-bookings-page.php:973 includes/class-seb-booking.php:778 includes/class-seb-booking.php:807
+msgid "This operation is not available for the current status."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:56 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:183 admin/class-seb-calendar-page.php:56 admin/class-seb-calendar-page.php:183
+msgid "Booking Status Calendar"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:197 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:136 admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:136
+msgid "Month"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:199 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:138 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:106 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:178 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:138 admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:138 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
+msgid "Show"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:208 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:193 .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:16 admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:193 templates/calendar.php:16
+msgid "&laquo; Previous month"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:209 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:194 admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:194
+msgctxt "closures calendar month"
+msgid "F Y"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:210 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:195 .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:18 admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:195 templates/calendar.php:18
+msgid "Next month &raquo;"
+msgstr ""
+
+#. translators: %s: number of bookings
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:228 admin/class-seb-calendar-page.php:228
+msgid "%s booking in this month is waiting for approval."
+msgid_plural "%s bookings in this month are waiting for approval."
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:236 admin/class-seb-calendar-page.php:236
+msgid "There are no sessions in this month."
+msgstr ""
+
+#. translators: 1: people counted toward the capacity, 2: capacity
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:360 admin/class-seb-calendar-page.php:360
+msgid "%1$d of %2$d booked"
+msgstr ""
+
+#. translators: %d: people not counted toward the capacity, such as small children
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:387 admin/class-seb-calendar-page.php:387
+msgid "+%d not counted"
+msgid_plural "+%d not counted"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of bookings waiting for approval
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:395 admin/class-seb-calendar-page.php:395
+msgid "%d pending"
+msgid_plural "%d pending"
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:411 admin/class-seb-calendar-page.php:411
+msgctxt "session status"
+msgid "Open"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:412 admin/class-seb-calendar-page.php:412
+msgctxt "session status"
+msgid "Full"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:413 admin/class-seb-calendar-page.php:413
+msgctxt "session status"
+msgid "Booking closed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:414 admin/class-seb-calendar-page.php:414
+msgctxt "session status"
+msgid "Closed day"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:415 admin/class-seb-calendar-page.php:415
+msgctxt "session status"
+msgid "After the booking period"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-calendar-page.php:416 admin/class-seb-calendar-page.php:416
+msgctxt "session status"
+msgid "Not in schedule"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:78 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:79 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:127 admin/class-seb-closures-page.php:78 admin/class-seb-closures-page.php:79 admin/class-seb-closures-page.php:127
+msgid "Closures"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:134 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:471 admin/class-seb-closures-page.php:134 admin/class-seb-closures-page.php:471
+msgid "Target"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:148 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:545 admin/class-seb-closures-page.php:148 admin/class-seb-closures-page.php:545
+msgid "Booking period"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:151 admin/class-seb-closures-page.php:151
+msgid "Add or remove closures in bulk"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:154 admin/class-seb-closures-page.php:154
+msgid "Remove all upcoming closures"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:198 admin/class-seb-closures-page.php:198
+msgid "Click a date to close the whole day or selected sessions for the selected target."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:269 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:281 admin/class-seb-closures-page.php:269 admin/class-seb-closures-page.php:281
+msgid "Closed (all events)"
+msgstr ""
+
+#. translators: %d: number of events
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:272 admin/class-seb-closures-page.php:272
+msgid "%d event closed"
+msgid_plural "%d events closed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of sessions
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:277 admin/class-seb-closures-page.php:277
+msgid "%d session closed"
+msgid_plural "%d sessions closed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:284 .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:187 admin/class-seb-closures-page.php:284 public/class-seb-shortcodes.php:187
+msgid "Closed"
+msgstr ""
+
+#. translators: %s: start times, such as "11:00, 14:00"
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:287 admin/class-seb-closures-page.php:287
+msgid "%s closed"
+msgstr ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:379 admin/class-seb-closures-page.php:379
+msgid "Closures on %s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:383 admin/class-seb-closures-page.php:383
+msgid "Whole day"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:385 admin/class-seb-closures-page.php:385
+msgid "This date is closed for all events. Change it with the target \"All events\"."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:393 admin/class-seb-closures-page.php:393
+msgid "Closed all day."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:393 admin/class-seb-closures-page.php:393
+msgid "Not closed all day."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:395 admin/class-seb-closures-page.php:395
+msgid "Open the whole day"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:395 admin/class-seb-closures-page.php:395
+msgid "Close the whole day"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:401 admin/class-seb-closures-page.php:401
+msgid "Close selected sessions"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:403 admin/class-seb-closures-page.php:403
+msgid "There are no sessions on this date."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:410 admin/class-seb-closures-page.php:410
+msgid "Check the sessions to close on this date. Bookings in a closed session are not cancelled; contact the customers separately."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:412 admin/class-seb-closures-page.php:412
+msgid "This date is closed all day, so no session can be booked now. The sessions below apply after the whole-day closure is removed."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:417 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:597 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:650 admin/class-seb-closures-page.php:417 admin/class-seb-closures-page.php:597 admin/class-seb-closures-page.php:650
+msgid "(no title)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:424 admin/class-seb-closures-page.php:424
+msgid "(closed all day)"
+msgstr ""
+
+#. translators: %s: start time
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:434 admin/class-seb-closures-page.php:434
+msgid "Close %s"
+msgstr ""
+
+#. translators: %d: number of bookings
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:440 admin/class-seb-closures-page.php:440
+msgid "%d booking"
+msgid_plural "%d bookings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:448 admin/class-seb-closures-page.php:448
+msgid "Save session closures"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:475 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:75 admin/class-seb-closures-page.php:475 admin/class-seb-schedule-meta-box.php:75
+msgid "Period"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:479 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:138 admin/class-seb-closures-page.php:479 admin/class-seb-schedule-meta-box.php:138
+msgid "To"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:480 admin/class-seb-closures-page.php:480
+msgid "Up to 366 days."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:484 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:487 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:76 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:142 admin/class-seb-closures-page.php:484 admin/class-seb-closures-page.php:487 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
+msgid "Days"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:492 admin/class-seb-closures-page.php:492
+msgid "Leave all unchecked to apply to every day in the period. \"Holiday\" means the public holidays in the holiday list."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:496 admin/class-seb-closures-page.php:496
+msgid "Reason (optional)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:500 admin/class-seb-closures-page.php:500
+msgid "Action"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:503 admin/class-seb-closures-page.php:503
+msgid "Close these days"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:504 admin/class-seb-closures-page.php:504
+msgid "Open these days (remove closures)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:509 admin/class-seb-closures-page.php:509
+msgid "Apply"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:543 admin/class-seb-closures-page.php:543
+msgid "Customers can book sessions only up to this date. Sessions after it are not shown on the booking calendar. Staff can still add bookings after a warning."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:552 admin/class-seb-closures-page.php:552
+msgid "Use the setting for all events (now: no limit)"
+msgstr ""
+
+#. translators: %d: number of months
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:554 admin/class-seb-closures-page.php:554
+msgid "Use the setting for all events (now: up to %d month from today)"
+msgid_plural "Use the setting for all events (now: up to %d months from today)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:559 admin/class-seb-closures-page.php:559
+msgid "No limit"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:562 admin/class-seb-closures-page.php:562
+msgctxt "before the number of months of the booking period"
+msgid "Up to"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:564 admin/class-seb-closures-page.php:564
+msgid "Months"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:565 admin/class-seb-closures-page.php:565
+msgctxt "after the number of months of the booking period"
+msgid "months from today, until the same day of that month (1 to 12)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:571 admin/class-seb-closures-page.php:571
+msgid "Last date that can be booked now: no limit"
+msgstr ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:573 admin/class-seb-closures-page.php:573
+msgid "Last date that can be booked now: %s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:577 admin/class-seb-closures-page.php:577
+msgid "Save the booking period"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:593 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:647 admin/class-seb-closures-page.php:593 admin/class-seb-closures-page.php:647
+msgid "All events"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:594 admin/class-seb-closures-page.php:594
+msgid "Removes the closures for all events from today on. Closures of individual events, past closures and the public holiday list are kept."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:598 admin/class-seb-closures-page.php:598
+msgid "Removes the closures of this event from today on. Closures for all events, past closures and the public holiday list are kept."
+msgstr ""
+
+#. translators: %s: target (all events or an event title)
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:605 admin/class-seb-closures-page.php:605
+msgid "Target: %s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:610 admin/class-seb-closures-page.php:610
+msgid "There are no closures from today on."
+msgstr ""
+
+#. translators: %d: number of closures
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:614 admin/class-seb-closures-page.php:614
+msgid "Remove %d closure. Are you sure?"
+msgid_plural "Remove %d closures. Are you sure?"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of closures
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:625 admin/class-seb-closures-page.php:625
+msgid "Remove %d upcoming closure"
+msgid_plural "Remove all %d upcoming closures"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:673 admin/class-seb-closures-page.php:673
+msgid "%s is now closed."
+msgstr ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:678 admin/class-seb-closures-page.php:678
+msgid "%s is now open."
+msgstr ""
+
+#. translators: 1: date, 2: number of sessions
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:683 admin/class-seb-closures-page.php:683
+msgid "Saved the session closures on %1$s (%2$d session changed)."
+msgid_plural "Saved the session closures on %1$s (%2$d sessions changed)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:688 admin/class-seb-closures-page.php:688
+msgid "Nothing changed in the session closures on %s."
+msgstr ""
+
+#. translators: 1: date, 2: number of sessions, 3: start times
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:693 admin/class-seb-closures-page.php:693
+msgid "On %1$s, %2$d session was changed, but these could not be saved: %3$s. Check the sessions below and try again."
+msgid_plural "On %1$s, %2$d sessions were changed, but these could not be saved: %3$s. Check the sessions below and try again."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: date, 2: start times
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:698 admin/class-seb-closures-page.php:698
+msgid "The session closures on %1$s could not be saved: %2$s. Check the sessions below and try again."
+msgstr ""
+
+#. translators: %d: number of days
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:703 admin/class-seb-closures-page.php:703
+msgid "Closed %d day."
+msgid_plural "Closed %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:708 admin/class-seb-closures-page.php:708
+msgid "Opened %d day."
+msgid_plural "Opened %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of closures
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:713 admin/class-seb-closures-page.php:713
+msgid "Removed %d closure."
+msgid_plural "Removed %d closures."
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:717 admin/class-seb-closures-page.php:717
+msgid "The booking period was saved."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:721 admin/class-seb-closures-page.php:721
+msgid "Enter the number of months from 1 to 12."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:725 admin/class-seb-closures-page.php:725
+msgid "Enter a valid period. The start date must not be after the end date."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:729 admin/class-seb-closures-page.php:729
+msgid "The period can be up to 366 days."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:733 admin/class-seb-closures-page.php:733
+msgid "The selected event was not found."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-closures-page.php:817 admin/class-seb-closures-page.php:817
+msgid "Sorry, you are not allowed to change closures."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:107 admin/class-seb-event-list.php:107
+msgid "Sorry, you are not allowed to change the order of events."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:177 admin/class-seb-event-list.php:177
+msgid "Display order"
+msgstr ""
+
+#. translators: %s: event title.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:213 admin/class-seb-event-list.php:213
+msgid "Move \"%s\" up"
+msgstr ""
+
+#. translators: %s: event title.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:219 admin/class-seb-event-list.php:219
+msgid "Move \"%s\" down"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:249 admin/class-seb-event-list.php:249
+msgid "Copied. Paste it into a \"Shortcode\" block."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:250 admin/class-seb-event-list.php:250
+msgid "The shortcode is selected. Press Ctrl+C (Command+C on a Mac) to copy it."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:253 admin/class-seb-event-list.php:253
+msgid "Shortcode"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:254 admin/class-seb-event-list.php:254
+msgid "Copy"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:267 admin/class-seb-event-list.php:267
+msgid "Main booking calendar"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:270 admin/class-seb-event-list.php:270
+msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:312 admin/class-seb-event-list.php:312
+msgid "Calendar of every published event that can take bookings."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:313 admin/class-seb-event-list.php:313
+msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:314 admin/class-seb-event-list.php:314
+msgid "Booking form. Put it on the same page as the calendar, or on its own page."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:315 admin/class-seb-event-list.php:315
+msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:318 admin/class-seb-event-list.php:318
+msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:322 admin/class-seb-event-list.php:322
+msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-list.php:327 admin/class-seb-event-list.php:327
+msgid "Shortcodes"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:45 admin/class-seb-event-meta-box.php:45
+msgid "Booking settings"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:97 admin/class-seb-event-meta-box.php:97
+msgid "Display color"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:100 admin/class-seb-event-meta-box.php:100
+msgid "Used for this event on the booking calendar."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:104 admin/class-seb-event-meta-box.php:104
+msgid "Standard capacity"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:107 admin/class-seb-event-meta-box.php:107
+msgid "people per session"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:111 admin/class-seb-event-meta-box.php:111
+msgid "Booking deadline"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:114 admin/class-seb-event-meta-box.php:114
+msgid "days before the event date"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:115 admin/class-seb-event-meta-box.php:115
+msgid "0 means bookings are accepted until the day of the event."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:119 admin/class-seb-event-meta-box.php:119
+msgid "Maximum people per booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:122 admin/class-seb-event-meta-box.php:122
+msgid "Only categories that count toward capacity are included. Larger groups are sent to the inquiry URL."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:126 admin/class-seb-event-meta-box.php:126
+msgid "People categories and prices"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:133 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:220 admin/class-seb-event-meta-box.php:133 admin/class-seb-event-meta-box.php:220
+msgid "Counts toward capacity"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:134 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:108 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:152 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:79 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:104 admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:108 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
+msgid "Actions"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:146 admin/class-seb-event-meta-box.php:146
+msgid "Add category"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:148 admin/class-seb-event-meta-box.php:148
+msgid "Uncheck \"Counts toward capacity\" for categories such as small children that do not use a seat."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:165 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:37 admin/class-seb-event-meta-box.php:165 templates/booking-form.php:37
+msgid "Duration"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:169 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:41 admin/class-seb-event-meta-box.php:169 templates/booking-form.php:41
+msgid "Notes"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:172 admin/class-seb-event-meta-box.php:172
+msgid "Shown on the booking form and in the confirmation email."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:176 admin/class-seb-event-meta-box.php:176
+msgid "Inquiry URL"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:179 admin/class-seb-event-meta-box.php:179
+msgid "Where to send groups larger than the maximum per booking."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:183 admin/class-seb-event-meta-box.php:183
+msgid "Approval"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:188 admin/class-seb-event-meta-box.php:188
+msgid "Staff approve each booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:192 admin/class-seb-event-meta-box.php:192
+msgid "Confirm instantly (not available yet)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:223 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:182 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:158 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:194 admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:182 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
+msgid "Remove"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:279 admin/class-seb-event-meta-box.php:279
+msgid "Some booking settings were not saved. The previous values were kept."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:298 admin/class-seb-event-meta-box.php:298
+msgid "Standard capacity must be a whole number of 1 or more."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:299 admin/class-seb-event-meta-box.php:299
+msgid "Booking deadline must be a whole number of 0 or more."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:300 admin/class-seb-event-meta-box.php:300
+msgid "Maximum people per booking must be a whole number of 1 or more."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-event-meta-box.php:301 admin/class-seb-event-meta-box.php:301
+msgid "Add at least one people category with a name."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:50 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:51 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:85 admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:85
+msgid "Booking Form"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:89 admin/class-seb-form-fields-page.php:89
+msgid "Booking form shortcode"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:92 admin/class-seb-form-fields-page.php:92
+msgid "Paste this shortcode below the calendar to show the form on the same page. If the form is on a separate page, set the calendar's form attribute to that page's ID."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:94 admin/class-seb-form-fields-page.php:94
+msgid "Choose what customers fill in on the booking form. The number of people is set for each event."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:102 admin/class-seb-form-fields-page.php:102
+msgid "Order"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:103 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:163 admin/class-seb-form-fields-page.php:103 admin/class-seb-form-fields-page.php:163
+msgid "Field name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:104 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:170 admin/class-seb-form-fields-page.php:104 admin/class-seb-form-fields-page.php:170
+msgid "Type"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:105 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:176 admin/class-seb-form-fields-page.php:105 admin/class-seb-form-fields-page.php:176
+msgid "Choices (one per line)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:107 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:179 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:47 .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:66 admin/class-seb-form-fields-page.php:107 admin/class-seb-form-fields-page.php:179 templates/booking-form.php:47 templates/booking-form.php:66
+msgid "Required"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:119 admin/class-seb-form-fields-page.php:119
+msgid "Add field"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:120 admin/class-seb-form-fields-page.php:120
+msgid "The name and email address are always shown and required, because confirmation emails need them."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:121 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:182 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:282 admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:282
+msgid "Save"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:158 admin/class-seb-form-fields-page.php:158
+msgid "Move up"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:159 admin/class-seb-form-fields-page.php:159
+msgid "Move down"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:196 admin/class-seb-form-fields-page.php:196
+msgid "One line of text"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:197 admin/class-seb-form-fields-page.php:197
+msgid "Several lines of text"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:198 admin/class-seb-form-fields-page.php:198
+msgid "List of choices"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:199 admin/class-seb-form-fields-page.php:199
+msgid "Checkbox"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:200 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:47 admin/class-seb-form-fields-page.php:200 includes/class-seb-form-fields.php:47
+msgid "Email address"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:217 admin/class-seb-form-fields-page.php:217
+msgid "The booking form was saved."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:222 admin/class-seb-form-fields-page.php:222
+msgid "Some rows were not saved. Existing fields kept their previous settings."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:238 admin/class-seb-form-fields-page.php:238
+msgid "Enter a field name."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:239 admin/class-seb-form-fields-page.php:239
+msgid "Enter at least one choice."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:240 admin/class-seb-form-fields-page.php:240
+msgid "No more fields can be added."
+msgstr ""
+
+#. translators: 1: row number, 2: reason.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:248 admin/class-seb-form-fields-page.php:248
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-form-fields-page.php:275 admin/class-seb-form-fields-page.php:275
+msgid "Sorry, you are not allowed to change the booking form."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:66 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:67 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:108 admin/class-seb-holidays-page.php:66 admin/class-seb-holidays-page.php:67 admin/class-seb-holidays-page.php:108
+msgid "Holidays"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:109 admin/class-seb-holidays-page.php:109
+msgid "Public holidays are used by schedule rules and closures that include \"Holiday\"."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:113 admin/class-seb-holidays-page.php:113
+msgid "Import a CSV file"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:118 admin/class-seb-holidays-page.php:118
+msgid "CSV file"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:122 admin/class-seb-holidays-page.php:122
+msgid "One holiday per line: date, name (for example the holiday CSV published by the Cabinet Office of Japan, syukujitsu.csv). Shift_JIS and UTF-8 are supported, up to 1 MB."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:123 admin/class-seb-holidays-page.php:123
+msgid "For every year contained in the file, the holidays of that year are replaced by the file. Other years are not changed."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:125 admin/class-seb-holidays-page.php:125 admin/class-seb-import-page.php:581
+msgid "Import"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:128 admin/class-seb-holidays-page.php:128
+msgid "Holiday list"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:132 admin/class-seb-holidays-page.php:132
+msgid "Year"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:142 admin/class-seb-holidays-page.php:142
+msgid "No holidays are registered for this year."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:162 admin/class-seb-holidays-page.php:162
+msgid "Delete"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:173 admin/class-seb-holidays-page.php:173
+msgid "Add or rename a holiday"
+msgstr ""
+
+#. translators: 1: number of holidays, 2: first year, 3: last year
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:222 admin/class-seb-holidays-page.php:222
+msgid "Imported %1$d holiday for %2$d-%3$d."
+msgid_plural "Imported %1$d holidays for %2$d-%3$d."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of lines, 2: line numbers such as "3,7"
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:236 admin/class-seb-holidays-page.php:236
+msgid "Skipped %1$d line that could not be read (line %2$s)."
+msgid_plural "Skipped %1$d lines that could not be read (lines %2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:245 admin/class-seb-holidays-page.php:245
+msgid "The holiday on %s was saved."
+msgstr ""
+
+#. translators: %s: date
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:248 admin/class-seb-holidays-page.php:248
+msgid "The holiday on %s was deleted."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:250 admin/class-seb-holidays-page.php:250
+msgid "That holiday was not found."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:252 admin/class-seb-holidays-page.php:252
+msgid "The file could not be read. Save it as a Shift_JIS or UTF-8 CSV file."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:254 admin/class-seb-holidays-page.php:254
+msgid "No holidays were found in the file. Nothing was changed."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:256 admin/class-seb-holidays-page.php:256
+msgid "Choose a CSV file."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:258 admin/class-seb-holidays-page.php:258
+msgid "The file is too large. Files up to 1 MB can be imported."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:260 admin/class-seb-holidays-page.php:260
+msgid "Choose a file with the .csv extension."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:262 admin/class-seb-holidays-page.php:262
+msgid "The file could not be uploaded. Please try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:264 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:294 admin/class-seb-holidays-page.php:264 admin/class-seb-schedule-meta-box.php:294
+msgid "Enter a valid date."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:266 admin/class-seb-holidays-page.php:266
+msgid "Enter a name."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-holidays-page.php:320 admin/class-seb-holidays-page.php:320
+msgid "Sorry, you are not allowed to change holidays."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:146 admin/class-seb-manual-booking.php:146
+msgid "Add a booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:149 admin/class-seb-manual-booking.php:149
+msgid "Add a booking that you received by phone or in another way. It is saved as confirmed, and no email is sent to the customer. Only the session, the number of people and the name are required."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:152 admin/class-seb-import-page.php:124 admin/class-seb-manual-booking.php:152
+msgid "There is no event that can take bookings. Publish an event and set its capacity, limit per booking and categories of people."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:212 admin/class-seb-manual-booking.php:212
+msgid "Show sessions"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:255 admin/class-seb-manual-booking.php:255
+msgid "Save as confirmed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:275 admin/class-seb-import-page.php:508 admin/class-seb-manual-booking.php:275
+msgid "(required)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:280 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:283 admin/class-seb-manual-booking.php:280 admin/class-seb-manual-booking.php:283
+msgid "Session"
+msgstr ""
+
+#. translators: 1: seats left, 2: capacity.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:291 admin/class-seb-manual-booking.php:291
+msgid "%1$d of %2$d seats left"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:313 admin/class-seb-manual-booking.php:313
+msgid "(not counted toward capacity)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:354 admin/class-seb-manual-booking.php:354
+msgid "I checked the warning. Save the booking anyway."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:392 admin/class-seb-manual-booking.php:392
+msgid "(not chosen)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-manual-booking.php:399 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:619 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:781 admin/class-seb-import-page.php:641 admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:743 includes/class-seb-booking.php:905
+msgid "Yes"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:44 admin/class-seb-schedule-meta-box.php:44
+msgid "Schedule"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:68 admin/class-seb-schedule-meta-box.php:68
+msgid "Rules"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:70 admin/class-seb-schedule-meta-box.php:70
+msgid "Start times for each day of the week. Leave the dates empty for no limit. If several rules match a date, the one with the shortest period is used."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:77 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:152 admin/class-seb-schedule-meta-box.php:77 admin/class-seb-schedule-meta-box.php:152
+msgid "Start times"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:78 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:103 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:155 admin/class-seb-schedule-meta-box.php:78 admin/class-seb-schedule-meta-box.php:103 admin/class-seb-schedule-meta-box.php:155
+msgid "Capacity"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:90 admin/class-seb-schedule-meta-box.php:90
+msgid "Add rule"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:93 admin/class-seb-schedule-meta-box.php:93
+msgid "Changes for specific dates"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:95 admin/class-seb-schedule-meta-box.php:95
+msgid "Add an extra session or stop a session on one date. Only today and later are shown."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:102 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:185 admin/class-seb-schedule-meta-box.php:102 admin/class-seb-schedule-meta-box.php:185
+msgid "Change"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:115 admin/class-seb-schedule-meta-box.php:115
+msgid "Add change"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:136 admin/class-seb-schedule-meta-box.php:136
+msgid "From"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:155 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:191 admin/class-seb-schedule-meta-box.php:155 admin/class-seb-schedule-meta-box.php:191
+msgid "Standard"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:186 admin/class-seb-schedule-meta-box.php:186
+msgid "Add session"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:187 admin/class-seb-schedule-meta-box.php:187
+msgid "Stop session"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:191 admin/class-seb-schedule-meta-box.php:191
+msgid "Capacity (added sessions only)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:212 admin/class-seb-schedule-meta-box.php:212
+msgid "Holiday"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:273 admin/class-seb-schedule-meta-box.php:273
+msgid "Some schedule rows were not saved. Existing rows kept their previous values."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:291 admin/class-seb-schedule-meta-box.php:291
+msgid "Choose at least one day."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:292 admin/class-seb-schedule-meta-box.php:292
+msgid "Enter start times like 11:00, 14:00."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:293 admin/class-seb-schedule-meta-box.php:293
+msgid "Enter valid dates. The start date must not be after the end date."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:295 admin/class-seb-schedule-meta-box.php:295
+msgid "Enter a valid start time."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:296 admin/class-seb-schedule-meta-box.php:296
+msgid "Choose whether to add or stop the session."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:297 admin/class-seb-schedule-meta-box.php:297
+msgid "Capacity must be a whole number of 1 or more, or empty."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:300 admin/class-seb-schedule-meta-box.php:300
+msgid "Invalid value."
+msgstr ""
+
+#. translators: 1: row number, 2: reason
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:304 admin/class-seb-schedule-meta-box.php:304
+msgid "Rule row %1$d: %2$s"
+msgstr ""
+
+#. translators: 1: row number, 2: reason
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-schedule-meta-box.php:308 admin/class-seb-schedule-meta-box.php:308
+msgid "Date change row %1$d: %2$s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:49 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:50 .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:72 admin/class-seb-settings-page.php:49 admin/class-seb-settings-page.php:50 admin/class-seb-settings-page.php:72
+msgid "Settings"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:79 admin/class-seb-settings-page.php:79
+msgid "Shop"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:82 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:119 admin/class-seb-settings-page.php:82 includes/class-seb-mailer.php:119
+msgid "Shop name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:85 admin/class-seb-settings-page.php:85
+msgid "Used in emails. If empty, the site title is used."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:89 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:120 admin/class-seb-settings-page.php:89 includes/class-seb-mailer.php:120
+msgid "Shop phone number"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:92 admin/class-seb-settings-page.php:92
+msgid "Required. Customers call this number to cancel, so it is written in the confirmation email."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:97 admin/class-seb-settings-page.php:97
+msgid "Sending emails"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:100 admin/class-seb-settings-page.php:100
+msgid "Sender name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:104 admin/class-seb-settings-page.php:104
+msgid "Sender email address"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:107 admin/class-seb-settings-page.php:107
+msgid "If empty, the WordPress default is used. An SMTP plugin may replace the sender."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:111 admin/class-seb-settings-page.php:111
+msgid "New booking notifications to"
+msgstr ""
+
+#. translators: 1: most addresses, 2: administration email address.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:118 admin/class-seb-settings-page.php:118
+msgid "One email address per line, up to %1$d. If empty, notifications go to %2$s."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:127 admin/class-seb-settings-page.php:127
+msgid "Pending bookings"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:132 admin/class-seb-settings-page.php:132
+msgid "Notify again when a booking is still pending 24 hours after it was received"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:134 admin/class-seb-settings-page.php:134
+msgid "Sent once per booking to the addresses above. WordPress checks every hour when someone visits the site, so on a quiet site the email can be late. To make it reliable, ask your server administrator to run wp-cron.php regularly."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:138 admin/class-seb-settings-page.php:138
+msgid "Reminder the day before"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:143 admin/class-seb-settings-page.php:143
+msgid "Send a reminder to customers with confirmed bookings the day before the event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:146 admin/class-seb-settings-page.php:146
+msgid "Send from"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:153 admin/class-seb-settings-page.php:153
+msgid "Sent once per booking, from this time on the day before the event. Bookings confirmed after this time do not get it, as the customer has just had the confirmation. Like the notice above, the email can be up to about an hour late, or later on a quiet site."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:158 admin/class-seb-settings-page.php:158
+msgid "Calendar"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:161 admin/class-seb-settings-page.php:161
+msgid "\"Few seats left\" at"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:164 admin/class-seb-settings-page.php:164
+msgid "seats or fewer"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:169 admin/class-seb-settings-page.php:169
+msgid "Spam protection (Cloudflare Turnstile)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:171 admin/class-seb-settings-page.php:171
+msgid "Optional. Create a Turnstile widget in the Cloudflare dashboard and enter its keys. The booking form then shows a check that the visitor is not a program, and the browser connects to Cloudflare. Consider mentioning this in your privacy policy."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:175 admin/class-seb-settings-page.php:175
+msgid "Status: on"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:175 admin/class-seb-settings-page.php:175
+msgid "Status: off (both keys are needed)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:180 admin/class-seb-settings-page.php:180
+msgid "Site key"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:184 admin/class-seb-settings-page.php:184
+msgid "Secret key"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:187 admin/class-seb-settings-page.php:187
+msgid "Saved (enter only to change it)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:188 admin/class-seb-settings-page.php:188
+msgid "The saved secret key is not shown."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:193 admin/class-seb-settings-page.php:193
+msgid "Turn off"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:194 admin/class-seb-settings-page.php:194
+msgid "Stop using Turnstile and delete both keys"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:199 admin/class-seb-settings-page.php:199
+msgid "Email templates"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:200 admin/class-seb-settings-page.php:200
+msgid "These words in braces are replaced with the booking details. To go back to the initial wording, empty both the subject and the body and save."
+msgstr ""
+
+#. translators: %s: placeholder for the shop phone number.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:228 admin/class-seb-settings-page.php:228
+msgid "Must include %s, so customers know whom to call to cancel."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:239 admin/class-seb-settings-page.php:239
+msgid "Keeping personal data"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:242 admin/class-seb-settings-page.php:242
+msgid "Anonymizing"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:247 admin/class-seb-settings-page.php:247
+msgid "Anonymize the personal data of bookings automatically when the retention period after the event has passed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:252 admin/class-seb-settings-page.php:252
+msgid "Retention period"
+msgstr ""
+
+#. translators: %s: number field.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:257 admin/class-seb-settings-page.php:257
+msgid "%s months after the event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:261 admin/class-seb-settings-page.php:261
+msgid "Names, readings, email addresses, phone numbers, notes, other answers, and the addresses, messages and errors in the sent email records are removed, and cannot be restored. The booking number, event, date and time, people and status are kept, so the counts do not change. Anonymized bookings get no emails and cannot be changed."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:267 admin/class-seb-settings-page.php:267
+msgid "Deleting the plugin"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:270 admin/class-seb-settings-page.php:270
+msgid "Data"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:275 admin/class-seb-settings-page.php:275
+msgid "Delete all data of this plugin when the plugin is deleted"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:277 admin/class-seb-settings-page.php:277
+msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff accounts are kept: they lose the booking staff role, users with no other role become subscribers, and users with other roles keep those roles. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
+msgstr ""
+
+#. translators: 1: number of bookings, 2: date, 3: most bookings in one run.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:303 admin/class-seb-settings-page.php:303
+msgid "With the saved period, %1$d booking held before %2$s is still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time."
+msgid_plural "With the saved period, %1$d bookings held before %2$s are still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of bookings, 2: date, 3: most bookings in one run.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:317 admin/class-seb-settings-page.php:317
+msgid "Off. If it is turned on with the saved period, %1$d booking held before %2$s is anonymized, starting from the next hourly task (up to %3$d bookings at a time)."
+msgid_plural "Off. If it is turned on with the saved period, %1$d bookings held before %2$s are anonymized, starting from the next hourly task (up to %3$d bookings at a time)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:423 admin/class-seb-settings-page.php:423
+msgid "The settings were saved."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:426 admin/class-seb-settings-page.php:426
+msgid "Some items were not saved. Fix them below and save again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:432 admin/class-seb-settings-page.php:432
+msgid "Enter the shop phone number. It is written in the confirmation email."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:444 admin/class-seb-settings-page.php:444
+msgid "Use up to 100 characters for the shop name."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:445 admin/class-seb-settings-page.php:445
+msgid "Enter the shop phone number, up to 100 characters."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:446 admin/class-seb-settings-page.php:446
+msgid "Use up to 100 characters for the sender name."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:447 admin/class-seb-settings-page.php:447
+msgid "Enter a valid sender email address."
+msgstr ""
+
+#. translators: %d: most addresses.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:449 admin/class-seb-settings-page.php:449
+msgid "Enter valid email addresses for notifications, up to %d."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:450 admin/class-seb-settings-page.php:450
+msgid "Enter a number from 1 to 99 for \"few seats left\"."
+msgstr ""
+
+#. translators: %d: most months.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:452 admin/class-seb-settings-page.php:452
+msgid "Enter a retention period from 1 to %d months."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:453 admin/class-seb-settings-page.php:453
+msgid "Enter the Turnstile site key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:454 admin/class-seb-settings-page.php:454
+msgid "Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
+msgstr ""
+
+#. translators: %d: most characters.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:458 admin/class-seb-settings-page.php:458
+msgid "Enter a subject of up to %d characters."
+msgstr ""
+
+#. translators: %s: most characters.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:460 admin/class-seb-settings-page.php:460
+msgid "Enter a body of up to %s characters."
+msgstr ""
+
+#. translators: %s: placeholder for the shop phone number.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:462 admin/class-seb-settings-page.php:462
+msgid "Include %s in the body, so customers know whom to call to cancel."
+msgstr ""
+
+#. translators: 1: kind of email, 2: reason.
+#. translators: 1: item such as "Full name", 2: answer.
+#. translators: 1: name of a form field, 2: answer.
+#. translators: 1: name of a form field, 2: what is wrong.
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:476 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:349 admin/class-seb-import-page.php:718 admin/class-seb-settings-page.php:476 includes/class-seb-importer.php:482 includes/class-seb-importer.php:499 includes/class-seb-importer.php:513 includes/class-seb-importer.php:541 includes/class-seb-mailer.php:349
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/admin/class-seb-settings-page.php:503 admin/class-seb-settings-page.php:503
+msgid "Sorry, you are not allowed to change the settings."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking-query.php:37 includes/class-seb-booking-query.php:37
+msgid "Pending"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking-query.php:38 includes/class-seb-booking-query.php:38
+msgid "Confirmed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:100 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:150 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:299 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:281 includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:238 includes/class-seb-booking.php:423 includes/class-seb-rest.php:281
+msgid "The site is busy. Please try again in a moment."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:156 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:376 includes/class-seb-booking.php:156 includes/class-seb-booking.php:283 includes/class-seb-booking.php:500
+msgid "There is no session at this date and time."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:179 includes/class-seb-booking.php:303
+msgid "This day is a closed day."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:181 includes/class-seb-booking.php:305
+msgid "Booking for this session has closed (deadline or start time passed)."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:183 includes/class-seb-booking.php:307
+msgid "This session is after the booking period, so customers cannot book it yet."
+msgstr ""
+
+#. translators: 1: seats left, 2: capacity.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:188 includes/class-seb-booking.php:312
+msgid "Only %1$d seat is left (capacity %2$d). Saving goes over the capacity."
+msgid_plural "Only %1$d seats are left (capacity %2$d). Saving goes over the capacity."
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:510 includes/class-seb-booking.php:634
+msgid "Someone else changed this booking first. Please check it again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:619 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:781 admin/class-seb-import-page.php:642 includes/class-seb-booking.php:743 includes/class-seb-booking.php:905
+msgid "No"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:658 includes/class-seb-booking.php:782
+msgid "Bookings cannot be approved until the shop phone number is set in Settings."
+msgstr ""
+
+#. translators: 1: category such as "Adult", 2: number of people.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:714 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:1034 includes/class-seb-booking.php:838 includes/class-seb-booking.php:1158 includes/class-seb-importer.php:420
+msgid "%1$s: %2$d"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:800 includes/class-seb-booking.php:924
+msgid "Sorry, this session is now full. Please choose another date or time."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:802 includes/class-seb-booking.php:926
+msgid "Booking for this session has closed. Please choose another date or time."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:804 includes/class-seb-booking.php:928
+msgid "This session is not open for booking yet. Please choose another date or time."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:806 includes/class-seb-booking.php:930
+msgid "This session is not available. Please choose another date or time."
+msgstr ""
+
+#. translators: %s: amount in yen.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:818 includes/class-seb-booking.php:942
+msgid "%s yen"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:863 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:884 includes/class-seb-booking.php:987 includes/class-seb-booking.php:1008
+msgid "Please check the highlighted fields."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:863 includes/class-seb-booking.php:987
+msgid "Choose a session."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:925 includes/class-seb-booking.php:1049
+msgid "Enter the number of people as a number."
+msgstr ""
+
+#. translators: %s: categories such as "Adult".
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:945 includes/class-seb-booking.php:1069
+msgid "Enter at least 1 person for: %s"
+msgstr ""
+
+#. translators: %d: number of people.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:948 includes/class-seb-booking.php:1072
+msgid "Up to %d people can be booked here. Please contact us for larger groups."
+msgstr ""
+
+#. translators: %s: keys of the categories such as "senior: 2".
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:1004 includes/class-seb-booking.php:1128
+msgid "The number of people cannot be changed: this booking has people in categories the event no longer has (%s), and how many of them use seats is not known. Other details can be changed."
+msgstr ""
+
+#. translators: %d: number of seats.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:1068 includes/class-seb-booking.php:1192
+msgid "Only %d seat is left for this session."
+msgid_plural "Only %d seats are left for this session."
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-booking.php:1136 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:226 includes/class-seb-booking.php:1262 includes/class-seb-rest.php:226
+msgid "Your booking could not be saved. Please try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:154 includes/class-seb-event-type.php:154
+msgctxt "post type general name"
+msgid "Events"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:155 includes/class-seb-event-type.php:155
+msgctxt "post type singular name"
+msgid "Event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:156 includes/class-seb-event-type.php:156
+msgctxt "admin menu"
+msgid "Booking Events"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:157 includes/class-seb-event-type.php:157
+msgctxt "event"
+msgid "Add New"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:158 includes/class-seb-event-type.php:158
+msgid "Add New Event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:159 includes/class-seb-event-type.php:159
+msgid "Edit Event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:160 includes/class-seb-event-type.php:160
+msgid "New Event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:161 includes/class-seb-event-type.php:161
+msgid "All Events"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:162 includes/class-seb-event-type.php:162
+msgid "Search Events"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:163 includes/class-seb-event-type.php:163
+msgid "No events found."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-event-type.php:164 includes/class-seb-event-type.php:164
+msgid "No events found in Trash."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:45 admin/class-seb-import-page.php:741 includes/class-seb-form-fields.php:45
+msgid "Full name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:46 includes/class-seb-form-fields.php:46
+msgid "Name (furigana)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:49 includes/class-seb-form-fields.php:49
+msgid "Remarks"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:50 includes/class-seb-form-fields.php:50
+msgid "I agree to the notes and the privacy policy."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:272 includes/class-seb-form-fields.php:272
+msgid "Please check this box."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:272 includes/class-seb-form-fields.php:272
+msgid "Please fill in this field."
+msgstr ""
+
+#. translators: %d: number of characters.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:276 includes/class-seb-form-fields.php:276
+msgid "Please use %d characters or fewer."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:279 includes/class-seb-form-fields.php:279
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:282 includes/class-seb-form-fields.php:282
+msgid "Please enter a valid phone number."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-form-fields.php:285 includes/class-seb-form-fields.php:285
+msgid "Please choose from the list."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-install.php:62 includes/class-seb-install.php:62
+msgctxt "User role"
+msgid "Booking Staff"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:70 includes/class-seb-mailer.php:70
+msgid "Booking received (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:71 includes/class-seb-mailer.php:71
+msgid "New booking (to the shop)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:72 includes/class-seb-mailer.php:72
+msgid "Booking still pending (to the shop)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:73 includes/class-seb-mailer.php:73
+msgid "Booking confirmed (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:74 includes/class-seb-mailer.php:74
+msgid "Booking changed (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:75 includes/class-seb-mailer.php:75
+msgid "Reminder the day before (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:76 includes/class-seb-mailer.php:76
+msgid "Booking declined (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:77 includes/class-seb-mailer.php:77
+msgid "Booking cancelled (to the customer)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:88 includes/class-seb-mailer.php:88
+msgctxt "mail placeholder"
+msgid "name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:89 includes/class-seb-mailer.php:89
+msgctxt "mail placeholder"
+msgid "event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:90 includes/class-seb-mailer.php:90
+msgctxt "mail placeholder"
+msgid "date"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:91 includes/class-seb-mailer.php:91
+msgctxt "mail placeholder"
+msgid "time"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:92 includes/class-seb-mailer.php:92
+msgctxt "mail placeholder"
+msgid "people"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:93 includes/class-seb-mailer.php:93
+msgctxt "mail placeholder"
+msgid "price"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:94 includes/class-seb-mailer.php:94
+msgctxt "mail placeholder"
+msgid "number"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:95 includes/class-seb-mailer.php:95
+msgctxt "mail placeholder"
+msgid "shop"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:96 includes/class-seb-mailer.php:96
+msgctxt "mail placeholder"
+msgid "shop_phone"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:97 includes/class-seb-mailer.php:97
+msgctxt "mail placeholder"
+msgid "message"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:98 includes/class-seb-mailer.php:98
+msgctxt "mail placeholder"
+msgid "details"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:99 includes/class-seb-mailer.php:99
+msgctxt "mail placeholder"
+msgid "duration"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:100 includes/class-seb-mailer.php:100
+msgctxt "mail placeholder"
+msgid "notes"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:101 includes/class-seb-mailer.php:101
+msgctxt "mail placeholder"
+msgid "admin_link"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:112 includes/class-seb-mailer.php:112
+msgid "Customer name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:113 includes/class-seb-mailer.php:113
+msgid "Event name"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:116 includes/class-seb-mailer.php:116
+msgid "Number of people per category"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:117 includes/class-seb-mailer.php:117
+msgid "Total price"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:121 includes/class-seb-mailer.php:121
+msgid "Message written by staff when approving, declining, cancelling or changing a booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:122 includes/class-seb-mailer.php:122
+msgid "Everything the customer entered, one item per line"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:123 includes/class-seb-mailer.php:123
+msgid "Duration of the event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:124 includes/class-seb-mailer.php:124
+msgid "Notes of the event"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:125 includes/class-seb-mailer.php:125
+msgid "Link to the booking in the admin screen (only in emails to the shop, empty in emails to customers; staff must log in)"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:147 includes/class-seb-mailer.php:147
+msgid "[{shop}] We have received your booking request (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:148 includes/class-seb-mailer.php:148
+msgid "Dear {name},\n\nThank you for your booking request.\nYour booking is not confirmed yet. We will email you again after checking it.\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nPeople: {people}\nPrice: {price}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:151 includes/class-seb-mailer.php:151
+msgid "New booking: {event} {date} {time} (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:152 includes/class-seb-mailer.php:152
+msgid "A new booking has been received.\nPlease approve or decline it in the admin screen.\n\nBooking number: {number}\n{details}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:155 includes/class-seb-mailer.php:155
+msgid "Still pending after 24 hours: {event} {date} {time} (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:156 includes/class-seb-mailer.php:156
+msgid "This booking has been waiting for approval for more than 24 hours.\nPlease approve or decline it, so that the customer is not left waiting.\n\n{admin_link}\n\nBooking number: {number}\n{details}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:159 includes/class-seb-mailer.php:159
+msgid "[{shop}] Your booking is confirmed (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:160 includes/class-seb-mailer.php:160
+msgid "Dear {name},\n\nYour booking is confirmed. We look forward to seeing you.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:163 includes/class-seb-mailer.php:163
+msgid "[{shop}] Your booking has been changed (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:164 includes/class-seb-mailer.php:164
+msgid "Dear {name},\n\nWe have changed your booking as follows.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:167 includes/class-seb-mailer.php:167
+msgid "[{shop}] Reminder: your booking tomorrow (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:168 includes/class-seb-mailer.php:168
+msgid "Dear {name},\n\nThank you for your booking. This is a reminder that your booking is tomorrow.\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:171 includes/class-seb-mailer.php:171
+msgid "[{shop}] We could not accept your booking (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:172 includes/class-seb-mailer.php:172
+msgid "Dear {name},\n\nThank you for your booking request.\nWe are sorry, but we could not accept this booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:175 includes/class-seb-mailer.php:175
+msgid "[{shop}] Your booking has been cancelled (No. {number})"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:176 includes/class-seb-mailer.php:176
+msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-mailer.php:497 includes/class-seb-mailer.php:497
+msgid "The email could not be sent."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:59 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:74 .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:163 includes/class-seb-privacy.php:59 includes/class-seb-privacy.php:74 includes/class-seb-privacy.php:163
+msgid "Event bookings"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:222 includes/class-seb-privacy.php:222
+msgid "Booking ID"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:224 includes/class-seb-privacy.php:224
+msgid "Sent to"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:229 includes/class-seb-privacy.php:229
+msgid "Message"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:234 includes/class-seb-privacy.php:234
+msgid "Event booking emails"
+msgstr ""
+
+#. translators: %d: booking ID.
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:279 includes/class-seb-privacy.php:279
+msgid "The personal data of booking %d could not be removed. Please try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-privacy.php:295 includes/class-seb-privacy.php:295
+msgid "Some sent email records could not be cleared. Please try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:293 includes/class-seb-rest.php:293
+msgid "Too many requests were sent. Please wait a few minutes and try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:294 includes/class-seb-rest.php:294
+msgid "Too many bookings were sent. Please try again later."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:333 includes/class-seb-rest.php:333
+msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:336 includes/class-seb-rest.php:336
+msgid "Please complete this check."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:354 includes/class-seb-rest.php:354
+msgid "The spam check could not be completed. Please try again in a moment."
+msgstr ""
+
+#. translators: 1: argument name, 2: number of events
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:380 includes/class-seb-rest.php:380
+msgid "%1$s can name at most %2$d events."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:405 includes/class-seb-rest.php:405
+msgid "This month cannot be shown."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:468 includes/class-seb-rest.php:468
+msgctxt "booking calendar day"
+msgid "D, M j"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/includes/class-seb-rest.php:476 includes/class-seb-rest.php:476
+msgctxt "booking calendar month"
+msgid "F Y"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:106 public/class-seb-shortcodes.php:106
+msgid "Please choose a date and time on the calendar."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:137 public/class-seb-shortcodes.php:137
+msgid "Contact us"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:138 public/class-seb-shortcodes.php:138
+msgid "This page has expired. Please reload it and try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:139 public/class-seb-shortcodes.php:139
+msgid "Your booking could not be sent. Please check your connection and try again."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:169 public/class-seb-shortcodes.php:169
+msgid "There are no events to book at the moment."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:184 .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:34 public/class-seb-shortcodes.php:184 templates/calendar.php:34
+msgid "Available"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:185 .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:35 public/class-seb-shortcodes.php:185 templates/calendar.php:35
+msgid "Few seats left"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:186 .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:36 public/class-seb-shortcodes.php:186 templates/calendar.php:36
+msgid "Full"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:188 public/class-seb-shortcodes.php:188
+msgid "Booking closed"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:189 public/class-seb-shortcodes.php:189
+msgid "There are no sessions this month."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/public/class-seb-shortcodes.php:190 public/class-seb-shortcodes.php:190
+msgid "The calendar could not be loaded. Please reload the page."
+msgstr ""
+
+#. translators: %s: names such as "SEB_Settings, SEB_VERSION".
+#: .claude/worktrees/confident-lamport-318b0c/simple-event-booking.php:28 simple-event-booking.php:28
+msgid "Simple Event Booking is not running, because another plugin already uses these names: %s. Deactivate one of the two plugins."
+msgstr ""
+
+#. translators: %d: number of seats.
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:28 templates/booking-form.php:28
+msgid "(%d seat left)"
+msgid_plural "(%d seats left)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:73 templates/booking-form.php:73
+msgid "Please choose"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:91 templates/booking-form.php:91
+msgid "Leave this field empty"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:101 templates/booking-form.php:101
+msgid "Check your booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:102 templates/booking-form.php:102
+msgid "Please turn on JavaScript to book."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:106 templates/booking-form.php:106
+msgid "Please check your booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:109 templates/booking-form.php:109
+msgid "Go back and edit"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:110 templates/booking-form.php:110
+msgid "Send this booking"
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:115 templates/booking-form.php:115
+msgid "We have received your provisional booking."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/booking-form.php:116 templates/booking-form.php:116
+msgid "We will email you to confirm it."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:31 templates/calendar.php:31
+msgid "Please turn on JavaScript to see the booking calendar."
+msgstr ""
+
+#: .claude/worktrees/confident-lamport-318b0c/templates/calendar.php:37 templates/calendar.php:37
+msgid "Closed or past the booking deadline"
 msgstr ""
 
 #. translators: %s: number of the submission in the other plugin.
@@ -496,882 +2382,8 @@ msgstr ""
 msgid "Imported from Appointment Hour Booking (submission #%s)"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:880
-msgid "Booking form"
-msgstr ""
-
-#. translators: %s: date and user, such as "January 5, 2027 10:00 by Staff".
-#: admin/class-seb-bookings-page.php:883
-msgid "Added manually (%s)"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:893
-msgid "Received through"
-msgstr ""
-
 #: admin/class-seb-bookings-page.php:897
-msgid "Approved"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:900
-msgid "Details changed"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:903 includes/class-seb-booking-query.php:39
-msgid "Declined"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:903 includes/class-seb-booking-query.php:40
-msgid "Cancelled"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:907
-msgid "Personal data anonymized"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:936
-msgid "Unknown user"
-msgstr ""
-
-#. translators: 1: date and time, 2: user name.
-#: admin/class-seb-bookings-page.php:939
-msgid "%1$s by %2$s"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:958
-msgid "Approve this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:959
-msgid "Decline this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:960
-msgid "Cancel this booking"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:963
-msgid "Approve and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:964
-msgid "Decline and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:965
-msgid "Cancel and send the email"
-msgstr ""
-
-#: admin/class-seb-bookings-page.php:971 includes/class-seb-booking.php:774 includes/class-seb-booking.php:803
-msgid "This operation is not available for the current status."
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:56 admin/class-seb-calendar-page.php:183
-msgid "Booking Status Calendar"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:197 admin/class-seb-closures-page.php:136
-msgid "Month"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:199 admin/class-seb-closures-page.php:138 admin/class-seb-form-fields-page.php:106 admin/class-seb-form-fields-page.php:178 admin/class-seb-holidays-page.php:138
-msgid "Show"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:208 admin/class-seb-closures-page.php:193 templates/calendar.php:16
-msgid "&laquo; Previous month"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:209 admin/class-seb-closures-page.php:194
-msgctxt "closures calendar month"
-msgid "F Y"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:210 admin/class-seb-closures-page.php:195 templates/calendar.php:18
-msgid "Next month &raquo;"
-msgstr ""
-
-#. translators: %s: number of bookings
-#: admin/class-seb-calendar-page.php:228
-msgid "%s booking in this month is waiting for approval."
-msgid_plural "%s bookings in this month are waiting for approval."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-calendar-page.php:236
-msgid "There are no sessions in this month."
-msgstr ""
-
-#. translators: 1: people counted toward the capacity, 2: capacity
-#: admin/class-seb-calendar-page.php:360
-msgid "%1$d of %2$d booked"
-msgstr ""
-
-#. translators: %d: people not counted toward the capacity, such as small children
-#: admin/class-seb-calendar-page.php:387
-msgid "+%d not counted"
-msgid_plural "+%d not counted"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of bookings waiting for approval
-#: admin/class-seb-calendar-page.php:395
-msgid "%d pending"
-msgid_plural "%d pending"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-calendar-page.php:411
-msgctxt "session status"
-msgid "Open"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:412
-msgctxt "session status"
-msgid "Full"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:413
-msgctxt "session status"
-msgid "Booking closed"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:414
-msgctxt "session status"
-msgid "Closed day"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:415
-msgctxt "session status"
-msgid "After the booking period"
-msgstr ""
-
-#: admin/class-seb-calendar-page.php:416
-msgctxt "session status"
-msgid "Not in schedule"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:78 admin/class-seb-closures-page.php:79 admin/class-seb-closures-page.php:127
-msgid "Closures"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:134 admin/class-seb-closures-page.php:471
-msgid "Target"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:148 admin/class-seb-closures-page.php:545
-msgid "Booking period"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:151
-msgid "Add or remove closures in bulk"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:154
-msgid "Remove all upcoming closures"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:198
-msgid "Click a date to close the whole day or selected sessions for the selected target."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:269 admin/class-seb-closures-page.php:281
-msgid "Closed (all events)"
-msgstr ""
-
-#. translators: %d: number of events
-#: admin/class-seb-closures-page.php:272
-msgid "%d event closed"
-msgid_plural "%d events closed"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of sessions
-#: admin/class-seb-closures-page.php:277
-msgid "%d session closed"
-msgid_plural "%d sessions closed"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-closures-page.php:284 public/class-seb-shortcodes.php:187
-msgid "Closed"
-msgstr ""
-
-#. translators: %s: start times, such as "11:00, 14:00"
-#: admin/class-seb-closures-page.php:287
-msgid "%s closed"
-msgstr ""
-
-#. translators: %s: date
-#: admin/class-seb-closures-page.php:379
-msgid "Closures on %s"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:383
-msgid "Whole day"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:385
-msgid "This date is closed for all events. Change it with the target \"All events\"."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:393
-msgid "Closed all day."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:393
-msgid "Not closed all day."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:395
-msgid "Open the whole day"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:395
-msgid "Close the whole day"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:401
-msgid "Close selected sessions"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:403
-msgid "There are no sessions on this date."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:410
-msgid "Check the sessions to close on this date. Bookings in a closed session are not cancelled; contact the customers separately."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:412
-msgid "This date is closed all day, so no session can be booked now. The sessions below apply after the whole-day closure is removed."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:417 admin/class-seb-closures-page.php:597 admin/class-seb-closures-page.php:650
-msgid "(no title)"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:424
-msgid "(closed all day)"
-msgstr ""
-
-#. translators: %s: start time
-#: admin/class-seb-closures-page.php:434
-msgid "Close %s"
-msgstr ""
-
-#. translators: %d: number of bookings
-#: admin/class-seb-closures-page.php:440
-msgid "%d booking"
-msgid_plural "%d bookings"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-closures-page.php:448
-msgid "Save session closures"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:475 admin/class-seb-schedule-meta-box.php:75
-msgid "Period"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:479 admin/class-seb-schedule-meta-box.php:138
-msgid "To"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:480
-msgid "Up to 366 days."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:484 admin/class-seb-closures-page.php:487 admin/class-seb-schedule-meta-box.php:76 admin/class-seb-schedule-meta-box.php:142
-msgid "Days"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:492
-msgid "Leave all unchecked to apply to every day in the period. \"Holiday\" means the public holidays in the holiday list."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:496
-msgid "Reason (optional)"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:500
-msgid "Action"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:503
-msgid "Close these days"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:504
-msgid "Open these days (remove closures)"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:509
-msgid "Apply"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:543
-msgid "Customers can book sessions only up to this date. Sessions after it are not shown on the booking calendar. Staff can still add bookings after a warning."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:552
-msgid "Use the setting for all events (now: no limit)"
-msgstr ""
-
-#. translators: %d: number of months
-#: admin/class-seb-closures-page.php:554
-msgid "Use the setting for all events (now: up to %d month from today)"
-msgid_plural "Use the setting for all events (now: up to %d months from today)"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-closures-page.php:559
-msgid "No limit"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:562
-msgctxt "before the number of months of the booking period"
-msgid "Up to"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:564
-msgid "Months"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:565
-msgctxt "after the number of months of the booking period"
-msgid "months from today, until the same day of that month (1 to 12)"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:571
-msgid "Last date that can be booked now: no limit"
-msgstr ""
-
-#. translators: %s: date
-#: admin/class-seb-closures-page.php:573
-msgid "Last date that can be booked now: %s"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:577
-msgid "Save the booking period"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:593 admin/class-seb-closures-page.php:647
-msgid "All events"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:594
-msgid "Removes the closures for all events from today on. Closures of individual events, past closures and the public holiday list are kept."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:598
-msgid "Removes the closures of this event from today on. Closures for all events, past closures and the public holiday list are kept."
-msgstr ""
-
-#. translators: %s: target (all events or an event title)
-#: admin/class-seb-closures-page.php:605
-msgid "Target: %s"
-msgstr ""
-
-#: admin/class-seb-closures-page.php:610
-msgid "There are no closures from today on."
-msgstr ""
-
-#. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:614
-msgid "Remove %d closure. Are you sure?"
-msgid_plural "Remove %d closures. Are you sure?"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:625
-msgid "Remove %d upcoming closure"
-msgid_plural "Remove all %d upcoming closures"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: date
-#: admin/class-seb-closures-page.php:673
-msgid "%s is now closed."
-msgstr ""
-
-#. translators: %s: date
-#: admin/class-seb-closures-page.php:678
-msgid "%s is now open."
-msgstr ""
-
-#. translators: 1: date, 2: number of sessions
-#: admin/class-seb-closures-page.php:683
-msgid "Saved the session closures on %1$s (%2$d session changed)."
-msgid_plural "Saved the session closures on %1$s (%2$d sessions changed)."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: date
-#: admin/class-seb-closures-page.php:688
-msgid "Nothing changed in the session closures on %s."
-msgstr ""
-
-#. translators: 1: date, 2: number of sessions, 3: start times
-#: admin/class-seb-closures-page.php:693
-msgid "On %1$s, %2$d session was changed, but these could not be saved: %3$s. Check the sessions below and try again."
-msgid_plural "On %1$s, %2$d sessions were changed, but these could not be saved: %3$s. Check the sessions below and try again."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: date, 2: start times
-#: admin/class-seb-closures-page.php:698
-msgid "The session closures on %1$s could not be saved: %2$s. Check the sessions below and try again."
-msgstr ""
-
-#. translators: %d: number of days
-#: admin/class-seb-closures-page.php:703
-msgid "Closed %d day."
-msgid_plural "Closed %d days."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of days
-#: admin/class-seb-closures-page.php:708
-msgid "Opened %d day."
-msgid_plural "Opened %d days."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of closures
-#: admin/class-seb-closures-page.php:713
-msgid "Removed %d closure."
-msgid_plural "Removed %d closures."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-closures-page.php:717
-msgid "The booking period was saved."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:721
-msgid "Enter the number of months from 1 to 12."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:725
-msgid "Enter a valid period. The start date must not be after the end date."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:729
-msgid "The period can be up to 366 days."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:733
-msgid "The selected event was not found."
-msgstr ""
-
-#: admin/class-seb-closures-page.php:817
-msgid "Sorry, you are not allowed to change closures."
-msgstr ""
-
-#: admin/class-seb-event-list.php:107
-msgid "Sorry, you are not allowed to change the order of events."
-msgstr ""
-
-#: admin/class-seb-event-list.php:177
-msgid "Display order"
-msgstr ""
-
-#. translators: %s: event title.
-#: admin/class-seb-event-list.php:213
-msgid "Move \"%s\" up"
-msgstr ""
-
-#. translators: %s: event title.
-#: admin/class-seb-event-list.php:219
-msgid "Move \"%s\" down"
-msgstr ""
-
-#: admin/class-seb-event-list.php:249
-msgid "Copied. Paste it into a \"Shortcode\" block."
-msgstr ""
-
-#: admin/class-seb-event-list.php:250
-msgid "The shortcode is selected. Press Ctrl+C (Command+C on a Mac) to copy it."
-msgstr ""
-
-#: admin/class-seb-event-list.php:253
-msgid "Shortcode"
-msgstr ""
-
-#: admin/class-seb-event-list.php:254
-msgid "Copy"
-msgstr ""
-
-#: admin/class-seb-event-list.php:267
-msgid "Main booking calendar"
-msgstr ""
-
-#: admin/class-seb-event-list.php:270
-msgid "Add this shortcode once to a page. All published events that can take bookings appear in this calendar with their own booking buttons."
-msgstr ""
-
-#: admin/class-seb-event-list.php:312
-msgid "Calendar of every published event that can take bookings."
-msgstr ""
-
-#: admin/class-seb-event-list.php:313
-msgid "Calendar of several events, colored by event. Separate the event IDs with commas."
-msgstr ""
-
-#: admin/class-seb-event-list.php:314
-msgid "Booking form. Put it on the same page as the calendar, or on its own page."
-msgstr ""
-
-#: admin/class-seb-event-list.php:315
-msgid "When the booking form is on another page, give that page's ID as \"form\". Without it, the form is expected on the same page as the calendar."
-msgstr ""
-
-#: admin/class-seb-event-list.php:318
-msgid "Put these shortcodes in a page (for example in a \"Shortcode\" block) to show the calendar and the booking form."
-msgstr ""
-
-#: admin/class-seb-event-list.php:322
-msgid "Events that are not published, or that have no capacity, maximum per booking or people category yet, are not shown in the calendar."
-msgstr ""
-
-#: admin/class-seb-event-list.php:327
-msgid "Shortcodes"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:45
-msgid "Booking settings"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:97
-msgid "Display color"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:100
-msgid "Used for this event on the booking calendar."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:104
-msgid "Standard capacity"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:107
-msgid "people per session"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:111
-msgid "Booking deadline"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:114
-msgid "days before the event date"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:115
-msgid "0 means bookings are accepted until the day of the event."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:119
-msgid "Maximum people per booking"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:122
-msgid "Only categories that count toward capacity are included. Larger groups are sent to the inquiry URL."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:126
-msgid "People categories and prices"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:133 admin/class-seb-event-meta-box.php:220
-msgid "Counts toward capacity"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:134 admin/class-seb-form-fields-page.php:108 admin/class-seb-holidays-page.php:152 admin/class-seb-schedule-meta-box.php:79 admin/class-seb-schedule-meta-box.php:104
-msgid "Actions"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:146
-msgid "Add category"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:148
-msgid "Uncheck \"Counts toward capacity\" for categories such as small children that do not use a seat."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:165 templates/booking-form.php:37
-msgid "Duration"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:169 templates/booking-form.php:41
-msgid "Notes"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:172
-msgid "Shown on the booking form and in the confirmation email."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:176
-msgid "Inquiry URL"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:179
-msgid "Where to send groups larger than the maximum per booking."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:183
-msgid "Approval"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:188
-msgid "Staff approve each booking"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:192
-msgid "Confirm instantly (not available yet)"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:223 admin/class-seb-form-fields-page.php:182 admin/class-seb-schedule-meta-box.php:158 admin/class-seb-schedule-meta-box.php:194
-msgid "Remove"
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:279
-msgid "Some booking settings were not saved. The previous values were kept."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:298
-msgid "Standard capacity must be a whole number of 1 or more."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:299
-msgid "Booking deadline must be a whole number of 0 or more."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:300
-msgid "Maximum people per booking must be a whole number of 1 or more."
-msgstr ""
-
-#: admin/class-seb-event-meta-box.php:301
-msgid "Add at least one people category with a name."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:50 admin/class-seb-form-fields-page.php:51 admin/class-seb-form-fields-page.php:85
-msgid "Booking Form"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:89
-msgid "Booking form shortcode"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:92
-msgid "Paste this shortcode below the calendar to show the form on the same page. If the form is on a separate page, set the calendar's form attribute to that page's ID."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:94
-msgid "Choose what customers fill in on the booking form. The number of people is set for each event."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:102
-msgid "Order"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:103 admin/class-seb-form-fields-page.php:163
-msgid "Field name"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:104 admin/class-seb-form-fields-page.php:170
-msgid "Type"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:105 admin/class-seb-form-fields-page.php:176
-msgid "Choices (one per line)"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:107 admin/class-seb-form-fields-page.php:179 templates/booking-form.php:47 templates/booking-form.php:66
-msgid "Required"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:119
-msgid "Add field"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:120
-msgid "The name and email address are always shown and required, because confirmation emails need them."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:121 admin/class-seb-holidays-page.php:182 admin/class-seb-settings-page.php:282
-msgid "Save"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:158
-msgid "Move up"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:159
-msgid "Move down"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:196
-msgid "One line of text"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:197
-msgid "Several lines of text"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:198
-msgid "List of choices"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:199
-msgid "Checkbox"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:200 includes/class-seb-form-fields.php:47
-msgid "Email address"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:217
-msgid "The booking form was saved."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:222
-msgid "Some rows were not saved. Existing fields kept their previous settings."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:238
-msgid "Enter a field name."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:239
-msgid "Enter at least one choice."
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:240
-msgid "No more fields can be added."
-msgstr ""
-
-#. translators: 1: row number, 2: reason.
-#: admin/class-seb-form-fields-page.php:248
-msgid "Row %1$d: %2$s"
-msgstr ""
-
-#: admin/class-seb-form-fields-page.php:275
-msgid "Sorry, you are not allowed to change the booking form."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:66 admin/class-seb-holidays-page.php:67 admin/class-seb-holidays-page.php:108
-msgid "Holidays"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:109
-msgid "Public holidays are used by schedule rules and closures that include \"Holiday\"."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:113
-msgid "Import a CSV file"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:118
-msgid "CSV file"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:122
-msgid "One holiday per line: date, name (for example the holiday CSV published by the Cabinet Office of Japan, syukujitsu.csv). Shift_JIS and UTF-8 are supported, up to 1 MB."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:123
-msgid "For every year contained in the file, the holidays of that year are replaced by the file. Other years are not changed."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:125 admin/class-seb-import-page.php:581
-msgid "Import"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:128
-msgid "Holiday list"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:132
-msgid "Year"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:142
-msgid "No holidays are registered for this year."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:162
-msgid "Delete"
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:173
-msgid "Add or rename a holiday"
-msgstr ""
-
-#. translators: 1: number of holidays, 2: first year, 3: last year
-#: admin/class-seb-holidays-page.php:222
-msgid "Imported %1$d holiday for %2$d-%3$d."
-msgid_plural "Imported %1$d holidays for %2$d-%3$d."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: number of lines, 2: line numbers such as "3,7"
-#: admin/class-seb-holidays-page.php:236
-msgid "Skipped %1$d line that could not be read (line %2$s)."
-msgid_plural "Skipped %1$d lines that could not be read (lines %2$s)."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: date
-#: admin/class-seb-holidays-page.php:245
-msgid "The holiday on %s was saved."
-msgstr ""
-
-#. translators: %s: date
-#: admin/class-seb-holidays-page.php:248
-msgid "The holiday on %s was deleted."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:250
-msgid "That holiday was not found."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:252
-msgid "The file could not be read. Save it as a Shift_JIS or UTF-8 CSV file."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:254
-msgid "No holidays were found in the file. Nothing was changed."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:256
-msgid "Choose a CSV file."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:258
-msgid "The file is too large. Files up to 1 MB can be imported."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:260
-msgid "Choose a file with the .csv extension."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:262
-msgid "The file could not be uploaded. Please try again."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:264 admin/class-seb-schedule-meta-box.php:294
-msgid "Enter a valid date."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:266
-msgid "Enter a name."
-msgstr ""
-
-#: admin/class-seb-holidays-page.php:320
-msgid "Sorry, you are not allowed to change holidays."
+msgid "Before the import (time and person are not known)"
 msgstr ""
 
 #: admin/class-seb-import-page.php:63 admin/class-seb-import-page.php:96
@@ -1380,10 +2392,6 @@ msgstr ""
 
 #: admin/class-seb-import-page.php:120
 msgid "There are no bookings from today on to import."
-msgstr ""
-
-#: admin/class-seb-import-page.php:124 admin/class-seb-manual-booking.php:152
-msgid "There is no event that can take bookings. Publish an event and set its capacity, limit per booking and categories of people."
 msgstr ""
 
 #: admin/class-seb-import-page.php:131
@@ -1501,10 +2509,6 @@ msgstr ""
 msgid "Address the confirmation was sent to"
 msgstr ""
 
-#: admin/class-seb-import-page.php:508 admin/class-seb-manual-booking.php:275
-msgid "(required)"
-msgstr ""
-
 #. translators: %s: name of the remarks field.
 #: admin/class-seb-import-page.php:519
 msgid "Add the answers that were not chosen above to \"%s\""
@@ -1593,14 +2597,6 @@ msgstr ""
 msgid "Undecided"
 msgstr ""
 
-#: admin/class-seb-import-page.php:641 admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:739 includes/class-seb-booking.php:901
-msgid "Yes"
-msgstr ""
-
-#: admin/class-seb-import-page.php:642 includes/class-seb-booking.php:739 includes/class-seb-booking.php:901
-msgid "No"
-msgstr ""
-
 #: admin/class-seb-import-page.php:657
 msgid "Also import the bookings that need checking (the reason is in the list)"
 msgstr ""
@@ -1632,24 +2628,12 @@ msgstr ""
 msgid "Submission #%1$d: %2$s"
 msgstr ""
 
-#. translators: 1: name of a form field, 2: answer.
-#. translators: 1: kind of email, 2: reason.
-#. translators: 1: name of a form field, 2: what is wrong.
-#. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-import-page.php:718 admin/class-seb-settings-page.php:476 includes/class-seb-importer.php:482 includes/class-seb-importer.php:499 includes/class-seb-importer.php:513 includes/class-seb-importer.php:541 includes/class-seb-mailer.php:349
-msgid "%1$s: %2$s"
-msgstr ""
-
 #: admin/class-seb-import-page.php:737
 msgid "Submission"
 msgstr ""
 
 #: admin/class-seb-import-page.php:740 includes/class-seb-importer.php:539
 msgid "People"
-msgstr ""
-
-#: admin/class-seb-import-page.php:741 includes/class-seb-form-fields.php:45
-msgid "Full name"
 msgstr ""
 
 #. translators: %s: names of form fields.
@@ -1662,609 +2646,8 @@ msgstr ""
 msgid "Moved to the remarks, because it is not decided whether the answer means \"Yes\" or \"No\": %s"
 msgstr ""
 
-#: admin/class-seb-manual-booking.php:146
-msgid "Add a booking"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:149
-msgid "Add a booking that you received by phone or in another way. It is saved as confirmed, and no email is sent to the customer. Only the session, the number of people and the name are required."
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:212
-msgid "Show sessions"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:255
-msgid "Save as confirmed"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:280 admin/class-seb-manual-booking.php:283
-msgid "Session"
-msgstr ""
-
-#. translators: 1: seats left, 2: capacity.
-#: admin/class-seb-manual-booking.php:291
-msgid "%1$d of %2$d seats left"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:313
-msgid "(not counted toward capacity)"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:354
-msgid "I checked the warning. Save the booking anyway."
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:392
-msgid "(not chosen)"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:44
-msgid "Schedule"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:68
-msgid "Rules"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:70
-msgid "Start times for each day of the week. Leave the dates empty for no limit. If several rules match a date, the one with the shortest period is used."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:77 admin/class-seb-schedule-meta-box.php:152
-msgid "Start times"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:78 admin/class-seb-schedule-meta-box.php:103 admin/class-seb-schedule-meta-box.php:155
-msgid "Capacity"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:90
-msgid "Add rule"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:93
-msgid "Changes for specific dates"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:95
-msgid "Add an extra session or stop a session on one date. Only today and later are shown."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:102 admin/class-seb-schedule-meta-box.php:185
-msgid "Change"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:115
-msgid "Add change"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:136
-msgid "From"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:155 admin/class-seb-schedule-meta-box.php:191
-msgid "Standard"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:186
-msgid "Add session"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:187
-msgid "Stop session"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:191
-msgid "Capacity (added sessions only)"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:212
-msgid "Holiday"
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:273
-msgid "Some schedule rows were not saved. Existing rows kept their previous values."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:291
-msgid "Choose at least one day."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:292
-msgid "Enter start times like 11:00, 14:00."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:293
-msgid "Enter valid dates. The start date must not be after the end date."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:295
-msgid "Enter a valid start time."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:296
-msgid "Choose whether to add or stop the session."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:297
-msgid "Capacity must be a whole number of 1 or more, or empty."
-msgstr ""
-
-#: admin/class-seb-schedule-meta-box.php:300
-msgid "Invalid value."
-msgstr ""
-
-#. translators: 1: row number, 2: reason
-#: admin/class-seb-schedule-meta-box.php:304
-msgid "Rule row %1$d: %2$s"
-msgstr ""
-
-#. translators: 1: row number, 2: reason
-#: admin/class-seb-schedule-meta-box.php:308
-msgid "Date change row %1$d: %2$s"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:49 admin/class-seb-settings-page.php:50 admin/class-seb-settings-page.php:72
-msgid "Settings"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:79
-msgid "Shop"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:82 includes/class-seb-mailer.php:119
-msgid "Shop name"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:85
-msgid "Used in emails. If empty, the site title is used."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:89 includes/class-seb-mailer.php:120
-msgid "Shop phone number"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:92
-msgid "Required. Customers call this number to cancel, so it is written in the confirmation email."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:97
-msgid "Sending emails"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:100
-msgid "Sender name"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:104
-msgid "Sender email address"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:107
-msgid "If empty, the WordPress default is used. An SMTP plugin may replace the sender."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:111
-msgid "New booking notifications to"
-msgstr ""
-
-#. translators: 1: most addresses, 2: administration email address.
-#: admin/class-seb-settings-page.php:118
-msgid "One email address per line, up to %1$d. If empty, notifications go to %2$s."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:127
-msgid "Pending bookings"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:132
-msgid "Notify again when a booking is still pending 24 hours after it was received"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:134
-msgid "Sent once per booking to the addresses above. WordPress checks every hour when someone visits the site, so on a quiet site the email can be late. To make it reliable, ask your server administrator to run wp-cron.php regularly."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:138
-msgid "Reminder the day before"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:143
-msgid "Send a reminder to customers with confirmed bookings the day before the event"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:146
-msgid "Send from"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:153
-msgid "Sent once per booking, from this time on the day before the event. Bookings confirmed after this time do not get it, as the customer has just had the confirmation. Like the notice above, the email can be up to about an hour late, or later on a quiet site."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:158
-msgid "Calendar"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:161
-msgid "\"Few seats left\" at"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:164
-msgid "seats or fewer"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:169
-msgid "Spam protection (Cloudflare Turnstile)"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:171
-msgid "Optional. Create a Turnstile widget in the Cloudflare dashboard and enter its keys. The booking form then shows a check that the visitor is not a program, and the browser connects to Cloudflare. Consider mentioning this in your privacy policy."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:175
-msgid "Status: on"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:175
-msgid "Status: off (both keys are needed)"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:180
-msgid "Site key"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:184
-msgid "Secret key"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:187
-msgid "Saved (enter only to change it)"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:188
-msgid "The saved secret key is not shown."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:193
-msgid "Turn off"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:194
-msgid "Stop using Turnstile and delete both keys"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:199
-msgid "Email templates"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:200
-msgid "These words in braces are replaced with the booking details. To go back to the initial wording, empty both the subject and the body and save."
-msgstr ""
-
-#. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:228
-msgid "Must include %s, so customers know whom to call to cancel."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:239
-msgid "Keeping personal data"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:242
-msgid "Anonymizing"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:247
-msgid "Anonymize the personal data of bookings automatically when the retention period after the event has passed"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:252
-msgid "Retention period"
-msgstr ""
-
-#. translators: %s: number field.
-#: admin/class-seb-settings-page.php:257
-msgid "%s months after the event"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:261
-msgid "Names, readings, email addresses, phone numbers, notes, other answers, and the addresses, messages and errors in the sent email records are removed, and cannot be restored. The booking number, event, date and time, people and status are kept, so the counts do not change. Anonymized bookings get no emails and cannot be changed."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:267
-msgid "Deleting the plugin"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:270
-msgid "Data"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:275
-msgid "Delete all data of this plugin when the plugin is deleted"
-msgstr ""
-
-#: admin/class-seb-settings-page.php:277
-msgid "Bookings, sent email records, events, schedules, closures, holidays, settings and email templates are deleted and cannot be restored. Booking staff accounts are kept: they lose the booking staff role, users with no other role become subscribers, and users with other roles keep those roles. Deactivating the plugin deletes nothing. When this is off, the data is kept, and installing the plugin again brings it back."
-msgstr ""
-
-#. translators: 1: number of bookings, 2: date, 3: most bookings in one run.
-#: admin/class-seb-settings-page.php:303
-msgid "With the saved period, %1$d booking held before %2$s is still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time."
-msgid_plural "With the saved period, %1$d bookings held before %2$s are still to be anonymized. The hourly task anonymizes up to %3$d bookings at a time."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: number of bookings, 2: date, 3: most bookings in one run.
-#: admin/class-seb-settings-page.php:317
-msgid "Off. If it is turned on with the saved period, %1$d booking held before %2$s is anonymized, starting from the next hourly task (up to %3$d bookings at a time)."
-msgid_plural "Off. If it is turned on with the saved period, %1$d bookings held before %2$s are anonymized, starting from the next hourly task (up to %3$d bookings at a time)."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/class-seb-settings-page.php:423
-msgid "The settings were saved."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:426
-msgid "Some items were not saved. Fix them below and save again."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:432
-msgid "Enter the shop phone number. It is written in the confirmation email."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:444
-msgid "Use up to 100 characters for the shop name."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:445
-msgid "Enter the shop phone number, up to 100 characters."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:446
-msgid "Use up to 100 characters for the sender name."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:447
-msgid "Enter a valid sender email address."
-msgstr ""
-
-#. translators: %d: most addresses.
-#: admin/class-seb-settings-page.php:449
-msgid "Enter valid email addresses for notifications, up to %d."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:450
-msgid "Enter a number from 1 to 99 for \"few seats left\"."
-msgstr ""
-
-#. translators: %d: most months.
-#: admin/class-seb-settings-page.php:452
-msgid "Enter a retention period from 1 to %d months."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:453
-msgid "Enter the Turnstile site key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:454
-msgid "Enter the Turnstile secret key as shown by Cloudflare (letters, numbers, \"-\" and \"_\")."
-msgstr ""
-
-#. translators: %d: most characters.
-#: admin/class-seb-settings-page.php:458
-msgid "Enter a subject of up to %d characters."
-msgstr ""
-
-#. translators: %s: most characters.
-#: admin/class-seb-settings-page.php:460
-msgid "Enter a body of up to %s characters."
-msgstr ""
-
-#. translators: %s: placeholder for the shop phone number.
-#: admin/class-seb-settings-page.php:462
-msgid "Include %s in the body, so customers know whom to call to cancel."
-msgstr ""
-
-#: admin/class-seb-settings-page.php:503
-msgid "Sorry, you are not allowed to change the settings."
-msgstr ""
-
-#: includes/class-seb-booking-query.php:37
-msgid "Pending"
-msgstr ""
-
-#: includes/class-seb-booking-query.php:38
-msgid "Confirmed"
-msgstr ""
-
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:234 includes/class-seb-booking.php:419 includes/class-seb-rest.php:281
-msgid "The site is busy. Please try again in a moment."
-msgstr ""
-
-#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:279 includes/class-seb-booking.php:496
-msgid "There is no session at this date and time."
-msgstr ""
-
-#: includes/class-seb-booking.php:242
+#: includes/class-seb-booking.php:246
 msgid "This booking was already imported."
-msgstr ""
-
-#: includes/class-seb-booking.php:299
-msgid "This day is a closed day."
-msgstr ""
-
-#: includes/class-seb-booking.php:301
-msgid "Booking for this session has closed (deadline or start time passed)."
-msgstr ""
-
-#: includes/class-seb-booking.php:303
-msgid "This session is after the booking period, so customers cannot book it yet."
-msgstr ""
-
-#. translators: 1: seats left, 2: capacity.
-#: includes/class-seb-booking.php:308
-msgid "Only %1$d seat is left (capacity %2$d). Saving goes over the capacity."
-msgid_plural "Only %1$d seats are left (capacity %2$d). Saving goes over the capacity."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-seb-booking.php:630
-msgid "Someone else changed this booking first. Please check it again."
-msgstr ""
-
-#: includes/class-seb-booking.php:778
-msgid "Bookings cannot be approved until the shop phone number is set in Settings."
-msgstr ""
-
-#. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:834 includes/class-seb-booking.php:1154 includes/class-seb-importer.php:420
-msgid "%1$s: %2$d"
-msgstr ""
-
-#: includes/class-seb-booking.php:920
-msgid "Sorry, this session is now full. Please choose another date or time."
-msgstr ""
-
-#: includes/class-seb-booking.php:922
-msgid "Booking for this session has closed. Please choose another date or time."
-msgstr ""
-
-#: includes/class-seb-booking.php:924
-msgid "This session is not open for booking yet. Please choose another date or time."
-msgstr ""
-
-#: includes/class-seb-booking.php:926
-msgid "This session is not available. Please choose another date or time."
-msgstr ""
-
-#. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:938
-msgid "%s yen"
-msgstr ""
-
-#: includes/class-seb-booking.php:983 includes/class-seb-booking.php:1004
-msgid "Please check the highlighted fields."
-msgstr ""
-
-#: includes/class-seb-booking.php:983
-msgid "Choose a session."
-msgstr ""
-
-#: includes/class-seb-booking.php:1045
-msgid "Enter the number of people as a number."
-msgstr ""
-
-#. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:1065
-msgid "Enter at least 1 person for: %s"
-msgstr ""
-
-#. translators: %d: number of people.
-#: includes/class-seb-booking.php:1068
-msgid "Up to %d people can be booked here. Please contact us for larger groups."
-msgstr ""
-
-#. translators: %s: keys of the categories such as "senior: 2".
-#: includes/class-seb-booking.php:1124
-msgid "The number of people cannot be changed: this booking has people in categories the event no longer has (%s), and how many of them use seats is not known. Other details can be changed."
-msgstr ""
-
-#. translators: %d: number of seats.
-#: includes/class-seb-booking.php:1188
-msgid "Only %d seat is left for this session."
-msgid_plural "Only %d seats are left for this session."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-seb-booking.php:1258 includes/class-seb-rest.php:226
-msgid "Your booking could not be saved. Please try again."
-msgstr ""
-
-#: includes/class-seb-event-type.php:154
-msgctxt "post type general name"
-msgid "Events"
-msgstr ""
-
-#: includes/class-seb-event-type.php:155
-msgctxt "post type singular name"
-msgid "Event"
-msgstr ""
-
-#: includes/class-seb-event-type.php:156
-msgctxt "admin menu"
-msgid "Booking Events"
-msgstr ""
-
-#: includes/class-seb-event-type.php:157
-msgctxt "event"
-msgid "Add New"
-msgstr ""
-
-#: includes/class-seb-event-type.php:158
-msgid "Add New Event"
-msgstr ""
-
-#: includes/class-seb-event-type.php:159
-msgid "Edit Event"
-msgstr ""
-
-#: includes/class-seb-event-type.php:160
-msgid "New Event"
-msgstr ""
-
-#: includes/class-seb-event-type.php:161
-msgid "All Events"
-msgstr ""
-
-#: includes/class-seb-event-type.php:162
-msgid "Search Events"
-msgstr ""
-
-#: includes/class-seb-event-type.php:163
-msgid "No events found."
-msgstr ""
-
-#: includes/class-seb-event-type.php:164
-msgid "No events found in Trash."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:46
-msgid "Name (furigana)"
-msgstr ""
-
-#: includes/class-seb-form-fields.php:49
-msgid "Remarks"
-msgstr ""
-
-#: includes/class-seb-form-fields.php:50
-msgid "I agree to the notes and the privacy policy."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:272
-msgid "Please check this box."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:272
-msgid "Please fill in this field."
-msgstr ""
-
-#. translators: %d: number of characters.
-#: includes/class-seb-form-fields.php:276
-msgid "Please use %d characters or fewer."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:279
-msgid "Please enter a valid email address."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:282
-msgid "Please enter a valid phone number."
-msgstr ""
-
-#: includes/class-seb-form-fields.php:285
-msgid "Please choose from the list."
 msgstr ""
 
 #. translators: %s: name of a calendar on the form.
@@ -2312,383 +2695,4 @@ msgstr ""
 #. translators: %s: names of form fields.
 #: includes/class-seb-importer.php:489
 msgid "These answers will be lost, because it is not decided whether they mean \"Yes\" or \"No\" and the remarks field is hidden: %s"
-msgstr ""
-
-#: includes/class-seb-install.php:62
-msgctxt "User role"
-msgid "Booking Staff"
-msgstr ""
-
-#: includes/class-seb-mailer.php:70
-msgid "Booking received (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:71
-msgid "New booking (to the shop)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:72
-msgid "Booking still pending (to the shop)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:73
-msgid "Booking confirmed (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:74
-msgid "Booking changed (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:75
-msgid "Reminder the day before (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:76
-msgid "Booking declined (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:77
-msgid "Booking cancelled (to the customer)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:88
-msgctxt "mail placeholder"
-msgid "name"
-msgstr ""
-
-#: includes/class-seb-mailer.php:89
-msgctxt "mail placeholder"
-msgid "event"
-msgstr ""
-
-#: includes/class-seb-mailer.php:90
-msgctxt "mail placeholder"
-msgid "date"
-msgstr ""
-
-#: includes/class-seb-mailer.php:91
-msgctxt "mail placeholder"
-msgid "time"
-msgstr ""
-
-#: includes/class-seb-mailer.php:92
-msgctxt "mail placeholder"
-msgid "people"
-msgstr ""
-
-#: includes/class-seb-mailer.php:93
-msgctxt "mail placeholder"
-msgid "price"
-msgstr ""
-
-#: includes/class-seb-mailer.php:94
-msgctxt "mail placeholder"
-msgid "number"
-msgstr ""
-
-#: includes/class-seb-mailer.php:95
-msgctxt "mail placeholder"
-msgid "shop"
-msgstr ""
-
-#: includes/class-seb-mailer.php:96
-msgctxt "mail placeholder"
-msgid "shop_phone"
-msgstr ""
-
-#: includes/class-seb-mailer.php:97
-msgctxt "mail placeholder"
-msgid "message"
-msgstr ""
-
-#: includes/class-seb-mailer.php:98
-msgctxt "mail placeholder"
-msgid "details"
-msgstr ""
-
-#: includes/class-seb-mailer.php:99
-msgctxt "mail placeholder"
-msgid "duration"
-msgstr ""
-
-#: includes/class-seb-mailer.php:100
-msgctxt "mail placeholder"
-msgid "notes"
-msgstr ""
-
-#: includes/class-seb-mailer.php:101
-msgctxt "mail placeholder"
-msgid "admin_link"
-msgstr ""
-
-#: includes/class-seb-mailer.php:112
-msgid "Customer name"
-msgstr ""
-
-#: includes/class-seb-mailer.php:113
-msgid "Event name"
-msgstr ""
-
-#: includes/class-seb-mailer.php:116
-msgid "Number of people per category"
-msgstr ""
-
-#: includes/class-seb-mailer.php:117
-msgid "Total price"
-msgstr ""
-
-#: includes/class-seb-mailer.php:121
-msgid "Message written by staff when approving, declining, cancelling or changing a booking"
-msgstr ""
-
-#: includes/class-seb-mailer.php:122
-msgid "Everything the customer entered, one item per line"
-msgstr ""
-
-#: includes/class-seb-mailer.php:123
-msgid "Duration of the event"
-msgstr ""
-
-#: includes/class-seb-mailer.php:124
-msgid "Notes of the event"
-msgstr ""
-
-#: includes/class-seb-mailer.php:125
-msgid "Link to the booking in the admin screen (only in emails to the shop, empty in emails to customers; staff must log in)"
-msgstr ""
-
-#: includes/class-seb-mailer.php:147
-msgid "[{shop}] We have received your booking request (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:148
-msgid "Dear {name},\n\nThank you for your booking request.\nYour booking is not confirmed yet. We will email you again after checking it.\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nPeople: {people}\nPrice: {price}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:151
-msgid "New booking: {event} {date} {time} (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:152
-msgid "A new booking has been received.\nPlease approve or decline it in the admin screen.\n\nBooking number: {number}\n{details}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:155
-msgid "Still pending after 24 hours: {event} {date} {time} (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:156
-msgid "This booking has been waiting for approval for more than 24 hours.\nPlease approve or decline it, so that the customer is not left waiting.\n\n{admin_link}\n\nBooking number: {number}\n{details}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:159
-msgid "[{shop}] Your booking is confirmed (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:160
-msgid "Dear {name},\n\nYour booking is confirmed. We look forward to seeing you.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:163
-msgid "[{shop}] Your booking has been changed (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:164
-msgid "Dear {name},\n\nWe have changed your booking as follows.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:167
-msgid "[{shop}] Reminder: your booking tomorrow (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:168
-msgid "Dear {name},\n\nThank you for your booking. This is a reminder that your booking is tomorrow.\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\nDuration: {duration}\nPeople: {people}\nPrice: {price}\n\n{notes}\n\nTo cancel or change your booking, please call us.\n{shop}  Phone: {shop_phone}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:171
-msgid "[{shop}] We could not accept your booking (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:172
-msgid "Dear {name},\n\nThank you for your booking request.\nWe are sorry, but we could not accept this booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nIf you have any questions, please call {shop} at {shop_phone}.\n\n{shop}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:175
-msgid "[{shop}] Your booking has been cancelled (No. {number})"
-msgstr ""
-
-#: includes/class-seb-mailer.php:176
-msgid "Dear {name},\n\nWe have cancelled the following booking.\n\n{message}\n\nBooking number: {number}\nEvent: {event}\nDate: {date} {time}\n\nWe hope to see you another time.\n{shop}  Phone: {shop_phone}"
-msgstr ""
-
-#: includes/class-seb-mailer.php:497
-msgid "The email could not be sent."
-msgstr ""
-
-#: includes/class-seb-privacy.php:59 includes/class-seb-privacy.php:74 includes/class-seb-privacy.php:163
-msgid "Event bookings"
-msgstr ""
-
-#: includes/class-seb-privacy.php:222
-msgid "Booking ID"
-msgstr ""
-
-#: includes/class-seb-privacy.php:224
-msgid "Sent to"
-msgstr ""
-
-#: includes/class-seb-privacy.php:229
-msgid "Message"
-msgstr ""
-
-#: includes/class-seb-privacy.php:234
-msgid "Event booking emails"
-msgstr ""
-
-#. translators: %d: booking ID.
-#: includes/class-seb-privacy.php:279
-msgid "The personal data of booking %d could not be removed. Please try again."
-msgstr ""
-
-#: includes/class-seb-privacy.php:295
-msgid "Some sent email records could not be cleared. Please try again."
-msgstr ""
-
-#: includes/class-seb-rest.php:293
-msgid "Too many requests were sent. Please wait a few minutes and try again."
-msgstr ""
-
-#: includes/class-seb-rest.php:294
-msgid "Too many bookings were sent. Please try again later."
-msgstr ""
-
-#: includes/class-seb-rest.php:333
-msgid "Please complete the check above the \"Check your booking\" button, then send your booking again."
-msgstr ""
-
-#: includes/class-seb-rest.php:336
-msgid "Please complete this check."
-msgstr ""
-
-#: includes/class-seb-rest.php:354
-msgid "The spam check could not be completed. Please try again in a moment."
-msgstr ""
-
-#. translators: 1: argument name, 2: number of events
-#: includes/class-seb-rest.php:380
-msgid "%1$s can name at most %2$d events."
-msgstr ""
-
-#: includes/class-seb-rest.php:405
-msgid "This month cannot be shown."
-msgstr ""
-
-#: includes/class-seb-rest.php:468
-msgctxt "booking calendar day"
-msgid "D, M j"
-msgstr ""
-
-#: includes/class-seb-rest.php:476
-msgctxt "booking calendar month"
-msgid "F Y"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:106
-msgid "Please choose a date and time on the calendar."
-msgstr ""
-
-#: public/class-seb-shortcodes.php:137
-msgid "Contact us"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:138
-msgid "This page has expired. Please reload it and try again."
-msgstr ""
-
-#: public/class-seb-shortcodes.php:139
-msgid "Your booking could not be sent. Please check your connection and try again."
-msgstr ""
-
-#: public/class-seb-shortcodes.php:169
-msgid "There are no events to book at the moment."
-msgstr ""
-
-#: public/class-seb-shortcodes.php:184 templates/calendar.php:34
-msgid "Available"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:185 templates/calendar.php:35
-msgid "Few seats left"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:186 templates/calendar.php:36
-msgid "Full"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:188
-msgid "Booking closed"
-msgstr ""
-
-#: public/class-seb-shortcodes.php:189
-msgid "There are no sessions this month."
-msgstr ""
-
-#: public/class-seb-shortcodes.php:190
-msgid "The calendar could not be loaded. Please reload the page."
-msgstr ""
-
-#. translators: %s: names such as "SEB_Settings, SEB_VERSION".
-#: simple-event-booking.php:28
-msgid "Simple Event Booking is not running, because another plugin already uses these names: %s. Deactivate one of the two plugins."
-msgstr ""
-
-#. translators: %d: number of seats.
-#: templates/booking-form.php:28
-msgid "(%d seat left)"
-msgid_plural "(%d seats left)"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/booking-form.php:73
-msgid "Please choose"
-msgstr ""
-
-#: templates/booking-form.php:91
-msgid "Leave this field empty"
-msgstr ""
-
-#: templates/booking-form.php:101
-msgid "Check your booking"
-msgstr ""
-
-#: templates/booking-form.php:102
-msgid "Please turn on JavaScript to book."
-msgstr ""
-
-#: templates/booking-form.php:106
-msgid "Please check your booking"
-msgstr ""
-
-#: templates/booking-form.php:109
-msgid "Go back and edit"
-msgstr ""
-
-#: templates/booking-form.php:110
-msgid "Send this booking"
-msgstr ""
-
-#: templates/booking-form.php:115
-msgid "We have received your provisional booking."
-msgstr ""
-
-#: templates/booking-form.php:116
-msgid "We will email you to confirm it."
-msgstr ""
-
-#: templates/calendar.php:31
-msgid "Please turn on JavaScript to see the booking calendar."
-msgstr ""
-
-#: templates/calendar.php:37
-msgid "Closed or past the booking deadline"
 msgstr ""

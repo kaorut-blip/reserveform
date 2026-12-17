@@ -218,7 +218,11 @@ final class SEB_Booking {
 		$changes = array( 'source_key' => $source_key );
 		$time    = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $received, wp_timezone() );
 		if ( $time && $time->format( 'Y-m-d H:i:s' ) === $received ) {
-			$changes['created_at'] = $received;
+			// The other system does not tell when and by whom it was confirmed. With the time of the import,
+			// a booking for tomorrow could miss its reminder as if the customer had just been told.
+			$changes['created_at']  = $received;
+			$changes['approved_at'] = $received;
+			$changes['approved_by'] = null;
 		}
 		if ( 'pending' === $status ) {
 			$changes['status'] = 'pending';

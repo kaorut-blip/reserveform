@@ -893,7 +893,9 @@ final class SEB_Bookings_Page {
 				array( __( 'Received through', 'simple-event-booking' ), $through ),
 			)
 		);
-		if ( null !== $booking['approved_at'] ) {
+		if ( null !== $booking['approved_at'] && null === $booking['approved_by'] && null !== $booking['source_key'] ) {
+			$rows[] = array( __( 'Approved', 'simple-event-booking' ), __( 'Before the import (time and person are not known)', 'simple-event-booking' ) );
+		} elseif ( null !== $booking['approved_at'] ) {
 			$rows[] = array( __( 'Approved', 'simple-event-booking' ), self::by_whom( (int) $booking['approved_by'], (string) $booking['approved_at'] ) );
 		}
 		if ( null !== $booking['changed_at'] ) {
