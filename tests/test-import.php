@@ -612,7 +612,8 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$entries = $this->plan();
 
 		$this->assertSame( array( 'error', 'error', 'error', 'error' ), array_column( $entries, 'result' ) );
-		$this->assertSame( 'There is no session at this date and time.', $entries[0]['message'] );
+		$this->assertStringStartsWith( 'There is no session at this date and time. To import it, choose', $entries[0]['message'] );
+		$this->assertTrue( $entries[0]['missing'] );
 		$this->assertSame( 'The start time could not be read.', $entries[1]['message'] );
 		$this->assertStringContainsString( 'two and 1 or 2', $entries[2]['message'] );
 		$this->assertSame( 'Taro Test', $entries[2]['input']['fields']['name'], 'The customer is shown, so staff can add the booking manually.' );
@@ -1409,5 +1410,215 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'more than 20 different answers', $html );
 		$this->assertStringNotContainsString( 'seb_check[', $html );
 		$this->assertStringNotContainsString( 'Bus: Yes', $html );
+	}
+
+	/**
+	 * All per-date overrides, oldest first.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function overrides(): array {
+		global $wpdb;
+
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT event_date, start_time, status, capacity FROM %i ORDER BY id', SEB_Install::table_name( 'overrides' ) ), ARRAY_A );
+	}
+
+	/**
+	 * A booking at a time without a session is only imported when the administrator chooses to add the
+	 * session. The session gets an "add" override without a capacity, so the rule or the event decides.
+	 */
+	public function test_adds_a_session_when_chosen() {
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+
+		$entries = $this->plan();
+		$this->assertSame( 'error', $entries[0]['result'] );
+		$this->assertFalse( $entries[0]['added'] );
+		$this->assertSame( 0, $this->import( true )['saved'] );
+		$this->assertSame( array(), $this->overrides() );
+
+		$entries = $this->plan( array( 'add' => true ) );
+		$this->assertSame( 'ready', $entries[0]['result'], 'Adding a session that was chosen is no reason to check again.' );
+		$this->assertSame( '', $entries[0]['message'] );
+		$this->assertTrue( $entries[0]['added'] );
+		$this->assertSame( 8, $entries[0]['capacity'] );
+		$this->assertSame( array(), $this->overrides(), 'Checking saves nothing.' );
+
+		$this->assertSame( 1, $this->import( false, array( 'add' => true ) )['saved'] );
+		$this->assertSame(
+			array(
+				array(
+					'event_date' => '2027-01-20',
+					'start_time' => '15:00:00',
+					'status'     => 'add',
+					'capacity'   => null,
+				),
+			),
+			$this->overrides()
+		);
+		$session = SEB_Schedule::get_session( $this->event_id, '2027-01-20', '15:00', $this->now() );
+		$this->assertSame( 8, $session['capacity'] );
+		$this->assertSame( 2, $session['booked'] );
+		$this->assertSame( SEB_Schedule::STATUS_AVAILABLE, $session['status'], 'Customers can book the rest.' );
+		$this->assertSame( array( 'done' ), array_column( $this->plan( array( 'add' => true ) ), 'result' ) );
+	}
+
+	/**
+	 * Bookings for the same new session add one session and share its seats, which come from the rule.
+	 */
+	public function test_one_session_for_several_bookings() {
+		global $wpdb;
+
+		$wpdb->update( SEB_Install::table_name( 'rules' ), array( 'capacity' => 6 ), array( 'event_id' => $this->event_id ) );
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+
+		$entries = $this->plan( array( 'add' => true ) );
+		$this->assertSame( array( 'ready', 'ready', 'ready', 'warning' ), array_column( $entries, 'result' ) );
+		$this->assertSame( array( true, true, true, true ), array_column( $entries, 'added' ) );
+		$this->assertSame( array( 6, 6, 6, 6 ), array_column( $entries, 'capacity' ) );
+		$this->assertStringContainsString( 'Only 0 seats are left (capacity 6)', $entries[3]['message'] );
+
+		$this->assertSame( 3, $this->import( false, array( 'add' => true ) )['saved'] );
+		$this->assertCount( 1, $this->overrides() );
+		$this->assertSame( 1, $this->import( true, array( 'add' => true ) )['saved'] );
+		$this->assertCount( 1, $this->overrides() );
+		$this->assertSame( 8, SEB_Schedule::count_booked( $this->event_id, '2027-01-20', '15:00' ) );
+	}
+
+	/**
+	 * A session that was stopped on purpose is never opened again, whether adding is chosen or not.
+	 */
+	public function test_stopped_session_is_not_added() {
+		global $wpdb;
+
+		$this->submit( array( $this->app() ) );
+		SEB_Rules::save_session_stops( $this->event_id, '2027-01-20', array( '11:00' ), array( '11:00' ) );
+		// A stop for a time that no rule creates any more still counts.
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$wpdb->insert(
+			SEB_Install::table_name( 'overrides' ),
+			array(
+				'event_id'   => $this->event_id,
+				'event_date' => '2027-01-20',
+				'start_time' => '15:00',
+				'status'     => 'stop',
+			)
+		);
+
+		foreach ( array( false, true ) as $add ) {
+			$entries = $this->plan( array( 'add' => $add ) );
+			$this->assertSame( array( 'error', 'error' ), array_column( $entries, 'result' ) );
+			$this->assertStringStartsWith( 'This session is stopped on this day', $entries[0]['message'] );
+			$this->assertStringStartsWith( 'This session is stopped on this day', $entries[1]['message'] );
+			$this->assertSame( array( false, false ), array_column( $entries, 'missing' ) );
+		}
+		$this->assertSame( 0, $this->import( true, array( 'add' => true ) )['saved'] );
+		$this->assertSame( array( 'stop', 'stop' ), array_column( $this->overrides(), 'status' ) );
+	}
+
+	/**
+	 * On a closed day the added session is closed too: the booking needs checking, and the session is
+	 * only added when the booking is imported.
+	 */
+	public function test_added_session_on_a_closed_day() {
+		global $wpdb;
+
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$wpdb->insert( SEB_Install::table_name( 'closures' ), array( 'closure_date' => '2027-01-20' ) );
+
+		$entries = $this->plan( array( 'add' => true ) );
+		$this->assertSame( 'warning', $entries[0]['result'] );
+		$this->assertSame( 'This day is a closed day.', $entries[0]['message'] );
+		$this->assertTrue( $entries[0]['added'] );
+
+		$this->assertSame( 0, $this->import( false, array( 'add' => true ) )['saved'] );
+		$this->assertSame( array(), $this->overrides() );
+		$this->assertSame( 1, $this->import( true, array( 'add' => true ) )['saved'] );
+		$this->assertCount( 1, $this->overrides() );
+	}
+
+	/**
+	 * Only bookings listed with "Adds a session" add one. A session that disappears after the list was
+	 * made is not added back.
+	 */
+	public function test_session_that_disappears_is_not_added() {
+		global $wpdb;
+
+		$this->submit( array( $this->app() ) );
+		$old = $this->plan( array( 'add' => true ) );
+		$this->assertFalse( $old[0]['added'] );
+
+		$wpdb->delete( SEB_Install::table_name( 'rules' ), array( 'event_id' => $this->event_id ) );
+		$result = $this->save_batch( $old );
+
+		$this->assertSame( 0, $result['saved'] );
+		$this->assertSame( 'There is no session at this date and time.', $result['failed'][0]['message'] );
+		$this->assertSame( array(), $this->overrides() );
+		$this->assertSame( array(), $this->bookings() );
+	}
+
+	/**
+	 * When the booking cannot be written, the session added for it is removed again, and the booking can
+	 * be imported again.
+	 */
+	public function test_added_session_is_removed_when_saving_fails() {
+		global $wpdb;
+
+		$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$break = static function ( $query ) {
+			return str_starts_with( $query, 'INSERT INTO' ) && str_contains( $query, 'ahb:' ) ? str_replace( '`booking_number`', '`no_such_column`', $query ) : $query;
+		};
+
+		$log = wp_tempnam( 'seb-import-log' );
+		// phpcs:ignore WordPress.PHP.IniSet -- Keeps the error log of this test out of the output.
+		$old_log      = ini_set( 'error_log', $log );
+		$old_suppress = $wpdb->suppress_errors( true );
+		add_filter( 'query', $break );
+		try {
+			$result = $this->import( false, array( 'add' => true ) );
+		} finally {
+			remove_filter( 'query', $break );
+			$wpdb->suppress_errors( $old_suppress );
+			ini_set( 'error_log', (string) $old_log ); // phpcs:ignore WordPress.PHP.IniSet -- See above.
+			wp_delete_file( $log );
+		}
+
+		$this->assertSame( 0, $result['saved'] );
+		$this->assertStringStartsWith( 'Error while writing to the database.', $result['failed'][0]['message'] );
+		$this->assertSame( array(), $this->overrides() );
+		$this->assertNull( SEB_Schedule::get_session( $this->event_id, '2027-01-20', '15:00', $this->now() ) );
+
+		$this->assertSame( 1, $this->import( false, array( 'add' => true ) )['saved'] );
+		$this->assertCount( 1, $this->overrides() );
+	}
+
+	/**
+	 * The screen offers the choice only when it helps, keeps it until the import, and lists what is added.
+	 */
+	public function test_screen_adds_sessions() {
+		$first = $this->submit( array( $this->app() ) );
+		$html  = $this->show( $this->check_post() );
+		$this->assertStringNotContainsString( 'name="seb_add"', $html, 'Every booking has a session.' );
+
+		$second = $this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		$html   = $this->show( $this->check_post() );
+		$this->assertStringContainsString( '<input type="checkbox" name="seb_add" value="1" >', $html );
+		$this->assertStringContainsString( 'To import it, choose &quot;Add a session on that day only&quot; above.', $html );
+		$this->assertSame( array( $first ), $this->listed( $html ) );
+
+		$html = $this->show( $this->check_post( array( 'seb_add' => '1' ) ) );
+		$this->assertStringContainsString( "name=\"seb_add\" value=\"1\"  checked='checked'", $html );
+		$options = (string) current( array_filter( explode( '<form', $html ), static fn( $part ) => str_contains( $part, 'name="seb_update"' ) ) );
+		$this->assertStringNotContainsString( '<input type="hidden" name="seb_add"', $options, 'Unchecking it must work.' );
+		$this->assertStringContainsString( 'Adds a session on that day only (capacity 8).', $html );
+		$this->assertSame( array( $first, $second ), $this->listed( $html ) );
+
+		$post = $this->press_import( $html );
+		$this->assertSame( '1', $post['seb_add'] );
+		$html = $this->show( $post );
+		$this->assertStringContainsString( 'Imported 2 bookings.', $html );
+		$this->assertCount( 1, $this->overrides() );
 	}
 }

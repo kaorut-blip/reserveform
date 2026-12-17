@@ -172,19 +172,19 @@ final class SEB_Booking {
 	 * @param array<string, mixed>   $input    Input (see class description).
 	 * @param int                    $reserved Seats that other bookings to be imported will use.
 	 * @param DateTimeImmutable|null $now      Current time (for tests).
-	 * @return array{warning: string, counted: int}|WP_Error The warning is empty if nothing stands in the way.
+	 * @param bool                   $add      Whether a session may be added when there is none at that time.
+	 * @return array{warning: string, counted: int, added: bool, capacity: int}|WP_Error The warning is empty if
+	 *         nothing stands in the way. `added` tells that the session does not exist yet and will be added
+	 *         with this capacity.
 	 */
-	public static function check_imported( array $input, int $reserved = 0, ?DateTimeImmutable $now = null ) {
+	public static function check_imported( array $input, int $reserved = 0, ?DateTimeImmutable $now = null, bool $add = false ) {
 		$booking = self::validate( $input, true );
 		if ( is_wp_error( $booking ) ) {
 			return $booking;
 		}
-		$warning = self::import_warning( $booking, $reserved, $now );
+		$checked = self::import_warning( $booking, $reserved, $add, $now );
 
-		return is_wp_error( $warning ) ? $warning : array(
-			'warning' => $warning,
-			'counted' => $booking['counted_people'],
-		);
+		return is_wp_error( $checked ) ? $checked : $checked + array( 'counted' => $booking['counted_people'] );
 	}
 
 	/**
@@ -202,9 +202,11 @@ final class SEB_Booking {
 	 * @param string                 $accepted   Warning from check_imported() that the administrator accepted;
 	 *                                           the booking is not saved if there is another one by now.
 	 * @param DateTimeImmutable|null $now        Current time (for tests).
+	 * @param bool                   $add        Whether to add the session if there is none at that time (only
+	 *                                           when check_imported() told the administrator so).
 	 * @return array{id: int, number: string}|WP_Error
 	 */
-	public static function create_imported( array $input, int $user_id, string $source_key, string $status, string $received, string $accepted = '', ?DateTimeImmutable $now = null ) {
+	public static function create_imported( array $input, int $user_id, string $source_key, string $status, string $received, string $accepted = '', ?DateTimeImmutable $now = null, bool $add = false ) {
 		global $wpdb;
 
 		$booking = self::validate( $input, true );
@@ -245,13 +247,13 @@ final class SEB_Booking {
 			if ( null !== $exists ) {
 				$saved = self::error( 'already_imported', __( 'This booking was already imported.', 'simple-event-booking' ), 409 );
 			} else {
-				$warning = self::import_warning( $booking, 0, $now );
-				if ( is_wp_error( $warning ) ) {
-					$saved = $warning;
-				} elseif ( '' !== $warning && $warning !== $accepted ) {
-					$saved = self::error( 'warning', $warning, 409 );
+				$checked = self::import_warning( $booking, 0, $add, $now );
+				if ( is_wp_error( $checked ) ) {
+					$saved = $checked;
+				} elseif ( '' !== $checked['warning'] && $checked['warning'] !== $accepted ) {
+					$saved = self::error( 'warning', $checked['warning'], 409 );
 				} else {
-					$saved = self::insert( $booking, $now, $user_id, $changes );
+					$saved = self::insert_with_session( $booking, $now, $user_id, $changes, $checked['added'] );
 				}
 			}
 		} finally {
@@ -263,16 +265,51 @@ final class SEB_Booking {
 	}
 
 	/**
+	 * Saves an imported booking, after adding its session if needed. The lock of the session must be held.
+	 *
+	 * @param array<string, mixed>   $booking Validated booking.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @param int                    $user_id Administrator who imports.
+	 * @param array<string, mixed>   $changes Columns for insert().
+	 * @param bool                   $add     Whether the session must be added first.
+	 * @return array{id: int, number: string}|WP_Error
+	 */
+	private static function insert_with_session( array $booking, ?DateTimeImmutable $now, int $user_id, array $changes, bool $add ) {
+		$override = $add ? SEB_Rules::add_session( $booking['event_id'], $booking['event_date'], $booking['start_time'] ) : 0;
+		if ( $add && 0 === $override ) {
+			return self::error( 'not_saved', __( 'Your booking could not be saved. Please try again.', 'simple-event-booking' ), 500 );
+		}
+
+		$saved = self::insert( $booking, $now, $user_id, $changes );
+		if ( is_wp_error( $saved ) && $override > 0 ) {
+			// Without its booking, the session would only be a surprise in the schedule.
+			SEB_Rules::delete_override( $override );
+		}
+
+		return $saved;
+	}
+
+	/**
 	 * Why an administrator should think twice before importing a booking: a closed day or too few
 	 * seats. The deadline and the booking period only matter for new bookings.
 	 *
 	 * @param array<string, mixed>   $booking  Validated booking.
 	 * @param int                    $reserved Seats that other bookings to be imported will use.
+	 * @param bool                   $add      Whether a session may be added when there is none at that time.
 	 * @param DateTimeImmutable|null $now      Current time.
-	 * @return string|WP_Error Empty if nothing stands in the way; an error if there is no session.
+	 * @return array{warning: string, added: bool, capacity: int}|WP_Error The warning is empty if nothing stands
+	 *         in the way; an error if there is no session (and none can be added).
 	 */
-	private static function import_warning( array $booking, int $reserved, ?DateTimeImmutable $now ) {
+	private static function import_warning( array $booking, int $reserved, bool $add, ?DateTimeImmutable $now ) {
 		$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+		$added   = false;
+		if ( null === $session && SEB_Schedule::is_stopped( $booking['event_id'], $booking['event_date'], $booking['start_time'] ) ) {
+			return self::error( 'stopped', __( 'This session is stopped on this day (on the Closures screen or by an override of the event). Remove the stop to import it.', 'simple-event-booking' ), 409 );
+		}
+		if ( null === $session && $add ) {
+			$session = SEB_Schedule::get_added_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+			$added   = null !== $session;
+		}
 		if ( null === $session ) {
 			return self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
 		}
@@ -281,7 +318,11 @@ final class SEB_Booking {
 		}
 		$session['remaining'] = max( 0, $session['remaining'] - $reserved );
 
-		return self::manual_warning( $session, $booking['counted_people'] );
+		return array(
+			'warning'  => self::manual_warning( $session, $booking['counted_people'] ),
+			'added'    => $added,
+			'capacity' => (int) $session['capacity'],
+		);
 	}
 
 	/**

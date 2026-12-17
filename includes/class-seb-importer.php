@@ -17,6 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * - `checks`: what the old answers mean for a checkbox: 'yes', 'no' or '' (undecided), keyed by form ID,
  *   field key and value_key()
  * - `rest` (bool): whether answers that go nowhere are added to the remarks
+ * - `add` (bool): whether a session is added on the day of a booking whose date and time have none
  */
 final class SEB_Importer {
 
@@ -236,14 +237,16 @@ final class SEB_Importer {
 	 * @param DateTimeImmutable|null           $now      Current time (for tests).
 	 * @return array<int, array<string, mixed>> Entries: `order`, `key`, `input` (for SEB_Booking), `status`,
 	 *         `received`, `moved` (labels of answers moved to the remarks), `undecided` (labels of checkboxes
-	 *         whose answer is unknown), `people` (text), `result` (ready, warning, error, done), `message` and
-	 *         `warning` (the part of the message that SEB_Booking checks again).
+	 *         whose answer is unknown), `people` (text), `result` (ready, warning, error, done), `message`,
+	 *         `warning` (the part of the message that SEB_Booking checks again), `added` (bool: its session is
+	 *         added, with `capacity`) and `missing` (bool: it has no session, and none is added).
 	 */
 	public static function plan( array $orders, array $mapping, array $forms, bool $warnings = false, ?DateTimeImmutable $now = null ): array {
 		$services = self::services( $orders, $forms );
 		$entries  = array();
 		$imported = self::imported_keys();
 		$reserved = array();
+		$add      = ! empty( $mapping['add'] );
 
 		foreach ( $orders as $order ) {
 			foreach ( self::group( $order, $mapping, $services ) as $entry ) {
@@ -258,13 +261,20 @@ final class SEB_Importer {
 				}
 				if ( '' === $entry['message'] ) {
 					$slot    = implode( '|', array( $entry['input']['event'], $entry['input']['date'], $entry['input']['time'] ) );
-					$checked = SEB_Booking::check_imported( $entry['input'], $reserved[ $slot ] ?? 0, $now );
+					$checked = SEB_Booking::check_imported( $entry['input'], $reserved[ $slot ] ?? 0, $now, $add );
 					if ( is_wp_error( $checked ) ) {
 						$entry['message'] = self::error_text( $checked );
+						$entry['missing'] = 'seb_unavailable' === $checked->get_error_code();
+						if ( $entry['missing'] && ! $add ) {
+							/* translators: %s: why the booking cannot be imported. */
+							$entry['message'] = sprintf( __( '%s To import it, choose "Add a session on that day only" above.', 'simple-event-booking' ), $entry['message'] );
+						}
 					} else {
-						$entry['warning'] = $checked['warning'];
-						$entry['message'] = trim( $checked['warning'] . ' ' . implode( ' ', $entry['doubts'] ) );
-						$entry['result']  = '' === $entry['message'] ? 'ready' : 'warning';
+						$entry['added']    = $checked['added'];
+						$entry['capacity'] = $checked['capacity'];
+						$entry['warning']  = $checked['warning'];
+						$entry['message']  = trim( $checked['warning'] . ' ' . implode( ' ', $entry['doubts'] ) );
+						$entry['result']   = '' === $entry['message'] ? 'ready' : 'warning';
 						if ( 'ready' === $entry['result'] || $warnings ) {
 							$reserved[ $slot ] = ( $reserved[ $slot ] ?? 0 ) + $checked['counted'];
 						}
@@ -315,7 +325,7 @@ final class SEB_Importer {
 			'failed' => array(),
 		);
 		foreach ( $batch as $entry ) {
-			$saved = SEB_Booking::create_imported( $entry['input'], $user_id, $entry['key'], $entry['status'], $entry['received'], $entry['warning'], $now );
+			$saved = SEB_Booking::create_imported( $entry['input'], $user_id, $entry['key'], $entry['status'], $entry['received'], $entry['warning'], $now, ! empty( $entry['added'] ) );
 			if ( is_wp_error( $saved ) ) {
 				$result['failed'][] = array(
 					'order'   => $entry['order'],
@@ -368,6 +378,9 @@ final class SEB_Importer {
 					'result'    => 'error',
 					'message'   => null === $app['time'] ? __( 'The start time could not be read.', 'simple-event-booking' ) : '',
 					'warning'   => '',
+					'added'     => false,
+					'capacity'  => 0,
+					'missing'   => false,
 					'doubts'    => array(),
 					'sources'   => array(),
 				);
