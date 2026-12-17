@@ -533,8 +533,8 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * If the bookings cannot be searched, erasing does not report that everything is done: the data
-	 * is retained, with a message, and trying again erases it.
+	 * If the bookings cannot be searched, erasing stops with an error and changes nothing, unlike when
+	 * there are no bookings. Trying again erases them.
 	 */
 	public function test_erase_when_the_search_fails() {
 		$id     = $this->add_booking( '2026-12-01' );
@@ -542,15 +542,10 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		$log    = $this->log_rows( $id );
 		$erase  = static fn() => SEB_Privacy::erase( 'guest@example.com', 1 );
 
-		$this->assertSame(
-			array(
-				'items_removed'  => false,
-				'items_retained' => true,
-				'messages'       => array( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.' ),
-				'done'           => true,
-			),
-			$this->with_failing_query( 'SELECT id FROM `{bookings}`', $erase )
-		);
+		$result = $this->with_failing_query( 'SELECT id FROM `{bookings}`', $erase );
+		$this->assertWPError( $result );
+		$this->assertSame( 'seb_erase_failed', $result->get_error_code() );
+		$this->assertSame( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', $result->get_error_message() );
 		$this->assertSame( $before, SEB_Booking::get( $id ) );
 		$this->assertSame( $log, $this->log_rows( $id ) );
 

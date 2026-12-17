@@ -46,6 +46,28 @@ final class SEB_Privacy {
 	public static function init() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'register_eraser' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_export_error' ) );
+	}
+
+	/**
+	 * Loads the script that shows the reason of export_error() on Tools > Export Personal Data.
+	 * WordPress would show "[object Object]" instead.
+	 *
+	 * @param string $hook_suffix Admin screen.
+	 * @return void
+	 */
+	public static function enqueue_export_error( $hook_suffix ) {
+		if ( 'export-personal-data.php' !== $hook_suffix ) {
+			return;
+		}
+
+		$error = self::export_error();
+		$data  = array(
+			'code'    => $error->get_error_code(),
+			'message' => esc_html( $error->get_error_message() ), // WordPress inserts it as HTML.
+		);
+		wp_enqueue_script( 'seb-privacy-tools', plugins_url( 'admin/js/seb-privacy-tools.js', SEB_PLUGIN_FILE ), array( 'privacy-tools' ), SEB_VERSION, true );
+		wp_add_inline_script( 'seb-privacy-tools', 'window.sebPrivacyExportError = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**
@@ -285,12 +307,16 @@ final class SEB_Privacy {
 	 * anonymizing as the retention period. Emails sent to the address about bookings that now have
 	 * another address lose the address, the message and the error, but those bookings are kept.
 	 *
-	 * Erased bookings no longer match, so every page starts from the first remaining booking. If the
-	 * bookings cannot be looked up, nothing is erased and the data is reported as retained.
+	 * Erased bookings no longer match, so every page starts from the first remaining booking.
+	 *
+	 * If the bookings cannot be looked up, nothing is erased and an error is returned. WordPress marks
+	 * the request as completed after the last eraser even if data is reported as retained; an error
+	 * stops it before that, so the same request can be run again.
 	 *
 	 * @param string $email Email address confirmed by WordPress.
 	 * @param int    $page  Page, from 1 (not used: see above).
-	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
+	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}|WP_Error
+	 *         Error if the bookings could not be looked up.
 	 */
 	public static function erase( $email, $page = 1 ) {
 		global $wpdb;
@@ -309,10 +335,7 @@ final class SEB_Privacy {
 
 		$ids = self::bookings_of( $email, 0 );
 		if ( null === $ids ) {
-			$result['items_retained'] = true;
-			$result['messages'][]     = __( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', 'simple-event-booking' );
-
-			return $result;
+			return new WP_Error( 'seb_erase_failed', __( 'The bookings with this email address could not be looked up, so their personal data may remain. Please try again.', 'simple-event-booking' ) );
 		}
 		foreach ( $ids as $id ) {
 			if ( self::anonymize( $id ) ) {
