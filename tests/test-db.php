@@ -275,13 +275,11 @@ class SEB_DB_Test extends WP_UnitTestCase {
 		// The address is a condition of the update that anonymizes a booking.
 		$erase  = static fn() => SEB_Privacy::erase( self::EMAIL );
 		$result = $this->watch( $erase, array( "1146 (privacy_booking_erase, booking {$id})" ), "UPDATE {$bookings}", self::EMAIL );
-		$this->assertTrue( $result['items_retained'] );
+		$this->assertSame( array( "The personal data of booking {$id} could not be removed. Please try again." ), $result->get_error_messages() );
 
 		// The last step clears the address in the mail log of other bookings.
-		SEB_Mailer::send( $id, 'declined' );
 		$result = $this->watch( $erase, array( '1146 (privacy_mail_log_erase)' ), "UPDATE {$mail_log}", self::EMAIL );
-		$this->assertTrue( $result['items_retained'] );
-		$this->assertSame( array( 'Some sent email records could not be cleared. Please try again.' ), $result['messages'] );
+		$this->assertSame( array( 'Some sent email records could not be cleared. Please try again.' ), $result->get_error_messages() );
 	}
 
 	/**

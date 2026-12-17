@@ -2527,16 +2527,16 @@ msgstr "追記"
 msgid "Event booking emails"
 msgstr "イベント予約のメール"
 
-#: includes/class-seb-privacy.php:336
+#: includes/class-seb-privacy.php:337
 msgid "The bookings with this email address could not be looked up, so their personal data may remain. Please try again."
 msgstr "このメールアドレスの予約を検索できなかったため、個人情報が残っている可能性があります。もう一度実行してください。"
 
 #. translators: %d: booking ID.
-#: includes/class-seb-privacy.php:348
+#: includes/class-seb-privacy.php:345
 msgid "The personal data of booking %d could not be removed. Please try again."
 msgstr "予約（ID %d）の個人情報を消せませんでした。もう一度実行してください。"
 
-#: includes/class-seb-privacy.php:363
+#: includes/class-seb-privacy.php:362
 msgid "Some sent email records could not be cleared. Please try again."
 msgstr "送信履歴の一部を消せませんでした。もう一度実行してください。"
 
