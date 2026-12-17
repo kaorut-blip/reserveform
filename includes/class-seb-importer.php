@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  * - `services`: keyed by service_key(): `event` (int, 0 = do not import) and `people` (source keyed by
  *   category key: '' = nobody, 'quantity', or 'field:' and a field name)
  * - `forms`: keyed by form ID: field name (or EMAIL) keyed by the key of a booking form field
+ * - `checks`: what the old answers mean for a checkbox: 'yes', 'no' or '' (undecided), keyed by form ID,
+ *   field key and value_key()
  * - `rest` (bool): whether answers that go nowhere are added to the remarks
  */
 final class SEB_Importer {
@@ -29,65 +31,229 @@ final class SEB_Importer {
 	const EMAIL = '@email';
 
 	/**
+	 * Most different answers an old field may have to be used for a checkbox.
+	 */
+	const MAX_VALUES = 20;
+
+	/**
 	 * Key of a service of a form, safe for form fields.
 	 *
-	 * @param int    $form    Form ID.
-	 * @param string $service Service name.
+	 * The ID of a service stays the same when it is renamed. Its position does not when services are
+	 * sorted, so for old appointments without an ID the name counts too.
+	 *
+	 * @param int                   $form Form ID.
+	 * @param array<string, string> $app  Appointment with `service`, `field`, `sid` and `index`.
 	 * @return string
 	 */
-	public static function service_key( int $form, string $service ): string {
-		return 's' . substr( md5( $form . '|' . $service ), 0, 16 );
+	public static function service_key( int $form, array $app ): string {
+		$id = array( $form, $app['field'], $app['sid'], $app['index'], $app['service'] );
+		if ( '' !== $app['field'] && '' !== $app['sid'] ) {
+			$id = array( $form, $app['field'], $app['sid'] );
+		}
+
+		return 's' . substr( md5( (string) wp_json_encode( $id ) ), 0, 16 );
 	}
 
 	/**
 	 * Services in the submissions with the number of appointments.
 	 *
 	 * @param array<int, array<string, mixed>> $orders Orders from SEB_AHB_Source::read().
-	 * @return array<string, array{form: int, service: string, count: int}> Keyed by service_key().
+	 * @param array<int, array<string, mixed>> $forms  Forms from SEB_AHB_Source::forms().
+	 * @return array<string, array<string, mixed>> Keyed by service_key(): `form` (int), `service` (latest name),
+	 *         `names` (older names), `label` (name that differs from the others of the form), `count` (int) and
+	 *         `unclear` (bool: it could be one of several services with this name).
 	 */
-	public static function services( array $orders ): array {
+	public static function services( array $orders, array $forms ): array {
 		$services = array();
 		foreach ( $orders as $order ) {
 			foreach ( $order['apps'] as $app ) {
-				$key = self::service_key( $order['form'], $app['service'] );
+				$key = self::service_key( $order['form'], $app );
 				if ( ! isset( $services[ $key ] ) ) {
 					$services[ $key ] = array(
-						'form'    => $order['form'],
-						'service' => $app['service'],
-						'count'   => 0,
+						'form'  => $order['form'],
+						'names' => array(),
+						'count' => 0,
 					);
 				}
 				++$services[ $key ]['count'];
+				$services[ $key ]['app']                      = $app;
+				$services[ $key ]['names'][ $app['service'] ] = true;
 			}
+		}
+
+		// The services behind each name: those of the form as it is now, and those in the submissions.
+		$known = array();
+		foreach ( $forms as $form => $details ) {
+			foreach ( $details['services'] as $app ) {
+				$known[ $form ][ $app['service'] ][ self::identity( $app, $details['services'] ) ] = true;
+			}
+		}
+		$same = array();
+		foreach ( $services as $service ) {
+			$name     = $service['app']['service'];
+			$identity = self::identity( $service['app'], $forms[ $service['form'] ]['services'] ?? array() );
+			if ( '' !== $identity ) {
+				$known[ $service['form'] ][ $name ][ $identity ] = true;
+			}
+			$same[ $service['form'] ][ $name ] = ( $same[ $service['form'] ][ $name ] ?? 0 ) + 1;
+		}
+
+		foreach ( $services as $key => $service ) {
+			$app        = $service['app'];
+			$candidates = array_filter(
+				array_keys( $known[ $service['form'] ][ $app['service'] ] ?? array() ),
+				static fn( $identity ) => '' === $app['field'] || str_starts_with( (string) $identity, $app['field'] . '|' )
+			);
+			unset( $service['names'][ $app['service'] ], $service['app'] );
+
+			$services[ $key ] = array_merge(
+				$service,
+				array(
+					'service' => $app['service'],
+					'names'   => array_map( 'strval', array_keys( $service['names'] ) ),
+					'label'   => $same[ $service['form'] ][ $app['service'] ] > 1 ? self::service_label( $app, $forms[ $service['form'] ]['calendars'] ?? array() ) : $app['service'],
+					'unclear' => '' === self::identity( $app, array() ) && count( $candidates ) > 1,
+				)
+			);
 		}
 
 		return $services;
 	}
 
 	/**
+	 * Tells services with the same name apart.
+	 *
+	 * @param array<string, string>             $app      Appointment.
+	 * @param array<int, array<string, string>> $services Services of the form as it is now.
+	 * @return string Empty if only the name is known.
+	 */
+	private static function identity( array $app, array $services ): string {
+		if ( '' === $app['field'] || ( '' === $app['sid'] && '' === $app['index'] ) ) {
+			return '';
+		}
+		if ( '' === $app['sid'] ) {
+			foreach ( $services as $service ) {
+				if ( '' !== $service['sid'] && array( $service['field'], $service['index'], $service['service'] ) === array( $app['field'], $app['index'], $app['service'] ) ) {
+					return $service['field'] . '|' . $service['sid'];
+				}
+			}
+		}
+
+		return $app['field'] . '|' . ( '' !== $app['sid'] ? $app['sid'] : '#' . $app['index'] );
+	}
+
+	/**
+	 * Name of a service with what tells it apart from others with the same name.
+	 *
+	 * @param array<string, string> $app       Appointment.
+	 * @param array<string, string> $calendars Names of the calendars, keyed by field name.
+	 * @return string
+	 */
+	private static function service_label( array $app, array $calendars ): string {
+		$details = array();
+		if ( '' !== $app['field'] ) {
+			$name = $calendars[ $app['field'] ] ?? '';
+			/* translators: %s: name of a calendar on the form. */
+			$details[] = sprintf( __( 'calendar: %s', 'simple-event-booking' ), trim( $name . ' ' . $app['field'] ) );
+		}
+		if ( '' !== $app['sid'] ) {
+			/* translators: %s: ID. */
+			$details[] = sprintf( __( 'service ID: %s', 'simple-event-booking' ), $app['sid'] );
+		} elseif ( '' !== $app['index'] ) {
+			/* translators: %d: position in the list of services. */
+			$details[] = sprintf( __( 'position %d, no service ID', 'simple-event-booking' ), (int) $app['index'] + 1 );
+		} else {
+			$details[] = __( 'no service ID', 'simple-event-booking' );
+		}
+
+		/* translators: 1: name of a service, 2: details. */
+		return sprintf( __( '%1$s (%2$s)', 'simple-event-booking' ), $app['service'], implode( ', ', $details ) );
+	}
+
+	/**
+	 * Key of an answer, so the answer itself is not put into a form field.
+	 *
+	 * @param string $source Field name (or EMAIL).
+	 * @param string $answer Answer.
+	 * @return string
+	 */
+	public static function value_key( string $source, string $answer ): string {
+		return 'v' . wp_hash( $source . '|' . $answer );
+	}
+
+	/**
+	 * The different answers that go to checkboxes.
+	 *
+	 * @param array<int, array<string, mixed>> $orders  Orders.
+	 * @param array<string, mixed>             $mapping Mapping; `services` and `forms` are used.
+	 * @return array<int, array<string, array<string, string>|null>> Answers keyed by form ID, field key and
+	 *         value_key(); null instead of the answers if there are more than MAX_VALUES.
+	 */
+	public static function check_values( array $orders, array $mapping ): array {
+		$checkboxes = array_filter( SEB_Form_Fields::get_staff_fields(), static fn( $field ) => 'checkbox' === $field['type'] );
+		$values     = array();
+		foreach ( $orders as $order ) {
+			$events = array_map( static fn( $app ) => $mapping['services'][ self::service_key( $order['form'], $app ) ]['event'] ?? 0, $order['apps'] );
+			if ( array() === array_filter( $events ) ) {
+				continue;
+			}
+			foreach ( array_keys( $checkboxes ) as $key ) {
+				$source = (string) ( $mapping['forms'][ $order['form'] ][ $key ] ?? '' );
+				if ( '' === $source || ( isset( $values[ $order['form'] ] ) && array_key_exists( $key, $values[ $order['form'] ] ) && null === $values[ $order['form'] ][ $key ] ) ) {
+					continue;
+				}
+				$answer = self::answer( $order, $source );
+
+				$values[ $order['form'] ][ $key ][ self::value_key( $source, $answer ) ] = $answer;
+				if ( count( $values[ $order['form'] ][ $key ] ) > self::MAX_VALUES ) {
+					$values[ $order['form'] ][ $key ] = null;
+				}
+			}
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Answer of a submission.
+	 *
+	 * @param array<string, mixed> $order  Order.
+	 * @param string               $source Field name or EMAIL.
+	 * @return string
+	 */
+	private static function answer( array $order, string $source ): string {
+		return self::EMAIL === $source ? $order['email'] : ( $order['answers'][ $source ] ?? '' );
+	}
+
+	/**
 	 * What would be imported. Saves nothing.
 	 *
-	 * @param array<int, array<string, mixed>> $orders  Orders from SEB_AHB_Source::read().
-	 * @param array<string, mixed>             $mapping Mapping (see class description).
-	 * @param array<int, array<string, mixed>> $forms   Forms from SEB_AHB_Source::forms().
-	 * @param DateTimeImmutable|null           $now     Current time (for tests).
+	 * @param array<int, array<string, mixed>> $orders   Orders from SEB_AHB_Source::read().
+	 * @param array<string, mixed>             $mapping  Mapping (see class description).
+	 * @param array<int, array<string, mixed>> $forms    Forms from SEB_AHB_Source::forms().
+	 * @param bool                             $warnings Whether entries with a warning are imported too, so
+	 *                                                   their seats are not free for the entries after them.
+	 * @param DateTimeImmutable|null           $now      Current time (for tests).
 	 * @return array<int, array<string, mixed>> Entries: `order`, `key`, `input` (for SEB_Booking), `status`,
-	 *         `received`, `moved` (labels of answers moved to the remarks), `people` (text), `result`
-	 *         (ready, warning, error, done) and `message`.
+	 *         `received`, `moved` (labels of answers moved to the remarks), `undecided` (labels of checkboxes
+	 *         whose answer is unknown), `people` (text), `result` (ready, warning, error, done), `message` and
+	 *         `warning` (the part of the message that SEB_Booking checks again).
 	 */
-	public static function plan( array $orders, array $mapping, array $forms, ?DateTimeImmutable $now = null ): array {
+	public static function plan( array $orders, array $mapping, array $forms, bool $warnings = false, ?DateTimeImmutable $now = null ): array {
+		$services = self::services( $orders, $forms );
 		$entries  = array();
 		$imported = self::imported_keys();
 		$reserved = array();
 
 		foreach ( $orders as $order ) {
-			foreach ( self::group( $order, $mapping ) as $entry ) {
-				$entry = self::add_answers( $entry, $order, $mapping, $forms[ $order['form'] ]['fields'] ?? array() );
+			foreach ( self::group( $order, $mapping, $services ) as $entry ) {
+				$entry = self::add_answers( $entry, $order, $mapping );
 				if ( isset( $imported[ $entry['key'] ] ) ) {
-					$entry['result']  = 'done';
-					$entry['message'] = '';
-					$entry['moved']   = array();
-					$entries[]        = $entry;
+					$entry['result']    = 'done';
+					$entry['message']   = '';
+					$entry['moved']     = array();
+					$entry['undecided'] = array();
+					$entries[]          = $entry;
 					continue;
 				}
 				if ( '' === $entry['message'] ) {
@@ -96,9 +262,10 @@ final class SEB_Importer {
 					if ( is_wp_error( $checked ) ) {
 						$entry['message'] = self::error_text( $checked );
 					} else {
-						$entry['result']  = '' === $checked['warning'] ? 'ready' : 'warning';
-						$entry['message'] = $checked['warning'];
-						if ( 'ready' === $entry['result'] ) {
+						$entry['warning'] = $checked['warning'];
+						$entry['message'] = trim( $checked['warning'] . ' ' . implode( ' ', $entry['doubts'] ) );
+						$entry['result']  = '' === $entry['message'] ? 'ready' : 'warning';
+						if ( 'ready' === $entry['result'] || $warnings ) {
 							$reserved[ $slot ] = ( $reserved[ $slot ] ?? 0 ) + $checked['counted'];
 						}
 					}
@@ -111,45 +278,71 @@ final class SEB_Importer {
 	}
 
 	/**
-	 * Saves the entries that are ready.
+	 * The entries of the next run, in the order they are saved.
 	 *
 	 * @param array<int, array<string, mixed>> $entries  Entries from plan().
-	 * @param int                              $user_id  Administrator who imports.
-	 * @param bool                             $warnings Whether entries with a warning are saved too.
-	 * @param DateTimeImmutable|null           $now      Current time (for tests).
-	 * @return array{saved: int, failed: int} Entries that were left because of the limit are in neither.
+	 * @param bool                             $warnings The same as for plan().
+	 * @return array<int, array<string, mixed>> At most LIMIT entries.
 	 */
-	public static function run( array $entries, int $user_id, bool $warnings, ?DateTimeImmutable $now = null ): array {
-		$counts = array(
+	public static function batch( array $entries, bool $warnings ): array {
+		$results = $warnings ? array( 'ready', 'warning' ) : array( 'ready' );
+
+		return array_slice( array_values( array_filter( $entries, static fn( $entry ) => in_array( $entry['result'], $results, true ) ) ), 0, self::LIMIT );
+	}
+
+	/**
+	 * Text that changes when anything in a batch changes. The entries cannot be read from it.
+	 *
+	 * @param array<int, array<string, mixed>> $batch Entries from batch().
+	 * @return string
+	 */
+	public static function digest( array $batch ): string {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Only hashed. Unlike JSON, it never fails because of broken characters.
+		return hash_hmac( 'sha256', serialize( $batch ), wp_salt( 'nonce' ) );
+	}
+
+	/**
+	 * Saves a batch.
+	 *
+	 * @param array<int, array<string, mixed>> $batch   Entries from batch() that the administrator has seen.
+	 * @param int                              $user_id Administrator who imports.
+	 * @param DateTimeImmutable|null           $now     Current time (for tests).
+	 * @return array{saved: int, failed: array<int, array{order: int, message: string}>}
+	 */
+	public static function run( array $batch, int $user_id, ?DateTimeImmutable $now = null ): array {
+		$result = array(
 			'saved'  => 0,
-			'failed' => 0,
+			'failed' => array(),
 		);
-		foreach ( $entries as $entry ) {
-			if ( 'ready' !== $entry['result'] && ! ( $warnings && 'warning' === $entry['result'] ) ) {
-				continue;
+		foreach ( $batch as $entry ) {
+			$saved = SEB_Booking::create_imported( $entry['input'], $user_id, $entry['key'], $entry['status'], $entry['received'], $entry['warning'], $now );
+			if ( is_wp_error( $saved ) ) {
+				$result['failed'][] = array(
+					'order'   => $entry['order'],
+					'message' => 'seb_not_saved' === $saved->get_error_code() ? __( 'Error while writing to the database. Nothing of this booking was saved, so it can be imported again.', 'simple-event-booking' ) : self::error_text( $saved ),
+				);
+			} else {
+				++$result['saved'];
 			}
-			if ( array_sum( $counts ) >= self::LIMIT ) {
-				break;
-			}
-			$saved = SEB_Booking::create_imported( $entry['input'], $user_id, $entry['key'], $entry['status'], $entry['received'], $warnings, $now );
-			++$counts[ is_wp_error( $saved ) ? 'failed' : 'saved' ];
 		}
 
-		return $counts;
+		return $result;
 	}
 
 	/**
 	 * Appointments of one submission as bookings: one for each event, date and time.
 	 *
-	 * @param array<string, mixed> $order   Order.
-	 * @param array<string, mixed> $mapping Mapping.
+	 * @param array<string, mixed>                $order    Order.
+	 * @param array<string, mixed>                $mapping  Mapping.
+	 * @param array<string, array<string, mixed>> $services Services from services().
 	 * @return array<int, array<string, mixed>> Entries with an error, or with an empty message.
 	 */
-	private static function group( array $order, array $mapping ): array {
+	private static function group( array $order, array $mapping, array $services ): array {
 		$groups = array();
 		foreach ( $order['apps'] as $app ) {
-			$service = $mapping['services'][ self::service_key( $order['form'], $app['service'] ) ] ?? array();
-			$event   = (int) ( $service['event'] ?? 0 );
+			$service_key = self::service_key( $order['form'], $app );
+			$service     = $mapping['services'][ $service_key ] ?? array();
+			$event       = (int) ( $service['event'] ?? 0 );
 			if ( 0 === $event ) {
 				continue;
 			}
@@ -157,23 +350,31 @@ final class SEB_Importer {
 			$key = sprintf( 'ahb:%d:%s:%s:%d', $order['id'], $app['date'], $app['time'] ?? '?', $event );
 			if ( ! isset( $groups[ $key ] ) ) {
 				$groups[ $key ] = array(
-					'order'    => $order['id'],
-					'key'      => $key,
-					'input'    => array(
+					'order'     => $order['id'],
+					'key'       => $key,
+					'input'     => array(
 						'event'      => $event,
 						'date'       => $app['date'],
 						'time'       => (string) $app['time'],
 						'quantities' => array(),
 						'fields'     => array(),
+						'unanswered' => array(),
 					),
-					'status'   => 'approved',
-					'received' => $order['received'],
-					'moved'    => array(),
-					'people'   => '',
-					'result'   => 'error',
-					'message'  => null === $app['time'] ? __( 'The start time could not be read.', 'simple-event-booking' ) : '',
-					'sources'  => array(),
+					'status'    => 'approved',
+					'received'  => $order['received'],
+					'moved'     => array(),
+					'undecided' => array(),
+					'people'    => '',
+					'result'    => 'error',
+					'message'   => null === $app['time'] ? __( 'The start time could not be read.', 'simple-event-booking' ) : '',
+					'warning'   => '',
+					'doubts'    => array(),
+					'sources'   => array(),
 				);
+			}
+			if ( ! empty( $services[ $service_key ]['unclear'] ) ) {
+				/* translators: %s: name of a service. */
+				$groups[ $key ]['doubts']['service'] = sprintf( __( 'Several services are called "%s", and the submission does not tell which one it is. Check the event.', 'simple-event-booking' ), $app['service'] );
 			}
 			if ( 'pending' === $app['status'] ) {
 				$groups[ $key ]['status'] = 'pending';
@@ -247,29 +448,49 @@ final class SEB_Importer {
 	 * Adds the answers for the booking form fields.
 	 *
 	 * An answer the field does not accept (such as a telephone number with a name) is moved to the
-	 * remarks, so it is not lost. Only the name must be right.
+	 * remarks, so it is not lost. Only the name must be right. What an answer means for a checkbox is
+	 * never guessed: the administrator decides, and until then it goes to the remarks too.
 	 *
-	 * @param array<string, mixed>  $entry   Entry.
-	 * @param array<string, mixed>  $order   Order.
-	 * @param array<string, mixed>  $mapping Mapping.
-	 * @param array<string, string> $labels  Labels of the fields of the old form, keyed by field name.
+	 * @param array<string, mixed> $entry   Entry.
+	 * @param array<string, mixed> $order   Order.
+	 * @param array<string, mixed> $mapping Mapping.
 	 * @return array<string, mixed>
 	 */
-	private static function add_answers( array $entry, array $order, array $mapping, array $labels ): array {
+	private static function add_answers( array $entry, array $order, array $mapping ): array {
 		$fields  = SEB_Form_Fields::get_staff_fields();
 		$sources = (array) ( $mapping['forms'][ $order['form'] ] ?? array() );
 		$answers = array();
 		$used    = array();
+		$open    = array();
 		foreach ( $fields as $key => $field ) {
 			$source = (string) ( $sources[ $key ] ?? '' );
+			$answer = '' !== $source ? self::answer( $order, $source ) : '';
 			if ( '' !== $source ) {
-				$answers[ $key ] = self::EMAIL === $source ? $order['email'] : ( $order['answers'][ $source ] ?? '' );
 				$used[ $source ] = true;
 			}
+			if ( 'checkbox' !== $field['type'] ) {
+				$answers[ $key ] = $answer;
+				continue;
+			}
+
+			$meaning         = '' !== $source ? (string) ( $mapping['checks'][ $order['form'] ][ $key ][ self::value_key( $source, $answer ) ] ?? '' ) : '';
+			$answers[ $key ] = 'yes' === $meaning ? '1' : '';
+			if ( ! in_array( $meaning, array( 'yes', 'no' ), true ) ) {
+				$entry['input']['unanswered'][] = $key;
+				if ( '' !== $answer ) {
+					/* translators: 1: name of a form field, 2: answer. */
+					$open[]               = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $field['label'], $answer );
+					$entry['undecided'][] = $field['label'];
+				}
+			}
+		}
+		if ( array() !== $open && ! isset( $fields['note'] ) ) {
+			/* translators: %s: names of form fields. */
+			$entry['doubts']['answers'] = sprintf( __( 'These answers will be lost, because it is not decided whether they mean "Yes" or "No" and the remarks field is hidden: %s', 'simple-event-booking' ), implode( ', ', $entry['undecided'] ) );
 		}
 
 		if ( isset( $fields['note'] ) ) {
-			$notes = array_filter( array( $answers['note'] ?? '' ), 'strlen' );
+			$notes = array_merge( array_filter( array( $answers['note'] ?? '' ), 'strlen' ), $open );
 			foreach ( SEB_Form_Fields::validate( $answers, $fields )['errors'] as $key => $error ) {
 				if ( in_array( $key, array( 'name', 'note' ), true ) ) {
 					continue;
@@ -289,7 +510,7 @@ final class SEB_Importer {
 						continue;
 					}
 					/* translators: 1: name of a form field, 2: answer. */
-					$notes[] = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $labels[ $name ] ?? $name, $answer );
+					$notes[] = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $order['labels'][ $name ] ?? $name, $answer );
 				}
 			}
 			$answers['note'] = implode( "\n", $notes );

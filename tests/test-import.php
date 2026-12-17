@@ -179,15 +179,36 @@ class SEB_Import_Test extends WP_UnitTestCase {
 	private function app( array $changes = array() ): array {
 		return array_merge(
 			array(
-				'id'        => 1,
-				'cancelled' => '',
-				'service'   => 'Winery tour',
-				'date'      => '2027-01-20',
-				'slot'      => '11:00/12:00',
-				'quant'     => 2,
+				'id'           => 1,
+				'cancelled'    => '',
+				'serviceindex' => 0,
+				'service'      => 'Winery tour',
+				'date'         => '2027-01-20',
+				'slot'         => '11:00/12:00',
+				'field'        => 'fieldname1',
+				'quant'        => 2,
+				'sid'          => crc32( $changes['service'] ?? 'Winery tour' ),
 			),
 			$changes
 		);
+	}
+
+	/**
+	 * Key of a service in the mapping.
+	 *
+	 * @param string                $service Name.
+	 * @param array<string, string> $changes Values to change.
+	 * @return string
+	 */
+	private function key( string $service = 'Winery tour', array $changes = array() ): string {
+		$app = array(
+			'service' => $service,
+			'field'   => 'fieldname1',
+			'sid'     => (string) crc32( $service ),
+			'index'   => '0',
+		);
+
+		return SEB_Importer::service_key( 1, array_merge( $app, $changes ) );
 	}
 
 	/**
@@ -232,7 +253,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		return array_merge(
 			array(
 				'services' => array(
-					SEB_Importer::service_key( 1, 'Winery tour' ) => array(
+					$this->key() => array(
 						'event'  => $this->event_id,
 						'people' => array(
 							'adult' => 'quantity',
@@ -256,21 +277,34 @@ class SEB_Import_Test extends WP_UnitTestCase {
 	/**
 	 * Plans the import of everything in the other plugin.
 	 *
-	 * @param array<string, mixed> $mapping Values of the mapping to change.
+	 * @param array<string, mixed> $mapping  Values of the mapping to change.
+	 * @param bool                 $warnings Whether bookings with a warning are imported too.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function plan( array $mapping = array() ): array {
-		return SEB_Importer::plan( SEB_AHB_Source::read( '2027-01-05' )['orders'], $this->mapping( $mapping ), SEB_AHB_Source::forms(), $this->now() );
+	private function plan( array $mapping = array(), bool $warnings = false ): array {
+		return SEB_Importer::plan( SEB_AHB_Source::read( '2027-01-05' )['orders'], $this->mapping( $mapping ), SEB_AHB_Source::forms(), $warnings, $this->now() );
 	}
 
 	/**
 	 * Imports everything.
 	 *
-	 * @param bool $warnings Whether bookings with a warning are imported too.
-	 * @return array{saved: int, failed: int}
+	 * @param bool                 $warnings Whether bookings with a warning are imported too.
+	 * @param array<string, mixed> $mapping  Values of the mapping to change.
+	 * @return array{saved: int, failed: array<int, array<string, mixed>>}
 	 */
-	private function import( bool $warnings = false ): array {
-		return SEB_Importer::run( $this->plan(), get_current_user_id(), $warnings, $this->now() );
+	private function import( bool $warnings = false, array $mapping = array() ): array {
+		return $this->save_batch( $this->plan( $mapping, $warnings ), $warnings );
+	}
+
+	/**
+	 * Saves the next batch of a plan.
+	 *
+	 * @param array<int, array<string, mixed>> $entries  Plan.
+	 * @param bool                             $warnings Whether bookings with a warning are imported too.
+	 * @return array{saved: int, failed: array<int, array<string, mixed>>}
+	 */
+	private function save_batch( array $entries, bool $warnings = false ): array {
+		return SEB_Importer::run( SEB_Importer::batch( $entries, $warnings ), get_current_user_id(), $this->now() );
 	}
 
 	/**
@@ -354,7 +388,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->assertSame(
 			array(
 				'saved'  => 1,
-				'failed' => 0,
+				'failed' => array(),
 			),
 			$this->import()
 		);
@@ -407,13 +441,9 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->import();
 
 		$this->assertSame( array( 'done' ), array_column( $this->plan(), 'result' ) );
-		$this->assertSame(
-			array(
-				'saved'  => 0,
-				'failed' => 1,
-			),
-			SEB_Importer::run( $old, get_current_user_id(), true, $this->now() )
-		);
+		$result = $this->save_batch( $old );
+		$this->assertSame( 0, $result['saved'] );
+		$this->assertSame( array( 'This booking was already imported.' ), array_column( $result['failed'], 'message' ) );
 
 		$this->submit( array( $this->app( array( 'date' => '2027-01-21' ) ) ) );
 		$this->assertSame( 1, $this->import()['saved'] );
@@ -462,8 +492,8 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$entries = $this->plan(
 			array(
 				'services' => array(
-					SEB_Importer::service_key( 1, 'Adult ticket' ) => $adult,
-					SEB_Importer::service_key( 1, 'Child ticket' ) => $child,
+					$this->key( 'Adult ticket' ) => $adult,
+					$this->key( 'Child ticket' ) => $child,
 				),
 			)
 		);
@@ -588,13 +618,10 @@ class SEB_Import_Test extends WP_UnitTestCase {
 			$this->now()
 		);
 
-		$this->assertSame(
-			array(
-				'saved'  => 0,
-				'failed' => 1,
-			),
-			SEB_Importer::run( $old, get_current_user_id(), false, $this->now() )
-		);
+		// Accepting warnings in general does not accept one that was not in the list.
+		$result = $this->save_batch( $old, true );
+		$this->assertSame( 0, $result['saved'] );
+		$this->assertStringContainsString( 'Only 7 seats are left', $result['failed'][0]['message'] );
 	}
 
 	/**
@@ -680,7 +707,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 	 */
 	public function test_screen() {
 		$this->submit( array( $this->app() ), array( 'fieldname4' => '1' ) );
-		$service = SEB_Importer::service_key( 1, 'Winery tour' );
+		$service = $this->key();
 		$show    = fn( array $post ) => get_echo( array( 'SEB_Import_Page', 'render_step' ), array( $post, $this->now() ) );
 
 		$html = $show( array() );
@@ -713,7 +740,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Adult: 2 / Child: 1', $html );
 		$this->assertSame( array(), $this->bookings(), 'Checking saves nothing.' );
 
-		$html = $show( array( 'seb_step' => 'import' ) + $post );
+		$html = $show( $this->press_import( $html ) );
 		$this->assertStringContainsString( 'Imported 1 booking.', $html );
 		$this->assertStringContainsString( 'Already imported: 1 booking<', $html );
 		$this->assertCount( 1, $this->bookings() );
@@ -725,7 +752,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 	public function test_unknown_choices_are_ignored() {
 		$this->submit( array( $this->app() ) );
 		$orders   = SEB_AHB_Source::read( '2027-01-05' )['orders'];
-		$services = SEB_Importer::services( $orders );
+		$services = SEB_Importer::services( $orders, SEB_AHB_Source::forms() );
 		$service  = (string) array_key_first( $services );
 
 		$mapping = SEB_Import_Page::read_mapping(
@@ -748,5 +775,578 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$this->assertSame( '', $mapping['services'][ $service ]['people']['adult'] );
 		$this->assertSame( '', $mapping['forms'][1]['name'] );
 		$this->assertSame( '', $mapping['forms'][1]['phone'] );
+	}
+
+	/**
+	 * Changes the form of the other plugin.
+	 *
+	 * @param array<int, array<string, mixed>> $fields Fields.
+	 */
+	private function change_form( array $fields ) {
+		global $wpdb;
+
+		$wpdb->update( $wpdb->prefix . 'cpappbk_forms', array( 'form_structure' => wp_json_encode( array( $fields, array() ) ) ), array( 'id' => 1 ) );
+	}
+
+	/**
+	 * A calendar of the other plugin with services called "Tour".
+	 *
+	 * @param string $name Field name.
+	 * @param int[]  $ids  IDs of the services.
+	 * @return array<string, mixed>
+	 */
+	private function calendar( string $name, array $ids ): array {
+		return array(
+			'name'     => $name,
+			'ftype'    => 'fapp',
+			'title'    => 'Calendar',
+			'services' => array_map(
+				static fn( $id ) => array(
+					'name' => 'Tour',
+					'idx'  => $id,
+				),
+				$ids
+			),
+		);
+	}
+
+	/**
+	 * A second event like the first one.
+	 *
+	 * @return int ID.
+	 */
+	private function second_event(): int {
+		global $wpdb;
+
+		$id = self::factory()->post->create(
+			array(
+				'post_type'  => SEB_Event_Type::POST_TYPE,
+				'post_title' => 'Vineyard walk',
+			)
+		);
+		SEB_Event_Type::save_settings( $id, SEB_Event_Type::get_settings( $this->event_id ) );
+		$wpdb->insert(
+			SEB_Install::table_name( 'rules' ),
+			array(
+				'event_id'    => $id,
+				'weekdays'    => '1,2,3,4,5,6,7,8',
+				'start_times' => '["11:00"]',
+			)
+		);
+
+		return $id;
+	}
+
+	/**
+	 * Mapping of a service to an event, adults from the quantity.
+	 *
+	 * @param int $event Event.
+	 * @return array<string, mixed>
+	 */
+	private function to_event( int $event ): array {
+		return array(
+			'event'  => $event,
+			'people' => array( 'adult' => 'quantity' ),
+		);
+	}
+
+	/**
+	 * Adds a checkbox to the booking form.
+	 *
+	 * @param bool $note Whether the remarks field is shown.
+	 */
+	private function add_checkbox( bool $note = true ) {
+		$fields = array_values( SEB_Form_Fields::get_fields() );
+		foreach ( $fields as $i => $field ) {
+			if ( 'note' === $field['key'] ) {
+				$fields[ $i ]['visible'] = $note;
+			}
+		}
+		$fields[] = array(
+			'key'      => 'custom_bus',
+			'type'     => 'checkbox',
+			'label'    => 'Bus',
+			'visible'  => true,
+			'required' => false,
+			'options'  => array(),
+		);
+		SEB_Form_Fields::save( $fields );
+	}
+
+	/**
+	 * What the screen shows for a step.
+	 *
+	 * @param array<string, mixed> $post Form data.
+	 * @return string HTML.
+	 */
+	private function show( array $post ): string {
+		return get_echo( array( 'SEB_Import_Page', 'render_step' ), array( $post, $this->now() ) );
+	}
+
+	/**
+	 * Form data of the check step for the usual mapping.
+	 *
+	 * @param array<string, mixed> $changes Values to change.
+	 * @return array<string, mixed>
+	 */
+	private function check_post( array $changes = array() ): array {
+		return array_merge(
+			array(
+				'seb_step'   => 'check',
+				'seb_event'  => array( $this->key() => (string) $this->event_id ),
+				'seb_people' => array(
+					$this->key() => array(
+						'adult' => 'quantity',
+						'child' => '',
+					),
+				),
+				'seb_field'  => array( 1 => array( 'name' => 'fieldname2' ) ),
+			),
+			$changes
+		);
+	}
+
+	/**
+	 * What the "Import" button of a shown list sends.
+	 *
+	 * @param string $html Screen.
+	 * @return array<string, mixed>
+	 */
+	private function press_import( string $html ): array {
+		$form = '';
+		foreach ( explode( '<form', $html ) as $part ) {
+			if ( str_contains( $part, 'name="seb_step" value="import"' ) ) {
+				$form = explode( '</form>', $part )[0];
+			}
+		}
+		$this->assertNotSame( '', $form, 'There is something to import.' );
+
+		preg_match_all( '/<input type="hidden" name="([^"]+)" value="([^"]*)">/', $form, $inputs, PREG_SET_ORDER );
+		$query = array();
+		foreach ( $inputs as $input ) {
+			$query[] = rawurlencode( html_entity_decode( $input[1] ) ) . '=' . rawurlencode( html_entity_decode( $input[2] ) );
+		}
+		parse_str( implode( '&', $query ), $post );
+
+		return $post;
+	}
+
+	/**
+	 * Submission numbers in the list of bookings to import now.
+	 *
+	 * @param string $html Screen.
+	 * @return int[]
+	 */
+	private function listed( string $html ): array {
+		$list = explode( 'Bookings that are not imported now', explode( 'Bookings to import now', $html )[1] )[0];
+		preg_match_all( '/<td>#(\d+)<\/td>/', $list, $numbers );
+
+		return array_map( 'intval', $numbers[1] );
+	}
+
+	/**
+	 * Services with the same name on one form go to different events.
+	 */
+	public function test_services_with_the_same_name() {
+		$second = $this->second_event();
+		$this->change_form( array( $this->calendar( 'fieldname1', array( 1, 2 ) ), $this->calendar( 'fieldname9', array( 1 ) ) ) );
+		foreach ( array( array( 'fieldname1', 1 ), array( 'fieldname1', 2 ), array( 'fieldname9', 1 ) ) as list( $field, $sid ) ) {
+			$this->submit(
+				array(
+					$this->app(
+						array(
+							'service' => 'Tour',
+							'field'   => $field,
+							'sid'     => $sid,
+						)
+					),
+				)
+			);
+		}
+
+		$services = SEB_Importer::services( SEB_AHB_Source::read( '2027-01-05' )['orders'], SEB_AHB_Source::forms() );
+		$this->assertSame(
+			array(
+				'Tour (calendar: Calendar fieldname1, service ID: 1)',
+				'Tour (calendar: Calendar fieldname1, service ID: 2)',
+				'Tour (calendar: Calendar fieldname9, service ID: 1)',
+			),
+			array_column( $services, 'label' )
+		);
+		$this->assertSame( array( false, false, false ), array_column( $services, 'unclear' ) );
+
+		$keys    = array_keys( $services );
+		$mapping = array(
+			'services' => array(
+				$keys[0] => $this->to_event( $this->event_id ),
+				$keys[1] => $this->to_event( $second ),
+			),
+		);
+		$this->import( false, $mapping );
+		$this->assertSame( array( (string) $this->event_id, (string) $second ), array_column( $this->bookings(), 'event_id' ) );
+		$this->assertSame( 0, $this->import( false, $mapping )['saved'], 'Importing again saves nothing.' );
+	}
+
+	/**
+	 * A renamed service is one service. A position is only used together with the name, because it
+	 * changes when the services are sorted.
+	 */
+	public function test_renamed_and_old_services() {
+		$this->submit( array( $this->app( array( 'sid' => 7 ) ) ) );
+		$this->submit(
+			array(
+				$this->app(
+					array(
+						'sid'     => 7,
+						'service' => 'Cellar tour',
+					)
+				),
+			)
+		);
+		$old = $this->app( array( 'service' => 'Old tour' ) );
+		unset( $old['sid'] );
+		$this->submit( array( $old ) );
+		$this->submit( array( array_merge( $old, array( 'service' => 'Old lunch' ) ) ) );
+
+		$services = array_values( SEB_Importer::services( SEB_AHB_Source::read( '2027-01-05' )['orders'], SEB_AHB_Source::forms() ) );
+
+		$this->assertSame( array( 'Cellar tour', 'Old tour', 'Old lunch' ), array_column( $services, 'label' ) );
+		$this->assertSame( array( 2, 1, 1 ), array_column( $services, 'count' ) );
+		$this->assertSame( array( 'Winery tour' ), $services[0]['names'] );
+		$this->assertSame( array( false, false, false ), array_column( $services, 'unclear' ) );
+	}
+
+	/**
+	 * If only the name is left and several services have it, the administrator must check.
+	 */
+	public function test_service_that_cannot_be_told_apart() {
+		$this->change_form( array( $this->calendar( 'fieldname1', array( 1, 2 ) ) ) );
+		$app = $this->app( array( 'service' => 'Tour' ) );
+		unset( $app['sid'], $app['serviceindex'], $app['field'] );
+		$this->submit( array( $app ) );
+		$key = $this->key(
+			'Tour',
+			array(
+				'field' => '',
+				'sid'   => '',
+				'index' => '',
+			)
+		);
+
+		$html = $this->show( array() );
+		$this->assertStringContainsString( 'Several services have this name', $html );
+		$this->assertDoesNotMatchRegularExpression( '/value="' . $this->event_id . '"\s+selected/', $html, 'No event is suggested.' );
+
+		$mapping = array( 'services' => array( $key => $this->to_event( $this->event_id ) ) );
+		$entry   = $this->plan( $mapping )[0];
+		$this->assertSame( 'warning', $entry['result'] );
+		$this->assertStringContainsString( 'Several services are called "Tour"', $entry['message'] );
+		$this->assertSame( 1, $this->import( true, $mapping )['saved'] );
+
+		// With one service of that name there is nothing to mix up.
+		$this->change_form( array( $this->calendar( 'fieldname1', array( 1 ) ) ) );
+		$services = SEB_Importer::services( SEB_AHB_Source::read( '2027-01-05' )['orders'], SEB_AHB_Source::forms() );
+		$this->assertFalse( $services[ $key ]['unclear'] );
+	}
+
+	/**
+	 * All bookings of the next run are listed, also with many errors, and exactly those are saved.
+	 */
+	public function test_list_and_saved_bookings_are_the_same() {
+		SEB_Event_Type::save_settings( $this->event_id, array( 'capacity' => 999 ) + SEB_Event_Type::get_settings( $this->event_id ) );
+		for ( $i = 0; $i < 201; $i++ ) {
+			$this->submit( array( $this->app( array( 'slot' => '15:00/16:00' ) ) ) );
+		}
+		$good = array();
+		for ( $i = 0; $i < 201; $i++ ) {
+			$good[] = $this->submit( array( $this->app( array( 'quant' => 1 ) ) ) );
+		}
+
+		$html = $this->show( $this->check_post() );
+		$this->assertSame( array_slice( $good, 0, 200 ), $this->listed( $html ) );
+		$this->assertStringContainsString( 'Showing 200 of 202 bookings', $html );
+		$this->assertSame( array(), $this->bookings(), 'Checking saves nothing.' );
+
+		$html  = $this->show( $this->press_import( $html ) );
+		$saved = array_map( static fn( $booking ) => (int) explode( ':', $booking['source_key'] )[1], $this->bookings() );
+		$this->assertSame( array_slice( $good, 0, 200 ), $saved, 'In the order of the list.' );
+		$this->assertStringContainsString( 'Imported 200 bookings.', $html );
+		$this->assertSame( array( $good[200] ), $this->listed( $html ), 'The next list has the rest, also with 200 imported ones.' );
+
+		$this->show( $this->press_import( $html ) );
+		$this->assertCount( 201, $this->bookings() );
+	}
+
+	/**
+	 * Nothing is saved if the bookings changed after the list was shown, or if the button was pressed twice.
+	 */
+	public function test_changed_bookings_must_be_checked_again() {
+		global $wpdb;
+
+		$id   = $this->submit( array( $this->app() ) );
+		$post = $this->press_import( $this->show( $this->check_post() ) );
+		$data = array(
+			'apps'       => array( $this->app( array( 'quant' => 3 ) ) ),
+			'fieldname2' => 'Hanako Test',
+		);
+		$wpdb->update(
+			$wpdb->prefix . 'cpappbk_messages',
+			array( 'posted_data' => serialize( $data ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Format of the other plugin.
+			array( 'id' => $id )
+		);
+
+		$html = $this->show( $post );
+		$this->assertStringContainsString( 'Nothing was imported now', $html );
+		$this->assertStringContainsString( 'Hanako Test', $html );
+		$this->assertSame( array(), $this->bookings() );
+
+		// Another mapping gives another list too.
+		$post = $this->press_import( $html );
+
+		$post['seb_people'][ $this->key() ]['child'] = 'quantity';
+		$this->assertStringContainsString( 'Nothing was imported now', $this->show( $post ) );
+
+		$post = $this->press_import( $html );
+		$this->assertStringContainsString( 'Imported 1 booking.', $this->show( $post ) );
+		$this->assertStringContainsString( 'Nothing was imported now', $this->show( $post ) );
+		$this->assertSame( array( 'Hanako Test' ), array_column( $this->bookings(), 'name' ) );
+	}
+
+	/**
+	 * The list shows bookings that need checking before they are imported, and counts their seats.
+	 */
+	public function test_warnings_are_listed_before_the_import() {
+		$first  = $this->submit( array( $this->app( array( 'quant' => 7 ) ) ) );
+		$second = $this->submit( array( $this->app( array( 'quant' => 2 ) ) ) );
+		$third  = $this->submit( array( $this->app( array( 'quant' => 1 ) ) ) );
+
+		$html = $this->show( $this->check_post() );
+		$this->assertSame( array( $first, $third ), $this->listed( $html ) );
+
+		$html = $this->show( $this->check_post( array( 'seb_warnings' => '1' ) ) );
+		$this->assertSame( array( $first, $second, $third ), $this->listed( $html ) );
+		$this->assertStringContainsString( 'Only 0 seats are left', $html, 'The second booking took the last seat.' );
+
+		$this->assertStringContainsString( 'Imported 3 bookings.', $this->show( $this->press_import( $html ) ) );
+	}
+
+	/**
+	 * Personal data is shown, but not put into the form.
+	 */
+	public function test_form_has_no_personal_data() {
+		$this->add_checkbox();
+		$this->submit( array( $this->app() ), array( 'fieldname5' => 'Eggs and milk' ) );
+		$fields = array(
+			'name'       => 'fieldname2',
+			'phone'      => 'fieldname3',
+			'custom_bus' => 'fieldname5',
+		);
+		$html   = $this->show( $this->check_post( array( 'seb_field' => array( 1 => $fields ) ) ) );
+
+		$this->assertStringContainsString( 'Taro Test', $html );
+		$this->assertStringContainsString( '090-0000-0000', $html );
+		preg_match_all( '/<(?:input|option)[^>]*>/', $html, $inputs );
+		foreach ( array( 'Taro', '090-', 'taro@', 'Eggs' ) as $text ) {
+			$this->assertStringNotContainsString( $text, implode( '', $inputs[0] ) );
+		}
+	}
+
+	/**
+	 * A database error shows the submission, and leaves no personal data in the log.
+	 */
+	public function test_database_error() {
+		global $wpdb;
+
+		$this->submit( array( $this->app() ) );
+		$failing = $this->submit( array( $this->app( array( 'date' => '2027-01-21' ) ) ), array( 'fieldname5' => 'Eggs and milk' ) );
+		$html    = $this->show( $this->check_post() );
+		$log     = wp_tempnam( 'seb-import-log' );
+		$failed  = 0;
+		$break   = static function ( $query ) use ( $failing, &$failed ) {
+			if ( ! str_starts_with( $query, 'INSERT INTO' ) || ! str_contains( $query, "ahb:{$failing}:" ) ) {
+				return $query;
+			}
+			++$failed;
+			return str_replace( '`booking_number`', '`no_such_column`', $query );
+		};
+
+		// phpcs:disable WordPress.PHP.IniSet -- Catches the error log of this test.
+		$old_log      = ini_set( 'error_log', $log );
+		$old_suppress = $wpdb->suppress_errors( false );
+		$old_show     = $wpdb->hide_errors();
+		add_filter( 'query', $break );
+		try {
+			$html  = $this->show( $this->press_import( $html ) );
+			$after = $wpdb->suppress_errors;
+		} finally {
+			remove_filter( 'query', $break );
+			$wpdb->suppress_errors( $old_suppress );
+			$wpdb->show_errors( $old_show );
+			ini_set( 'error_log', (string) $old_log );
+		}
+		// phpcs:enable WordPress.PHP.IniSet
+		$logged = (string) file_get_contents( $log ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
+		wp_delete_file( $log );
+
+		$this->assertSame( 1, $failed );
+		$this->assertSame( '', $logged );
+		$this->assertFalse( $after, 'The setting is the same as before.' );
+		$this->assertStringContainsString( 'Imported 1 booking.', $html );
+		$this->assertStringContainsString( "Submission #{$failing}: Error while writing to the database.", $html );
+		$this->assertStringNotContainsString( 'no_such_column', $html );
+		$this->assertSame( array( $failing ), $this->listed( $html ) );
+
+		$this->assertStringContainsString( 'Imported 1 booking.', $this->show( $this->press_import( $html ) ) );
+		$this->assertCount( 2, $this->bookings() );
+	}
+
+	/**
+	 * Answers of fields that were deleted from the form are still read, with their old names.
+	 */
+	public function test_deleted_fields() {
+		global $wpdb;
+
+		$id = $this->submit(
+			array( $this->app() ),
+			array(
+				'fieldname7'        => 'Vegetarian',
+				'fieldname8'        => array( 'Red', 'White' ),
+				'fieldname9'        => 'text of the appointment',
+				'username'          => 'guest',
+				'request_timestamp' => '2026-12-01 09:30:00',
+			)
+		);
+		$wpdb->update(
+			$wpdb->prefix . 'cpappbk_messages',
+			array( 'data' => "Appointments:\ntext of the appointment\n\nFull name: Taro Test\n\nPhone number: 090-0000-0000\n\nMeal: Vegetarian\n\n" ),
+			array( 'id' => $id )
+		);
+
+		$order = SEB_AHB_Source::read( '2027-01-05' )['orders'][0];
+		$this->assertSame( array( 'fieldname2', 'fieldname3', 'fieldname7', 'fieldname8' ), array_keys( $order['answers'] ) );
+		$this->assertSame( 'Meal', $order['labels']['fieldname7'] );
+		$this->assertSame( 'fieldname8', $order['labels']['fieldname8'], 'The name is unknown.' );
+
+		// They can be chosen like other fields.
+		$html = $this->show( array( 'seb_step' => 'sources' ) + $this->check_post() );
+		$this->assertStringContainsString( 'Meal (deleted from the form, fieldname7)', $html );
+		$html = $this->show( $this->check_post( array( 'seb_field' => array( 1 => array( 'name' => 'fieldname7' ) ) ) ) );
+		$this->assertStringContainsString( '<td>Vegetarian</td>', $html );
+
+		// Otherwise they go to the remarks.
+		$this->import();
+		$this->assertSame( "Meal: Vegetarian\nfieldname8: Red, White", $this->bookings()[0]['note'] );
+	}
+
+	/**
+	 * If two fields have the same answer, the name of the deleted one is found by leaving out the others.
+	 */
+	public function test_deleted_field_with_the_same_answer_as_another() {
+		global $wpdb;
+
+		$id    = $this->submit( array( $this->app() ), array( 'fieldname7' => 'Taro Test' ) );
+		$texts = array(
+			'Guide'      => "Guide: Taro Test\n\n",
+			'fieldname7' => "Guide: Taro Test\n\nDriver: Taro Test\n\n",
+		);
+		foreach ( $texts as $label => $text ) {
+			$wpdb->update( $wpdb->prefix . 'cpappbk_messages', array( 'data' => "Appointments:\nx\n\nFull name: Taro Test\n\n" . $text ), array( 'id' => $id ) );
+			$this->assertSame( $label, SEB_AHB_Source::read( '2027-01-05' )['orders'][0]['labels']['fieldname7'] );
+		}
+	}
+
+	/**
+	 * What an old answer means for a checkbox is chosen, never guessed. The list, the details and the
+	 * export agree.
+	 */
+	public function test_checkbox_answers() {
+		$this->add_checkbox();
+		foreach ( array( '1', 'いいえ', '0', '', 'maybe' ) as $i => $answer ) {
+			$this->submit( array( $this->app( array( 'date' => '2027-01-2' . $i ) ) ), '' === $answer ? array() : array( 'fieldname5' => $answer ) );
+		}
+		$fields = array(
+			'name'       => 'fieldname2',
+			'custom_bus' => 'fieldname5',
+		);
+		$post   = $this->check_post( array( 'seb_field' => array( 1 => $fields ) ) );
+
+		// Nothing was chosen yet: only the empty answer is "No".
+		$html = $this->show( $post );
+		$this->assertStringContainsString( 'Answers for checkboxes', $html );
+		$this->assertSame( 4, substr_count( $html, 'it is not decided whether the answer means' ) );
+		$this->assertStringNotContainsString( 'Bus: Yes', $html );
+		$this->assertSame( 1, substr_count( $html, 'Bus: No' ) );
+
+		$chosen = array();
+		foreach ( array( '1' => 'yes', 'いいえ' => 'no', '0' => 'no', '' => 'yes' ) as $answer => $meaning ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short list.
+			$chosen[ SEB_Importer::value_key( 'fieldname5', (string) $answer ) ] = $meaning;
+		}
+		$post['seb_check'] = array( 1 => array( 'custom_bus' => $chosen ) );
+
+		$html = $this->show( $post );
+		$this->assertSame( 1, substr_count( $html, 'Bus: Yes' ), 'An empty answer is never "Yes".' );
+		$this->assertSame( 2, substr_count( $html, 'Bus: No' ) );
+		$this->assertStringContainsString( 'Bus: maybe', $html );
+		$this->show( $this->press_import( $html ) );
+
+		$saved = array();
+		foreach ( $this->bookings() as $row ) {
+			$booking = SEB_Booking::get( (int) $row['id'] );
+			$details = array_column( SEB_Booking::detail_rows( $booking ), 1, 0 );
+			$saved[] = array( $details['Bus'] ?? null, $booking['note'] );
+		}
+		$this->assertSame(
+			array(
+				array( 'Yes', '' ),
+				array( 'No', '' ),
+				array( 'No', '' ),
+				array( null, '' ),
+				array( null, 'Bus: maybe' ),
+			),
+			$saved
+		);
+	}
+
+	/**
+	 * Without a remarks field an undecided answer would be lost, so the booking needs checking. A
+	 * checkbox without an old field has no answer.
+	 */
+	public function test_undecided_checkbox_without_remarks() {
+		$this->add_checkbox( false );
+		$this->submit( array( $this->app() ), array( 'fieldname5' => 'maybe' ) );
+		$this->assertSame( 'ready', $this->plan()[0]['result'] );
+
+		$fields  = array(
+			'name'       => 'fieldname2',
+			'custom_bus' => 'fieldname5',
+		);
+		$mapping = array( 'forms' => array( 1 => $fields ) );
+		$entry   = $this->plan( $mapping )[0];
+		$this->assertSame( 'warning', $entry['result'] );
+		$this->assertStringContainsString( 'These answers will be lost', $entry['message'] );
+		$this->assertStringContainsString( 'Bus', $entry['message'] );
+
+		$this->assertSame( 0, $this->import( false, $mapping )['saved'] );
+		$this->assertSame( 1, $this->import( true, $mapping )['saved'] );
+		$this->assertSame( '[]', $this->bookings()[0]['extra_fields'] );
+	}
+
+	/**
+	 * A field with many different answers is not a checkbox.
+	 */
+	public function test_checkbox_from_a_field_with_many_answers() {
+		$this->add_checkbox();
+		for ( $i = 0; $i <= SEB_Importer::MAX_VALUES; $i++ ) {
+			$this->submit( array( $this->app( array( 'quant' => 1 ) ) ), array( 'fieldname5' => "Answer $i" ) );
+		}
+		$fields = array(
+			'name'       => 'fieldname2',
+			'custom_bus' => 'fieldname5',
+		);
+
+		$html = $this->show( $this->check_post( array( 'seb_field' => array( 1 => $fields ) ) ) );
+		$this->assertStringContainsString( 'more than 20 different answers', $html );
+		$this->assertStringNotContainsString( 'seb_check[', $html );
+		$this->assertStringNotContainsString( 'Bus: Yes', $html );
 	}
 }

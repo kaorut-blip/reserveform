@@ -24,15 +24,15 @@ msgstr ""
 msgid "Back to the booking"
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:376 includes/class-seb-booking.php:758
+#: admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:389 includes/class-seb-booking.php:771
 msgid "This booking was not found."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:336 includes/class-seb-booking.php:379
+#: admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:349 includes/class-seb-booking.php:392
 msgid "Only pending and confirmed bookings can be changed."
 msgstr ""
 
-#: admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:339 includes/class-seb-booking.php:382
+#: admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:352 includes/class-seb-booking.php:395
 msgid "The personal data of this booking has been anonymized, so it cannot be changed."
 msgstr ""
 
@@ -152,11 +152,11 @@ msgstr ""
 msgid "Booking number"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:913 admin/class-seb-import-page.php:574 includes/class-seb-privacy.php:196
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:913 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:196
 msgid "Status"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-import-page.php:571 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:692 includes/class-seb-booking.php:880
+#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-import-page.php:739 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:705 includes/class-seb-booking.php:893
 msgid "Event"
 msgstr ""
 
@@ -176,7 +176,7 @@ msgstr ""
 msgid "People counted toward capacity"
 msgstr ""
 
-#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:695 includes/class-seb-booking.php:883
+#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:708 includes/class-seb-booking.php:896
 msgid "Price"
 msgstr ""
 
@@ -192,11 +192,11 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:88 admin/class-seb-import-page.php:570 includes/class-seb-booking.php:693 includes/class-seb-booking.php:881
+#: admin/class-seb-bookings-list-table.php:88 admin/class-seb-import-page.php:738 includes/class-seb-booking.php:706 includes/class-seb-booking.php:894
 msgid "Date and time"
 msgstr ""
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-import-page.php:409 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:694 includes/class-seb-booking.php:882 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-import-page.php:467 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:707 includes/class-seb-booking.php:895 templates/booking-form.php:47
 msgid "Number of people"
 msgstr ""
 
@@ -403,7 +403,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:568 includes/class-seb-privacy.php:225
+#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:225
 msgid "Result"
 msgstr ""
 
@@ -562,7 +562,7 @@ msgstr ""
 msgid "Cancel and send the email"
 msgstr ""
 
-#: admin/class-seb-bookings-page.php:971 includes/class-seb-booking.php:761 includes/class-seb-booking.php:790
+#: admin/class-seb-bookings-page.php:971 includes/class-seb-booking.php:774 includes/class-seb-booking.php:803
 msgid "This operation is not available for the current status."
 msgstr ""
 
@@ -1286,7 +1286,7 @@ msgstr ""
 msgid "For every year contained in the file, the holidays of that year are replaced by the file. Other years are not changed."
 msgstr ""
 
-#: admin/class-seb-holidays-page.php:125 admin/class-seb-import-page.php:511
+#: admin/class-seb-holidays-page.php:125 admin/class-seb-import-page.php:581
 msgid "Import"
 msgstr ""
 
@@ -1374,214 +1374,292 @@ msgstr ""
 msgid "Sorry, you are not allowed to change holidays."
 msgstr ""
 
-#: admin/class-seb-import-page.php:62 admin/class-seb-import-page.php:95
+#: admin/class-seb-import-page.php:63 admin/class-seb-import-page.php:96
 msgid "Import Bookings"
 msgstr ""
 
-#: admin/class-seb-import-page.php:119
+#: admin/class-seb-import-page.php:120
 msgid "There are no bookings from today on to import."
 msgstr ""
 
-#: admin/class-seb-import-page.php:123 admin/class-seb-manual-booking.php:152
+#: admin/class-seb-import-page.php:124 admin/class-seb-manual-booking.php:152
 msgid "There is no event that can take bookings. Publish an event and set its capacity, limit per booking and categories of people."
 msgstr ""
 
-#: admin/class-seb-import-page.php:130
+#: admin/class-seb-import-page.php:131
 msgid "Choose an event for at least one service."
 msgstr ""
 
+#. translators: 1: name of a form field, 2: ID of the field.
+#: admin/class-seb-import-page.php:243
+msgid "%1$s (deleted from the form, %2$s)"
+msgstr ""
+
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:266
+#: admin/class-seb-import-page.php:298
 msgid "Cancelled or rejected: %d"
 msgstr ""
 
 #. translators: %d: number of times.
-#: admin/class-seb-import-page.php:268
+#: admin/class-seb-import-page.php:300
 msgid "Times blocked by the administrator: %d (set them on the Closures screen)"
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:270
+#: admin/class-seb-import-page.php:302
 msgid "Already anonymized: %d"
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:272
+#: admin/class-seb-import-page.php:304
 msgid "Could not be read: %d (check them in the other plugin and add them manually)"
 msgstr ""
 
-#: admin/class-seb-import-page.php:275
+#: admin/class-seb-import-page.php:307
 msgid "Copies the bookings of the plugin \"Appointment Hour Booking\" from today on. Its data is only read, never changed. No email is sent, to customers or to the shop."
 msgstr ""
 
-#: admin/class-seb-import-page.php:276
+#: admin/class-seb-import-page.php:308
 msgid "Before importing, stop taking bookings in Appointment Hour Booking, and set up the events, schedules and closures of this plugin. Bookings it receives afterwards are not copied until you import again."
 msgstr ""
 
-#: admin/class-seb-import-page.php:279
+#: admin/class-seb-import-page.php:311
 msgid "These are not imported:"
 msgstr ""
 
-#: admin/class-seb-import-page.php:361
+#: admin/class-seb-import-page.php:409
 msgid "Do not import"
 msgstr ""
 
-#: admin/class-seb-import-page.php:366
+#: admin/class-seb-import-page.php:414
 msgid "Step 1 of 3: Events"
 msgstr ""
 
-#: admin/class-seb-import-page.php:371
+#: admin/class-seb-import-page.php:419
 msgid "Form"
 msgstr ""
 
-#: admin/class-seb-import-page.php:372
+#: admin/class-seb-import-page.php:420
 msgid "Service"
 msgstr ""
 
-#: admin/class-seb-import-page.php:373
+#: admin/class-seb-import-page.php:421
 msgid "Bookings from today on"
 msgstr ""
 
-#: admin/class-seb-import-page.php:374
+#: admin/class-seb-import-page.php:422
 msgid "Import to this event"
 msgstr ""
 
-#: admin/class-seb-import-page.php:388
+#. translators: %s: names.
+#: admin/class-seb-import-page.php:432
+msgid "Older names: %s"
+msgstr ""
+
+#: admin/class-seb-import-page.php:435 admin/class-seb-import-page.php:556
+msgid "Needs checking"
+msgstr ""
+
+#: admin/class-seb-import-page.php:436
+msgid "Several services have this name, and these submissions do not tell which one it is. Look at them in the other plugin before you choose."
+msgstr ""
+
+#: admin/class-seb-import-page.php:446
 msgid "Next"
 msgstr ""
 
-#: admin/class-seb-import-page.php:405
+#: admin/class-seb-import-page.php:463
 msgid "Step 2 of 3: People and answers"
 msgstr ""
 
-#: admin/class-seb-import-page.php:410
+#: admin/class-seb-import-page.php:468
 msgid "Choose where the number of people of each category was entered. Mistakes here change the remaining seats, so compare some bookings on the next screen."
 msgstr ""
 
-#: admin/class-seb-import-page.php:420
+#: admin/class-seb-import-page.php:478
 msgid "None (0 people)"
 msgstr ""
 
-#: admin/class-seb-import-page.php:421
+#: admin/class-seb-import-page.php:479
 msgid "Quantity of the service"
 msgstr ""
 
 #. translators: %s: name of a form field.
-#: admin/class-seb-import-page.php:425
+#: admin/class-seb-import-page.php:483
 msgid "Form field: %s"
 msgstr ""
 
-#: admin/class-seb-import-page.php:438
+#: admin/class-seb-import-page.php:497 admin/class-seb-import-page.php:742
 msgid "Answers"
 msgstr ""
 
-#: admin/class-seb-import-page.php:441
+#: admin/class-seb-import-page.php:500
 msgid "None"
 msgstr ""
 
-#: admin/class-seb-import-page.php:442
+#: admin/class-seb-import-page.php:501
 msgid "Address the confirmation was sent to"
 msgstr ""
 
-#: admin/class-seb-import-page.php:449 admin/class-seb-manual-booking.php:275
+#: admin/class-seb-import-page.php:508 admin/class-seb-manual-booking.php:275
 msgid "(required)"
 msgstr ""
 
 #. translators: %s: name of the remarks field.
-#: admin/class-seb-import-page.php:460
+#: admin/class-seb-import-page.php:519
 msgid "Add the answers that were not chosen above to \"%s\""
 msgstr ""
 
-#: admin/class-seb-import-page.php:463
+#: admin/class-seb-import-page.php:522
 msgid "The remarks field is hidden on the booking form, so answers that were not chosen above are not copied."
 msgstr ""
 
-#: admin/class-seb-import-page.php:465
+#: admin/class-seb-import-page.php:525
 msgid "Check the bookings"
 msgstr ""
 
-#: admin/class-seb-import-page.php:466
+#: admin/class-seb-import-page.php:526
 msgid "Start over from step 1"
 msgstr ""
 
-#: admin/class-seb-import-page.php:490
+#: admin/class-seb-import-page.php:545
+msgid "Nothing was imported now, because the bookings are no longer the same as in the list you saw (or the button was pressed twice). Check the new list and press the button again."
+msgstr ""
+
+#: admin/class-seb-import-page.php:555
 msgid "Can be imported"
 msgstr ""
 
-#: admin/class-seb-import-page.php:491
-msgid "Needs checking"
-msgstr ""
-
-#: admin/class-seb-import-page.php:492
+#: admin/class-seb-import-page.php:557
 msgid "Cannot be imported"
 msgstr ""
 
-#: admin/class-seb-import-page.php:493
+#: admin/class-seb-import-page.php:558
 msgid "Already imported"
 msgstr ""
 
-#: admin/class-seb-import-page.php:496
+#: admin/class-seb-import-page.php:561
 msgid "Step 3 of 3: Check and import"
 msgstr ""
 
 #. translators: 1: result such as "Can be imported", 2: number of bookings.
-#: admin/class-seb-import-page.php:499
+#: admin/class-seb-import-page.php:564
 msgid "%1$s: %2$d booking"
 msgid_plural "%1$s: %2$d bookings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-import-page.php:507
-msgid "Also import the bookings that need checking (closed days, over the capacity)"
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:571
+msgid "Bookings to import now: %d"
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:510
-msgid "Up to %d bookings are imported at a time. Press the button again for the rest. Bookings are never imported twice."
+#: admin/class-seb-import-page.php:580
+msgid "Up to %d bookings are imported at a time. Afterwards the list shows the next ones. Bookings are never imported twice."
 msgstr ""
 
-#: admin/class-seb-import-page.php:516
+#: admin/class-seb-import-page.php:587
 msgid "Back to the choices"
 msgstr ""
 
+#: admin/class-seb-import-page.php:598
+msgid "Bookings that are not imported now"
+msgstr ""
+
+#. translators: 1: number of bookings shown, 2: number of bookings.
+#: admin/class-seb-import-page.php:601
+msgid "Showing %1$d of %2$d bookings, those with problems first."
+msgstr ""
+
+#: admin/class-seb-import-page.php:627
+msgid "Answers for checkboxes"
+msgstr ""
+
+#: admin/class-seb-import-page.php:628
+msgid "Choose what each old answer means. Undecided answers are never saved as \"Yes\" or \"No\"; they are added to the remarks if the booking form shows that field."
+msgstr ""
+
+#. translators: %d: number of answers.
+#: admin/class-seb-import-page.php:635
+msgid "The chosen field has more than %d different answers, so it does not look like a checkbox. All of them are undecided. Go back and choose another field."
+msgstr ""
+
+#: admin/class-seb-import-page.php:638
+msgid "(empty or not checked)"
+msgstr ""
+
+#: admin/class-seb-import-page.php:640
+msgid "Undecided"
+msgstr ""
+
+#: admin/class-seb-import-page.php:641 admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:739 includes/class-seb-booking.php:901
+msgid "Yes"
+msgstr ""
+
+#: admin/class-seb-import-page.php:642 includes/class-seb-booking.php:739 includes/class-seb-booking.php:901
+msgid "No"
+msgstr ""
+
+#: admin/class-seb-import-page.php:657
+msgid "Also import the bookings that need checking (the reason is in the list)"
+msgstr ""
+
+#: admin/class-seb-import-page.php:659
+msgid "Update the list"
+msgstr ""
+
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:533
+#: admin/class-seb-import-page.php:674
 msgid "Imported %d booking."
 msgid_plural "Imported %d bookings."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of bookings.
-#: admin/class-seb-import-page.php:536
+#: admin/class-seb-import-page.php:677
 msgid "%d booking could not be saved. Check it below and try again."
 msgid_plural "%d bookings could not be saved. Check them below and try again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-seb-import-page.php:543
+#: admin/class-seb-import-page.php:684
 msgid "Show the bookings"
 msgstr ""
 
-#. translators: 1: number of bookings shown, 2: number of bookings.
-#: admin/class-seb-import-page.php:563
-msgid "Showing %1$d of %2$d bookings, those with problems first."
+#. translators: 1: number of the submission, 2: reason.
+#: admin/class-seb-import-page.php:690
+msgid "Submission #%1$d: %2$s"
 msgstr ""
 
-#: admin/class-seb-import-page.php:569
+#. translators: 1: name of a form field, 2: answer.
+#. translators: 1: kind of email, 2: reason.
+#. translators: 1: name of a form field, 2: what is wrong.
+#. translators: 1: item such as "Full name", 2: answer.
+#: admin/class-seb-import-page.php:718 admin/class-seb-settings-page.php:476 includes/class-seb-importer.php:482 includes/class-seb-importer.php:499 includes/class-seb-importer.php:513 includes/class-seb-importer.php:541 includes/class-seb-mailer.php:349
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: admin/class-seb-import-page.php:737
 msgid "Submission"
 msgstr ""
 
-#: admin/class-seb-import-page.php:572 includes/class-seb-importer.php:318
+#: admin/class-seb-import-page.php:740 includes/class-seb-importer.php:539
 msgid "People"
 msgstr ""
 
-#: admin/class-seb-import-page.php:573 includes/class-seb-form-fields.php:45
+#: admin/class-seb-import-page.php:741 includes/class-seb-form-fields.php:45
 msgid "Full name"
 msgstr ""
 
 #. translators: %s: names of form fields.
-#: admin/class-seb-import-page.php:588
+#: admin/class-seb-import-page.php:757
 msgid "Moved to the remarks, because the format is not accepted: %s"
+msgstr ""
+
+#. translators: %s: names of form fields.
+#: admin/class-seb-import-page.php:764
+msgid "Moved to the remarks, because it is not decided whether the answer means \"Yes\" or \"No\": %s"
 msgstr ""
 
 #: admin/class-seb-manual-booking.php:146
@@ -1619,10 +1697,6 @@ msgstr ""
 
 #: admin/class-seb-manual-booking.php:392
 msgid "(not chosen)"
-msgstr ""
-
-#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:726 includes/class-seb-booking.php:888
-msgid "Yes"
 msgstr ""
 
 #: admin/class-seb-schedule-meta-box.php:44
@@ -1993,14 +2067,6 @@ msgstr ""
 msgid "Include %s in the body, so customers know whom to call to cancel."
 msgstr ""
 
-#. translators: 1: kind of email, 2: reason.
-#. translators: 1: name of a form field, 2: answer.
-#. translators: 1: name of a form field, 2: what is wrong.
-#. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:476 includes/class-seb-importer.php:278 includes/class-seb-importer.php:292 includes/class-seb-importer.php:320 includes/class-seb-mailer.php:349
-msgid "%1$s: %2$s"
-msgstr ""
-
 #: admin/class-seb-settings-page.php:503
 msgid "Sorry, you are not allowed to change the settings."
 msgstr ""
@@ -2013,110 +2079,106 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:229 includes/class-seb-booking.php:406 includes/class-seb-rest.php:281
+#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:234 includes/class-seb-booking.php:419 includes/class-seb-rest.php:281
 msgid "The site is busy. Please try again in a moment."
 msgstr ""
 
-#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:266 includes/class-seb-booking.php:483
+#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:279 includes/class-seb-booking.php:496
 msgid "There is no session at this date and time."
 msgstr ""
 
-#: includes/class-seb-booking.php:237
+#: includes/class-seb-booking.php:242
 msgid "This booking was already imported."
 msgstr ""
 
-#: includes/class-seb-booking.php:286
+#: includes/class-seb-booking.php:299
 msgid "This day is a closed day."
 msgstr ""
 
-#: includes/class-seb-booking.php:288
+#: includes/class-seb-booking.php:301
 msgid "Booking for this session has closed (deadline or start time passed)."
 msgstr ""
 
-#: includes/class-seb-booking.php:290
+#: includes/class-seb-booking.php:303
 msgid "This session is after the booking period, so customers cannot book it yet."
 msgstr ""
 
 #. translators: 1: seats left, 2: capacity.
-#: includes/class-seb-booking.php:295
+#: includes/class-seb-booking.php:308
 msgid "Only %1$d seat is left (capacity %2$d). Saving goes over the capacity."
 msgid_plural "Only %1$d seats are left (capacity %2$d). Saving goes over the capacity."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:617
+#: includes/class-seb-booking.php:630
 msgid "Someone else changed this booking first. Please check it again."
 msgstr ""
 
-#: includes/class-seb-booking.php:726 includes/class-seb-booking.php:888
-msgid "No"
-msgstr ""
-
-#: includes/class-seb-booking.php:765
+#: includes/class-seb-booking.php:778
 msgid "Bookings cannot be approved until the shop phone number is set in Settings."
 msgstr ""
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:821 includes/class-seb-booking.php:1141 includes/class-seb-importer.php:219
+#: includes/class-seb-booking.php:834 includes/class-seb-booking.php:1154 includes/class-seb-importer.php:420
 msgid "%1$s: %2$d"
 msgstr ""
 
-#: includes/class-seb-booking.php:907
+#: includes/class-seb-booking.php:920
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr ""
 
-#: includes/class-seb-booking.php:909
+#: includes/class-seb-booking.php:922
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr ""
 
-#: includes/class-seb-booking.php:911
+#: includes/class-seb-booking.php:924
 msgid "This session is not open for booking yet. Please choose another date or time."
 msgstr ""
 
-#: includes/class-seb-booking.php:913
+#: includes/class-seb-booking.php:926
 msgid "This session is not available. Please choose another date or time."
 msgstr ""
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:925
+#: includes/class-seb-booking.php:938
 msgid "%s yen"
 msgstr ""
 
-#: includes/class-seb-booking.php:970 includes/class-seb-booking.php:991
+#: includes/class-seb-booking.php:983 includes/class-seb-booking.php:1004
 msgid "Please check the highlighted fields."
 msgstr ""
 
-#: includes/class-seb-booking.php:970
+#: includes/class-seb-booking.php:983
 msgid "Choose a session."
 msgstr ""
 
-#: includes/class-seb-booking.php:1032
+#: includes/class-seb-booking.php:1045
 msgid "Enter the number of people as a number."
 msgstr ""
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:1052
+#: includes/class-seb-booking.php:1065
 msgid "Enter at least 1 person for: %s"
 msgstr ""
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:1055
+#: includes/class-seb-booking.php:1068
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr ""
 
 #. translators: %s: keys of the categories such as "senior: 2".
-#: includes/class-seb-booking.php:1111
+#: includes/class-seb-booking.php:1124
 msgid "The number of people cannot be changed: this booking has people in categories the event no longer has (%s), and how many of them use seats is not known. Other details can be changed."
 msgstr ""
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:1175
+#: includes/class-seb-booking.php:1188
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-seb-booking.php:1245 includes/class-seb-rest.php:226
+#: includes/class-seb-booking.php:1258 includes/class-seb-rest.php:226
 msgid "Your booking could not be saved. Please try again."
 msgstr ""
 
@@ -2205,13 +2267,51 @@ msgstr ""
 msgid "Please choose from the list."
 msgstr ""
 
-#: includes/class-seb-importer.php:174
+#. translators: %s: name of a calendar on the form.
+#: includes/class-seb-importer.php:157
+msgid "calendar: %s"
+msgstr ""
+
+#. translators: %s: ID.
+#: includes/class-seb-importer.php:161
+msgid "service ID: %s"
+msgstr ""
+
+#. translators: %d: position in the list of services.
+#: includes/class-seb-importer.php:164
+msgid "position %d, no service ID"
+msgstr ""
+
+#: includes/class-seb-importer.php:166
+msgid "no service ID"
+msgstr ""
+
+#. translators: 1: name of a service, 2: details.
+#: includes/class-seb-importer.php:170
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: includes/class-seb-importer.php:322
+msgid "Error while writing to the database. Nothing of this booking was saved, so it can be imported again."
+msgstr ""
+
+#: includes/class-seb-importer.php:369
 msgid "The start time could not be read."
 msgstr ""
 
+#. translators: %s: name of a service.
+#: includes/class-seb-importer.php:377
+msgid "Several services are called \"%s\", and the submission does not tell which one it is. Check the event."
+msgstr ""
+
 #. translators: %s: answer such as "two adults".
-#: includes/class-seb-importer.php:207
+#: includes/class-seb-importer.php:408
 msgid "The number of people could not be read from \"%s\"."
+msgstr ""
+
+#. translators: %s: names of form fields.
+#: includes/class-seb-importer.php:489
+msgid "These answers will be lost, because it is not decided whether they mean \"Yes\" or \"No\" and the remarks field is hidden: %s"
 msgstr ""
 
 #: includes/class-seb-install.php:62

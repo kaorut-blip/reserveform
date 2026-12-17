@@ -193,22 +193,27 @@ final class SEB_Booking {
 	 * Like create_manual(), but the deadline and the booking period do not matter, and the same booking
 	 * ($source_key) is never saved twice.
 	 *
-	 * @param array<string, mixed>   $input      Input (see class description).
+	 * @param array<string, mixed>   $input      Input (see class description). `unanswered` can list keys of
+	 *                                           fields without an answer; they are not saved as empty ones.
 	 * @param int                    $user_id    Administrator who imports.
 	 * @param string                 $source_key Identifies the booking in the other system.
 	 * @param string                 $status     Either pending or approved.
 	 * @param string                 $received   When the other system received it, Y-m-d H:i:s in the site time zone.
-	 * @param bool                   $confirmed  Whether a closed day or too few seats are accepted.
+	 * @param string                 $accepted   Warning from check_imported() that the administrator accepted;
+	 *                                           the booking is not saved if there is another one by now.
 	 * @param DateTimeImmutable|null $now        Current time (for tests).
 	 * @return array{id: int, number: string}|WP_Error
 	 */
-	public static function create_imported( array $input, int $user_id, string $source_key, string $status, string $received, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
+	public static function create_imported( array $input, int $user_id, string $source_key, string $status, string $received, string $accepted = '', ?DateTimeImmutable $now = null ) {
 		global $wpdb;
 
 		$booking = self::validate( $input, true );
 		if ( is_wp_error( $booking ) ) {
 			return $booking;
 		}
+
+		// "No answer" is not the same as an unchecked checkbox.
+		$booking['answers'] = array_diff_key( $booking['answers'], array_flip( (array) ( $input['unanswered'] ?? array() ) ) );
 
 		$changes = array( 'source_key' => $source_key );
 		$time    = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $received, wp_timezone() );
@@ -239,8 +244,16 @@ final class SEB_Booking {
 				$warning = self::import_warning( $booking, 0, $now );
 				if ( is_wp_error( $warning ) ) {
 					$saved = $warning;
+				} elseif ( '' !== $warning && $warning !== $accepted ) {
+					$saved = self::error( 'warning', $warning, 409 );
 				} else {
-					$saved = '' !== $warning && ! $confirmed ? self::error( 'warning', $warning, 409 ) : self::insert( $booking, $now, $user_id, $changes );
+					// WordPress writes failed queries to the error log, and this one has personal data.
+					$suppressed = $wpdb->suppress_errors( true );
+					try {
+						$saved = self::insert( $booking, $now, $user_id, $changes );
+					} finally {
+						$wpdb->suppress_errors( $suppressed );
+					}
 				}
 			}
 		} finally {

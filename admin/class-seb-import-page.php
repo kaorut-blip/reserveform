@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Three steps, all on this screen: choose the event of each service, choose where the people and the
  * answers come from, check the result and import. The choices travel in the form (POST); names and
- * other personal data are read again for every step and never put in the URL or saved in between.
+ * other personal data are read again for every step and never put in the form, in the URL or saved in
+ * between. The form only has a keyed hash of the list, to notice that something changed.
  */
 final class SEB_Import_Page {
 
@@ -32,7 +33,7 @@ final class SEB_Import_Page {
 	const NONCE_ACTION = 'seb_import_bookings';
 
 	/**
-	 * Most bookings listed on the check screen.
+	 * Most bookings listed on the check screen besides those of the next run.
 	 */
 	const MAX_ROWS = 200;
 
@@ -108,7 +109,7 @@ final class SEB_Import_Page {
 		$now      = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
 		$source   = SEB_AHB_Source::read( $now->format( 'Y-m-d' ) );
 		$forms    = SEB_AHB_Source::forms();
-		$services = SEB_Importer::services( $source['orders'] );
+		$services = SEB_Importer::services( $source['orders'], $forms );
 		$events   = SEB_Manual_Booking::events();
 		$step     = in_array( $post['seb_step'] ?? '', self::STEPS, true ) ? $post['seb_step'] : '';
 
@@ -136,7 +137,8 @@ final class SEB_Import_Page {
 		} elseif ( 'sources' === $step ) {
 			self::render_sources_step( $services, $forms, $mapping, $source['orders'] );
 		} else {
-			self::render_check_step( $source['orders'], $forms, $mapping, ! empty( $post['seb_warnings'] ), 'import' === $step, $now );
+			$digest = is_string( $post['seb_digest'] ?? null ) ? $post['seb_digest'] : '';
+			self::render_check_step( $source['orders'], $forms, $mapping, ! empty( $post['seb_warnings'] ), 'import' === $step ? $digest : null, $now );
 		}
 	}
 
@@ -154,6 +156,7 @@ final class SEB_Import_Page {
 		$mapping     = array(
 			'services' => array(),
 			'forms'    => array(),
+			'checks'   => array(),
 			'rest'     => isset( $post['seb_people'] ) ? ! empty( $post['seb_rest'] ) : true,
 		);
 		$sent_events = is_array( $post['seb_event'] ?? null ) ? $post['seb_event'] : array();
@@ -167,7 +170,7 @@ final class SEB_Import_Page {
 			$event  = is_scalar( $sent_events[ $key ] ?? null ) ? absint( $sent_events[ $key ] ) : 0;
 			$event  = in_array( $event, $events, true ) ? $event : 0;
 			if ( array() === $sent_events ) {
-				$event = self::suggest_event( $service['service'], $events );
+				$event = $service['unclear'] ? 0 : self::suggest_event( array_merge( array( $service['service'] ), $service['names'] ), $events );
 			}
 
 			$people  = array();
@@ -189,10 +192,23 @@ final class SEB_Import_Page {
 			);
 
 			foreach ( $fields as $field_key => $field ) {
-				$value = $sent_fields[ $form ][ $field_key ] ?? self::suggest_field( $field, $labels );
+				$value = $sent_fields[ $form ][ $field_key ] ?? self::suggest_field( $field, $forms[ $form ]['fields'] ?? $labels );
 				$known = is_string( $value ) && ( SEB_Importer::EMAIL === $value || isset( $labels[ $value ] ) );
 
 				$mapping['forms'][ $form ][ $field_key ] = $known ? $value : '';
+			}
+		}
+
+		$sent_checks = is_array( $post['seb_check'] ?? null ) ? $post['seb_check'] : array();
+		foreach ( SEB_Importer::check_values( $orders, $mapping ) as $form => $checkboxes ) {
+			foreach ( $checkboxes as $field_key => $answers ) {
+				foreach ( (array) $answers as $answer_key => $answer ) {
+					// Not answered means not checked, but never "Yes".
+					$allowed = '' === $answer ? array( 'no' ) : array( 'yes', 'no' );
+					$value   = $sent_checks[ $form ][ $field_key ][ $answer_key ] ?? ( '' === $answer ? 'no' : '' );
+
+					$mapping['checks'][ $form ][ $field_key ][ $answer_key ] = in_array( $value, $allowed, true ) ? $value : '';
+				}
 			}
 		}
 
@@ -200,7 +216,7 @@ final class SEB_Import_Page {
 	}
 
 	/**
-	 * Fields of a form that were answered, with their labels.
+	 * Fields of a form that were answered, with their labels. Deleted fields are marked.
 	 *
 	 * @param int                              $form   Form ID.
 	 * @param array<int, array<string, mixed>> $orders Orders.
@@ -210,29 +226,45 @@ final class SEB_Import_Page {
 	private static function source_fields( int $form, array $orders, array $forms ): array {
 		$answered = array();
 		foreach ( $orders as $order ) {
-			if ( $form === $order['form'] ) {
-				$answered += array_filter( $order['answers'], 'strlen' );
+			foreach ( $form === $order['form'] ? array_filter( $order['answers'], 'strlen' ) : array() as $name => $answer ) {
+				// Another submission may tell the name of a deleted field.
+				if ( ! isset( $answered[ $name ] ) || $answered[ $name ] === $name ) {
+					$answered[ $name ] = $order['labels'][ $name ];
+				}
 			}
 		}
-		$labels = $forms[ $form ]['fields'] ?? array();
+		if ( ! isset( $forms[ $form ] ) ) {
+			return $answered;
+		}
 
-		return array_intersect_key( $labels, $answered ) + array_combine( array_keys( $answered ), array_keys( $answered ) );
+		$fields = array_intersect_key( $forms[ $form ]['fields'], $answered );
+		foreach ( array_diff_key( $answered, $fields ) as $name => $label ) {
+			/* translators: 1: name of a form field, 2: ID of the field. */
+			$fields[ $name ] = sprintf( __( '%1$s (deleted from the form, %2$s)', 'simple-event-booking' ), $label, $name );
+		}
+
+		return $fields;
 	}
 
 	/**
 	 * Event with the same name as a service, or the only event.
 	 *
-	 * @param string $service Service name.
-	 * @param int[]  $events  Events.
+	 * @param string[] $names  Names of the service, the latest first.
+	 * @param int[]    $events Events.
 	 * @return int 0 if it must be chosen.
 	 */
-	private static function suggest_event( string $service, array $events ): int {
+	private static function suggest_event( array $names, array $events ): int {
 		if ( 1 === count( $events ) ) {
 			return $events[0];
 		}
+		$titles = array();
 		foreach ( $events as $event ) {
-			if ( get_post_field( 'post_title', $event, 'raw' ) === $service ) {
-				return $event;
+			$titles[ $event ] = get_post_field( 'post_title', $event, 'raw' );
+		}
+		foreach ( $names as $name ) {
+			$found = array_keys( $titles, $name, true );
+			if ( array() !== $found ) {
+				return $found[0];
 			}
 		}
 
@@ -332,6 +364,22 @@ final class SEB_Import_Page {
 	}
 
 	/**
+	 * Keeps the choices for checkboxes in the form.
+	 *
+	 * @param array<string, mixed> $mapping Mapping.
+	 * @return void
+	 */
+	private static function keep_checks( array $mapping ) {
+		foreach ( $mapping['checks'] as $form => $checkboxes ) {
+			foreach ( $checkboxes as $key => $answers ) {
+				foreach ( $answers as $answer_key => $meaning ) {
+					self::hidden( "seb_check[$form][$key][$answer_key]", $meaning );
+				}
+			}
+		}
+	}
+
+	/**
 	 * Prints a list to choose from.
 	 *
 	 * @param string                    $name    Name.
@@ -377,9 +425,19 @@ final class SEB_Import_Page {
 			<?php foreach ( $services as $key => $service ) : ?>
 				<tr>
 					<td><?php echo esc_html( $forms[ $service['form'] ]['name'] ?? '#' . $service['form'] ); ?></td>
-					<td><?php echo esc_html( $service['service'] ); ?></td>
+					<td>
+						<?php echo esc_html( $service['label'] ); ?>
+						<?php if ( array() !== $service['names'] ) : ?>
+							<?php /* translators: %s: names. */ ?>
+							<br><span class="description"><?php echo esc_html( sprintf( __( 'Older names: %s', 'simple-event-booking' ), implode( ', ', $service['names'] ) ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( $service['unclear'] ) : ?>
+							<br><strong><?php esc_html_e( 'Needs checking', 'simple-event-booking' ); ?></strong>
+							<?php esc_html_e( 'Several services have this name, and these submissions do not tell which one it is. Look at them in the other plugin before you choose.', 'simple-event-booking' ); ?>
+						<?php endif; ?>
+					</td>
 					<td><?php echo esc_html( number_format_i18n( $service['count'] ) ); ?></td>
-					<td><?php self::select( "seb_event[$key]", $options, (string) $mapping['services'][ $key ]['event'], $service['service'] ); ?></td>
+					<td><?php self::select( "seb_event[$key]", $options, (string) $mapping['services'][ $key ]['event'], $service['label'] ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -425,10 +483,11 @@ final class SEB_Import_Page {
 				$options[ 'field:' . $name ] = sprintf( __( 'Form field: %s', 'simple-event-booking' ), $label );
 			}
 
-			echo '<tr><th scope="row">' . esc_html( $service['service'] ) . '<br>→ ' . esc_html( get_post_field( 'post_title', $event, 'raw' ) ) . '</th><td>';
+			$form_name = $forms[ $service['form'] ]['name'] ?? '#' . $service['form'];
+			echo '<tr><th scope="row">' . esc_html( $form_name ) . '<br>' . esc_html( $service['label'] ) . '<br>→ ' . esc_html( get_post_field( 'post_title', $event, 'raw' ) ) . '</th><td>';
 			foreach ( SEB_Event_Type::get_settings( $event )['categories'] as $category ) {
 				echo '<p>' . esc_html( $category['label'] ) . ' ';
-				self::select( "seb_people[$key][{$category['key']}]", $options, $mapping['services'][ $key ]['people'][ $category['key'] ], $service['service'] . ' ' . $category['label'] );
+				self::select( "seb_people[$key][{$category['key']}]", $options, $mapping['services'][ $key ]['people'][ $category['key'] ], $service['label'] . ' ' . $category['label'] );
 				echo '</p>';
 			}
 			echo '</td></tr>';
@@ -462,6 +521,7 @@ final class SEB_Import_Page {
 		} else {
 			echo '<p>' . esc_html__( 'The remarks field is hidden on the booking form, so answers that were not chosen above are not copied.', 'simple-event-booking' ) . '</p>';
 		}
+		self::keep_checks( $mapping );
 		submit_button( __( 'Check the bookings', 'simple-event-booking' ) );
 		echo '</form><p><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Start over from step 1', 'simple-event-booking' ) . '</a></p>';
 	}
@@ -473,16 +533,21 @@ final class SEB_Import_Page {
 	 * @param array<int, array<string, mixed>> $forms    Forms.
 	 * @param array<string, mixed>             $mapping  Mapping.
 	 * @param bool                             $warnings Whether bookings with a warning are imported too.
-	 * @param bool                             $import   Whether to import now.
+	 * @param string|null                      $digest   Digest of the list that the administrator wants to
+	 *                                                   import; null to only show the list.
 	 * @param DateTimeImmutable                $now      Current time.
 	 * @return void
 	 */
-	private static function render_check_step( array $orders, array $forms, array $mapping, bool $warnings, bool $import, DateTimeImmutable $now ) {
-		$entries = SEB_Importer::plan( $orders, $mapping, $forms, $now );
-		if ( $import ) {
-			self::import( $entries, $warnings, $now );
+	private static function render_check_step( array $orders, array $forms, array $mapping, bool $warnings, ?string $digest, DateTimeImmutable $now ) {
+		$entries = SEB_Importer::plan( $orders, $mapping, $forms, $warnings, $now );
+		$batch   = SEB_Importer::batch( $entries, $warnings );
+		if ( null !== $digest && ! hash_equals( SEB_Importer::digest( $batch ), $digest ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Nothing was imported now, because the bookings are no longer the same as in the list you saw (or the button was pressed twice). Check the new list and press the button again.', 'simple-event-booking' ) . '</p></div>';
+		} elseif ( null !== $digest ) {
+			self::import( $batch, $now );
 			// What is left now.
-			$entries = SEB_Importer::plan( $orders, $mapping, $forms, $now );
+			$entries = SEB_Importer::plan( $orders, $mapping, $forms, $warnings, $now );
+			$batch   = SEB_Importer::batch( $entries, $warnings );
 		}
 
 		$counts = array_count_values( array_column( $entries, 'result' ) ) + array_fill_keys( array( 'ready', 'warning', 'error', 'done' ), 0 );
@@ -500,68 +565,171 @@ final class SEB_Import_Page {
 		}
 		echo '</ul>';
 
-		if ( $counts['ready'] + $counts['warning'] > 0 ) {
+		self::render_options( $orders, $forms, $mapping, $warnings, $counts['warning'] > 0 );
+
+		/* translators: %d: number of bookings. */
+		echo '<h3>' . esc_html( sprintf( __( 'Bookings to import now: %d', 'simple-event-booking' ), count( $batch ) ) ) . '</h3>';
+		if ( array() !== $batch ) {
+			self::render_entries( $batch, $labels );
 			self::open_form( 'import' );
 			self::keep_mapping( $mapping, true );
-			if ( $counts['warning'] > 0 ) {
-				echo '<p><label><input type="checkbox" name="seb_warnings" value="1" ' . checked( $warnings, true, false ) . '> ' . esc_html__( 'Also import the bookings that need checking (closed days, over the capacity)', 'simple-event-booking' ) . '</label></p>';
-			}
+			self::keep_checks( $mapping );
+			self::hidden( 'seb_warnings', $warnings ? '1' : '' );
+			self::hidden( 'seb_digest', SEB_Importer::digest( $batch ) );
 			/* translators: %d: number of bookings. */
-			echo '<p class="description">' . esc_html( sprintf( __( 'Up to %d bookings are imported at a time. Press the button again for the rest. Bookings are never imported twice.', 'simple-event-booking' ), SEB_Importer::LIMIT ) ) . '</p>';
+			echo '<p class="description">' . esc_html( sprintf( __( 'Up to %d bookings are imported at a time. Afterwards the list shows the next ones. Bookings are never imported twice.', 'simple-event-booking' ), SEB_Importer::LIMIT ) ) . '</p>';
 			submit_button( __( 'Import', 'simple-event-booking' ) );
 			echo '</form>';
 		}
 		self::open_form( 'sources' );
 		self::keep_mapping( $mapping, true );
+		self::keep_checks( $mapping );
 		submit_button( __( 'Back to the choices', 'simple-event-booking' ), 'secondary', 'seb_back', true );
 		echo '</form>';
 
-		self::render_entries( $entries, $labels );
+		$listed = array_flip( array_column( $batch, 'key' ) );
+		$others = array_values( array_filter( $entries, static fn( $entry ) => ! isset( $listed[ $entry['key'] ] ) ) );
+		if ( array() === $others ) {
+			return;
+		}
+		$order = array_flip( array( 'error', 'warning', 'ready', 'done' ) );
+		usort( $others, static fn( $a, $b ) => array( $order[ $a['result'] ], $a['input']['date'], $a['input']['time'] ) <=> array( $order[ $b['result'] ], $b['input']['date'], $b['input']['time'] ) );
+
+		echo '<h3>' . esc_html__( 'Bookings that are not imported now', 'simple-event-booking' ) . '</h3>';
+		if ( count( $others ) > self::MAX_ROWS ) {
+			/* translators: 1: number of bookings shown, 2: number of bookings. */
+			echo '<p>' . esc_html( sprintf( __( 'Showing %1$d of %2$d bookings, those with problems first.', 'simple-event-booking' ), self::MAX_ROWS, count( $others ) ) ) . '</p>';
+		}
+		self::render_entries( array_slice( $others, 0, self::MAX_ROWS ), $labels );
 	}
 
 	/**
-	 * Imports and shows how many bookings were saved.
+	 * Choices that change the list: what old answers mean for a checkbox, and whether bookings that
+	 * need checking are imported. They apply after the list was made again.
 	 *
-	 * @param array<int, array<string, mixed>> $entries  Entries from SEB_Importer::plan().
+	 * @param array<int, array<string, mixed>> $orders   Orders.
+	 * @param array<int, array<string, mixed>> $forms    Forms.
+	 * @param array<string, mixed>             $mapping  Mapping.
 	 * @param bool                             $warnings Whether bookings with a warning are imported too.
-	 * @param DateTimeImmutable                $now      Current time.
+	 * @param bool                             $ask      Whether there are bookings with a warning.
 	 * @return void
 	 */
-	private static function import( array $entries, bool $warnings, DateTimeImmutable $now ) {
-		$saved = SEB_Importer::run( $entries, get_current_user_id(), $warnings, $now );
+	private static function render_options( array $orders, array $forms, array $mapping, bool $warnings, bool $ask ) {
+		$values = SEB_Importer::check_values( $orders, $mapping );
+		if ( array() === $values && ! $ask && ! $warnings ) {
+			return;
+		}
+
+		self::open_form( 'check' );
+		self::keep_mapping( $mapping, true );
+		if ( array() !== $values ) {
+			$fields = SEB_Form_Fields::get_staff_fields();
+			echo '<h3>' . esc_html__( 'Answers for checkboxes', 'simple-event-booking' ) . '</h3>';
+			echo '<p>' . esc_html__( 'Choose what each old answer means. Undecided answers are never saved as "Yes" or "No"; they are added to the remarks if the booking form shows that field.', 'simple-event-booking' ) . '</p>';
+			echo '<table class="form-table" role="presentation"><tbody>';
+			foreach ( $values as $form => $checkboxes ) {
+				foreach ( $checkboxes as $key => $answers ) {
+					echo '<tr><th scope="row">' . esc_html( $forms[ $form ]['name'] ?? '#' . $form ) . '<br>' . esc_html( $fields[ $key ]['label'] ) . '</th><td>';
+					if ( null === $answers ) {
+						/* translators: %d: number of answers. */
+						echo '<p>' . esc_html( sprintf( __( 'The chosen field has more than %d different answers, so it does not look like a checkbox. All of them are undecided. Go back and choose another field.', 'simple-event-booking' ), SEB_Importer::MAX_VALUES ) ) . '</p>';
+					}
+					foreach ( (array) $answers as $answer_key => $answer ) {
+						$text    = '' !== $answer ? $answer : __( '(empty or not checked)', 'simple-event-booking' );
+						$options = array(
+							''    => __( 'Undecided', 'simple-event-booking' ),
+							'yes' => __( 'Yes', 'simple-event-booking' ),
+							'no'  => __( 'No', 'simple-event-booking' ),
+						);
+						if ( '' === $answer ) {
+							unset( $options['yes'] );
+						}
+						echo '<p>' . esc_html( $text ) . ' → ';
+						self::select( "seb_check[$form][$key][$answer_key]", $options, $mapping['checks'][ $form ][ $key ][ $answer_key ], $fields[ $key ]['label'] . ' ' . $text );
+						echo '</p>';
+					}
+					echo '</td></tr>';
+				}
+			}
+			echo '</tbody></table>';
+		}
+		if ( $ask || $warnings ) {
+			echo '<p><label><input type="checkbox" name="seb_warnings" value="1" ' . checked( $warnings, true, false ) . '> ' . esc_html__( 'Also import the bookings that need checking (the reason is in the list)', 'simple-event-booking' ) . '</label></p>';
+		}
+		submit_button( __( 'Update the list', 'simple-event-booking' ), 'secondary', 'seb_update', true );
+		echo '</form>';
+	}
+
+	/**
+	 * Imports and shows how many bookings were saved, and why others were not.
+	 *
+	 * @param array<int, array<string, mixed>> $batch Entries from SEB_Importer::batch().
+	 * @param DateTimeImmutable                $now   Current time.
+	 * @return void
+	 */
+	private static function import( array $batch, DateTimeImmutable $now ) {
+		$result = SEB_Importer::run( $batch, get_current_user_id(), $now );
+		$failed = count( $result['failed'] );
 		/* translators: %d: number of bookings. */
-		$text = sprintf( _n( 'Imported %d booking.', 'Imported %d bookings.', $saved['saved'], 'simple-event-booking' ), $saved['saved'] );
-		if ( $saved['failed'] > 0 ) {
+		$text = sprintf( _n( 'Imported %d booking.', 'Imported %d bookings.', $result['saved'], 'simple-event-booking' ), $result['saved'] );
+		if ( $failed > 0 ) {
 			/* translators: %d: number of bookings. */
-			$text .= ' ' . sprintf( _n( '%d booking could not be saved. Check it below and try again.', '%d bookings could not be saved. Check them below and try again.', $saved['failed'], 'simple-event-booking' ), $saved['failed'] );
+			$text .= ' ' . sprintf( _n( '%d booking could not be saved. Check it below and try again.', '%d bookings could not be saved. Check them below and try again.', $failed, 'simple-event-booking' ), $failed );
 		}
 		printf(
-			'<div class="notice notice-%s inline"><p>%s <a href="%s">%s</a></p></div>',
-			esc_attr( $saved['failed'] > 0 ? 'warning' : 'success' ),
+			'<div class="notice notice-%s inline"><p>%s <a href="%s">%s</a></p>',
+			esc_attr( $failed > 0 ? 'warning' : 'success' ),
 			esc_html( $text ),
 			esc_url( SEB_Bookings_Page::url() ),
 			esc_html__( 'Show the bookings', 'simple-event-booking' )
 		);
+		if ( $failed > 0 ) {
+			echo '<ul class="ul-disc">';
+			foreach ( $result['failed'] as $failure ) {
+				/* translators: 1: number of the submission, 2: reason. */
+				echo '<li>' . esc_html( sprintf( __( 'Submission #%1$d: %2$s', 'simple-event-booking' ), $failure['order'], $failure['message'] ) ) . '</li>';
+			}
+			echo '</ul>';
+		}
+		echo '</div>';
 	}
 
 	/**
-	 * Lists the bookings, those with problems first.
+	 * Answers of a booking as they will be saved, without the name.
+	 *
+	 * @param array<string, mixed> $entry Entry from SEB_Importer::plan().
+	 * @return string[] Such as "Phone number: 000-0000-0000".
+	 */
+	private static function answers( array $entry ): array {
+		$fields = SEB_Form_Fields::get_staff_fields();
+		$texts  = array();
+		foreach ( SEB_Form_Fields::validate( $entry['input']['fields'], $fields )['values'] as $key => $value ) {
+			if ( 'name' === $key || in_array( $key, $entry['input']['unanswered'], true ) ) {
+				continue;
+			}
+			$value = SEB_Booking::extra_value(
+				array(
+					'type'  => $fields[ $key ]['type'],
+					'value' => $value,
+				)
+			);
+			if ( '' !== $value ) {
+				/* translators: 1: name of a form field, 2: answer. */
+				$texts[] = sprintf( __( '%1$s: %2$s', 'simple-event-booking' ), $fields[ $key ]['label'], $value );
+			}
+		}
+
+		return $texts;
+	}
+
+	/**
+	 * Lists bookings.
 	 *
 	 * @param array<int, array<string, mixed>> $entries Entries from SEB_Importer::plan().
 	 * @param array<string, string>            $labels  Labels of the results.
 	 * @return void
 	 */
 	private static function render_entries( array $entries, array $labels ) {
-		if ( array() === $entries ) {
-			return;
-		}
-		$order = array_flip( array( 'error', 'warning', 'ready', 'done' ) );
-		usort( $entries, static fn( $a, $b ) => array( $order[ $a['result'] ], $a['input']['date'], $a['input']['time'] ) <=> array( $order[ $b['result'] ], $b['input']['date'], $b['input']['time'] ) );
-
-		if ( count( $entries ) > self::MAX_ROWS ) {
-			/* translators: 1: number of bookings shown, 2: number of bookings. */
-			echo '<p>' . esc_html( sprintf( __( 'Showing %1$d of %2$d bookings, those with problems first.', 'simple-event-booking' ), self::MAX_ROWS, count( $entries ) ) ) . '</p>';
-		}
 		?>
 		<table class="widefat striped seb-import-entries">
 			<thead><tr>
@@ -571,10 +739,11 @@ final class SEB_Import_Page {
 				<th scope="col"><?php esc_html_e( 'Event', 'simple-event-booking' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'People', 'simple-event-booking' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Full name', 'simple-event-booking' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Answers', 'simple-event-booking' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Status', 'simple-event-booking' ); ?></th>
 			</tr></thead>
 			<tbody>
-			<?php foreach ( array_slice( $entries, 0, self::MAX_ROWS ) as $entry ) : ?>
+			<?php foreach ( $entries as $entry ) : ?>
 				<tr>
 					<td>
 						<strong><?php echo esc_html( $labels[ $entry['result'] ] ); ?></strong>
@@ -588,12 +757,20 @@ final class SEB_Import_Page {
 							echo esc_html( sprintf( __( 'Moved to the remarks, because the format is not accepted: %s', 'simple-event-booking' ), implode( ', ', $entry['moved'] ) ) );
 							?>
 						<?php endif; ?>
+						<?php if ( array() !== $entry['undecided'] && ! isset( $entry['doubts']['answers'] ) ) : ?>
+							<br>
+							<?php
+							/* translators: %s: names of form fields. */
+							echo esc_html( sprintf( __( 'Moved to the remarks, because it is not decided whether the answer means "Yes" or "No": %s', 'simple-event-booking' ), implode( ', ', $entry['undecided'] ) ) );
+							?>
+						<?php endif; ?>
 					</td>
 					<td><?php echo esc_html( '#' . $entry['order'] ); ?></td>
 					<td><?php echo esc_html( trim( SEB_Booking::format_date( $entry['input']['date'] ) . ' ' . $entry['input']['time'] ) ); ?></td>
 					<td><?php echo esc_html( get_post_field( 'post_title', $entry['input']['event'], 'raw' ) ); ?></td>
 					<td><?php echo esc_html( $entry['people'] ); ?></td>
 					<td><?php echo esc_html( $entry['input']['fields']['name'] ?? '' ); ?></td>
+					<td><?php echo 'done' === $entry['result'] ? '' : wp_kses_post( nl2br( esc_html( implode( "\n", self::answers( $entry ) ) ) ) ); ?></td>
 					<td><?php echo wp_kses_post( SEB_Bookings_Page::status_badge( $entry['status'] ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
