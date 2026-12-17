@@ -167,6 +167,130 @@ final class SEB_Booking {
 	}
 
 	/**
+	 * Checks a booking from another booking system without saving it.
+	 *
+	 * @param array<string, mixed>   $input    Input (see class description).
+	 * @param int                    $reserved Seats that other bookings to be imported will use.
+	 * @param DateTimeImmutable|null $now      Current time (for tests).
+	 * @return array{warning: string, counted: int}|WP_Error The warning is empty if nothing stands in the way.
+	 */
+	public static function check_imported( array $input, int $reserved = 0, ?DateTimeImmutable $now = null ) {
+		$booking = self::validate( $input, true );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+		$warning = self::import_warning( $booking, $reserved, $now );
+
+		return is_wp_error( $warning ) ? $warning : array(
+			'warning' => $warning,
+			'counted' => $booking['counted_people'],
+		);
+	}
+
+	/**
+	 * Saves a booking that another booking system has already accepted. No email is sent.
+	 *
+	 * Like create_manual(), but the deadline and the booking period do not matter, and the same booking
+	 * ($source_key) is never saved twice.
+	 *
+	 * @param array<string, mixed>   $input      Input (see class description). `unanswered` can list keys of
+	 *                                           fields without an answer; they are not saved as empty ones.
+	 * @param int                    $user_id    Administrator who imports.
+	 * @param string                 $source_key Identifies the booking in the other system.
+	 * @param string                 $status     Either pending or approved.
+	 * @param string                 $received   When the other system received it, Y-m-d H:i:s in the site time zone.
+	 * @param string                 $accepted   Warning from check_imported() that the administrator accepted;
+	 *                                           the booking is not saved if there is another one by now.
+	 * @param DateTimeImmutable|null $now        Current time (for tests).
+	 * @return array{id: int, number: string}|WP_Error
+	 */
+	public static function create_imported( array $input, int $user_id, string $source_key, string $status, string $received, string $accepted = '', ?DateTimeImmutable $now = null ) {
+		global $wpdb;
+
+		$booking = self::validate( $input, true );
+		if ( is_wp_error( $booking ) ) {
+			return $booking;
+		}
+
+		// "No answer" is not the same as an unchecked checkbox.
+		$booking['answers'] = array_diff_key( $booking['answers'], array_flip( (array) ( $input['unanswered'] ?? array() ) ) );
+
+		$changes = array( 'source_key' => $source_key );
+		$time    = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $received, wp_timezone() );
+		if ( $time && $time->format( 'Y-m-d H:i:s' ) === $received ) {
+			// The other system does not tell when and by whom it was confirmed. With the time of the import,
+			// a booking for tomorrow could miss its reminder as if the customer had just been told.
+			$changes['created_at']  = $received;
+			$changes['approved_at'] = $received;
+			$changes['approved_by'] = null;
+		}
+		if ( 'pending' === $status ) {
+			$changes['status'] = 'pending';
+			foreach ( array( 'approved_by', 'approved_at', 'updated_by', 'updated_at' ) as $column ) {
+				$changes[ $column ] = null;
+			}
+		}
+
+		$lock = self::lock_name( $booking['event_id'], $booking['event_date'], $booking['start_time'] );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_TIMEOUT ) );
+		if ( 1 !== (int) $locked ) {
+			return self::error( 'busy', __( 'The site is busy. Please try again in a moment.', 'simple-event-booking' ), 503 );
+		}
+
+		try {
+			// The key is unique in the table too; asking first avoids a database error in the log.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+			$exists = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE source_key = %s', SEB_Install::table_name( 'bookings' ), $source_key ) );
+			if ( null !== $exists ) {
+				$saved = self::error( 'already_imported', __( 'This booking was already imported.', 'simple-event-booking' ), 409 );
+			} else {
+				$warning = self::import_warning( $booking, 0, $now );
+				if ( is_wp_error( $warning ) ) {
+					$saved = $warning;
+				} elseif ( '' !== $warning && $warning !== $accepted ) {
+					$saved = self::error( 'warning', $warning, 409 );
+				} else {
+					// WordPress writes failed queries to the error log, and this one has personal data.
+					$suppressed = $wpdb->suppress_errors( true );
+					try {
+						$saved = self::insert( $booking, $now, $user_id, $changes );
+					} finally {
+						$wpdb->suppress_errors( $suppressed );
+					}
+				}
+			}
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+
+		return $saved;
+	}
+
+	/**
+	 * Why an administrator should think twice before importing a booking: a closed day or too few
+	 * seats. The deadline and the booking period only matter for new bookings.
+	 *
+	 * @param array<string, mixed>   $booking  Validated booking.
+	 * @param int                    $reserved Seats that other bookings to be imported will use.
+	 * @param DateTimeImmutable|null $now      Current time.
+	 * @return string|WP_Error Empty if nothing stands in the way; an error if there is no session.
+	 */
+	private static function import_warning( array $booking, int $reserved, ?DateTimeImmutable $now ) {
+		$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+		if ( null === $session ) {
+			return self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
+		}
+		if ( SEB_Schedule::STATUS_CLOSED !== $session['status'] ) {
+			$session['status'] = SEB_Schedule::STATUS_AVAILABLE;
+		}
+		$session['remaining'] = max( 0, $session['remaining'] - $reserved );
+
+		return self::manual_warning( $session, $booking['counted_people'] );
+	}
+
+	/**
 	 * Why staff should think twice before adding a booking to a session.
 	 *
 	 * @param array<string, mixed> $session Session from SEB_Schedule.
@@ -1080,9 +1204,10 @@ final class SEB_Booking {
 	 * @param DateTimeImmutable|null $now     Current time.
 	 * @param int                    $user_id Staff member who adds a confirmed booking; 0 for a pending booking
 	 *                                        from the booking form.
+	 * @param array<string, mixed>   $changes Other values for the row (such as those of an imported booking).
 	 * @return array{id: int, number: string}|WP_Error
 	 */
-	private static function insert( array $booking, ?DateTimeImmutable $now, int $user_id = 0 ) {
+	private static function insert( array $booking, ?DateTimeImmutable $now, int $user_id = 0, array $changes = array() ) {
 		global $wpdb;
 
 		$now    = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
@@ -1130,6 +1255,7 @@ final class SEB_Booking {
 			}
 		}
 		$row['extra_fields'] = wp_json_encode( $extra, JSON_UNESCAPED_UNICODE );
+		$row                 = array_merge( $row, $changes );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
 		if ( ! $wpdb->insert( SEB_Install::table_name( 'bookings' ), $row ) ) {

@@ -203,8 +203,10 @@ final class SEB_Install {
 				changed_at datetime DEFAULT NULL,
 				rescheduled_at datetime DEFAULT NULL,
 				anonymized_at datetime DEFAULT NULL,
+				source_key varchar(100) DEFAULT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY booking_number (booking_number),
+				UNIQUE KEY source_key (source_key),
 				KEY slot (event_id,event_date,start_time),
 				KEY status (status)
 			) {$collate};",

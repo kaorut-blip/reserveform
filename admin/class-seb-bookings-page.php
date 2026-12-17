@@ -873,6 +873,16 @@ final class SEB_Bookings_Page {
 	 * @return void
 	 */
 	private static function render_details( array $booking ) {
+		if ( preg_match( '/^ahb:(\d+):/', (string) ( $booking['source_key'] ?? '' ), $source ) ) {
+			/* translators: %s: number of the submission in the other plugin. */
+			$through = sprintf( __( 'Imported from Appointment Hour Booking (submission #%s)', 'simple-event-booking' ), $source[1] );
+		} elseif ( empty( $booking['created_by'] ) ) {
+			$through = __( 'Booking form', 'simple-event-booking' );
+		} else {
+			/* translators: %s: date and user, such as "January 5, 2027 10:00 by Staff". */
+			$through = sprintf( __( 'Added manually (%s)', 'simple-event-booking' ), self::by_whom( (int) $booking['created_by'], (string) $booking['created_at'] ) );
+		}
+
 		$rows = array_merge(
 			array(
 				array( __( 'Booking number', 'simple-event-booking' ), (string) $booking['booking_number'] ),
@@ -880,16 +890,12 @@ final class SEB_Bookings_Page {
 			SEB_Booking::detail_rows( $booking ),
 			array(
 				array( __( 'Received', 'simple-event-booking' ), mysql2date( get_option( 'date_format' ) . ' H:i', (string) $booking['created_at'] ) ),
-				array(
-					__( 'Received through', 'simple-event-booking' ),
-					empty( $booking['created_by'] )
-						? __( 'Booking form', 'simple-event-booking' )
-						/* translators: %s: date and user, such as "January 5, 2027 10:00 by Staff". */
-						: sprintf( __( 'Added manually (%s)', 'simple-event-booking' ), self::by_whom( (int) $booking['created_by'], (string) $booking['created_at'] ) ),
-				),
+				array( __( 'Received through', 'simple-event-booking' ), $through ),
 			)
 		);
-		if ( null !== $booking['approved_at'] ) {
+		if ( null !== $booking['approved_at'] && null === $booking['approved_by'] && null !== $booking['source_key'] ) {
+			$rows[] = array( __( 'Approved', 'simple-event-booking' ), __( 'Before the import (time and person are not known)', 'simple-event-booking' ) );
+		} elseif ( null !== $booking['approved_at'] ) {
 			$rows[] = array( __( 'Approved', 'simple-event-booking' ), self::by_whom( (int) $booking['approved_by'], (string) $booking['approved_at'] ) );
 		}
 		if ( null !== $booking['changed_at'] ) {

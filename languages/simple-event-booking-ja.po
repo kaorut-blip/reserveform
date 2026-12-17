@@ -22,24 +22,24 @@ msgstr "複数の開始時間・休日設定・スタッフ承認に対応した
 msgid "Change the booking"
 msgstr "予約内容を変更"
 
-#: admin/class-seb-booking-edit.php:239 admin/class-seb-booking-edit.php:477 admin/class-seb-bookings-page.php:968 admin/class-seb-bookings-page.php:974 admin/class-seb-bookings-page.php:1035
+#: admin/class-seb-booking-edit.php:239 admin/class-seb-booking-edit.php:477 admin/class-seb-bookings-page.php:974 admin/class-seb-bookings-page.php:980 admin/class-seb-bookings-page.php:1041
 msgid "Back to the booking"
 msgstr "予約の詳細に戻る"
 
-#: admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:269 includes/class-seb-booking.php:651
+#: admin/class-seb-booking-edit.php:243 admin/class-seb-bookings-page.php:715 includes/class-seb-booking.php:393 includes/class-seb-booking.php:775
 msgid "This booking was not found."
 msgstr "この予約は見つかりません。"
 
-#: admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:229 includes/class-seb-booking.php:272
+#: admin/class-seb-booking-edit.php:247 includes/class-seb-booking.php:353 includes/class-seb-booking.php:396
 msgid "Only pending and confirmed bookings can be changed."
 msgstr "内容を変更できるのは、仮予約と確定の予約だけです。"
 
-#: admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:232 includes/class-seb-booking.php:275
+#: admin/class-seb-booking-edit.php:251 includes/class-seb-booking.php:356 includes/class-seb-booking.php:399
 msgid "The personal data of this booking has been anonymized, so it cannot be changed."
 msgstr "この予約の個人情報は匿名化されているため、変更できません。"
 
 #. translators: 1: customer name, 2: date and time, 3: event.
-#: admin/class-seb-booking-edit.php:272 admin/class-seb-bookings-page.php:991
+#: admin/class-seb-booking-edit.php:272 admin/class-seb-bookings-page.php:997
 msgid "%1$s — %2$s, %3$s"
 msgstr "%1$s 様 — %2$s、%3$s"
 
@@ -92,16 +92,16 @@ msgstr "お客様に変更のお知らせを送る"
 msgid "Sent to the email address above. If it is empty, no notice is sent."
 msgstr "上のメールアドレスに送ります。メールアドレスが空のときは送りません。"
 
-#: admin/class-seb-booking-edit.php:453 admin/class-seb-bookings-page.php:1001
+#: admin/class-seb-booking-edit.php:453 admin/class-seb-bookings-page.php:1007
 msgid "Message to add to the email (optional)"
 msgstr "メールに追記する文（任意）"
 
 #. translators: %s: placeholder for the message.
-#: admin/class-seb-booking-edit.php:459 admin/class-seb-bookings-page.php:1007
+#: admin/class-seb-booking-edit.php:459 admin/class-seb-bookings-page.php:1013
 msgid "Inserted where the email template has %s. The template can be changed in Settings."
 msgstr "メール文面の %s の位置に入ります。文面は「設定」で変更できます。"
 
-#: admin/class-seb-booking-edit.php:475 admin/class-seb-bookings-page.php:1013
+#: admin/class-seb-booking-edit.php:475 admin/class-seb-bookings-page.php:1019
 msgid "Update the preview"
 msgstr "プレビューを更新"
 
@@ -125,20 +125,20 @@ msgstr "変更前"
 msgid "After"
 msgstr "変更後"
 
-#: admin/class-seb-booking-edit.php:517 admin/class-seb-bookings-page.php:1015
+#: admin/class-seb-booking-edit.php:517 admin/class-seb-bookings-page.php:1021
 msgid "Email preview"
 msgstr "送信するメール"
 
-#: admin/class-seb-booking-edit.php:521 admin/class-seb-bookings-page.php:780 admin/class-seb-bookings-page.php:1019
+#: admin/class-seb-booking-edit.php:521 admin/class-seb-bookings-page.php:780 admin/class-seb-bookings-page.php:1025
 msgctxt "email recipient"
 msgid "To"
 msgstr "宛先"
 
-#: admin/class-seb-booking-edit.php:525 admin/class-seb-bookings-page.php:1023 admin/class-seb-settings-page.php:216
+#: admin/class-seb-booking-edit.php:525 admin/class-seb-bookings-page.php:1029 admin/class-seb-settings-page.php:216
 msgid "Subject"
 msgstr "件名"
 
-#: admin/class-seb-booking-edit.php:529 admin/class-seb-bookings-page.php:1027 admin/class-seb-settings-page.php:220
+#: admin/class-seb-booking-edit.php:529 admin/class-seb-bookings-page.php:1033 admin/class-seb-settings-page.php:220
 msgid "Body"
 msgstr "本文"
 
@@ -150,15 +150,15 @@ msgstr "メールアドレスがないため、お知らせは送られません
 msgid "Sorry, you are not allowed to see bookings."
 msgstr "予約を表示する権限がありません。"
 
-#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:878 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:195 templates/booking-form.php:117
+#: admin/class-seb-bookings-export.php:177 admin/class-seb-bookings-page.php:888 includes/class-seb-mailer.php:118 includes/class-seb-privacy.php:195 templates/booking-form.php:117
 msgid "Booking number"
 msgstr "予約番号"
 
-#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:909 includes/class-seb-privacy.php:196
+#: admin/class-seb-bookings-export.php:178 admin/class-seb-bookings-list-table.php:87 admin/class-seb-bookings-page.php:915 admin/class-seb-import-page.php:743 includes/class-seb-privacy.php:196
 msgid "Status"
 msgstr "状態"
 
-#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:585 includes/class-seb-booking.php:773
+#: admin/class-seb-bookings-export.php:179 admin/class-seb-bookings-list-table.php:89 admin/class-seb-bookings-list-table.php:195 admin/class-seb-calendar-page.php:190 admin/class-seb-import-page.php:739 admin/class-seb-manual-booking.php:204 includes/class-seb-booking.php:709 includes/class-seb-booking.php:897
 msgid "Event"
 msgstr "イベント"
 
@@ -178,11 +178,11 @@ msgstr "合計人数"
 msgid "People counted toward capacity"
 msgstr "定員対象人数"
 
-#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:588 includes/class-seb-booking.php:776
+#: admin/class-seb-bookings-export.php:188 admin/class-seb-event-meta-box.php:132 admin/class-seb-event-meta-box.php:217 includes/class-seb-booking.php:712 includes/class-seb-booking.php:900
 msgid "Price"
 msgstr "料金"
 
-#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:882 includes/class-seb-privacy.php:200
+#: admin/class-seb-bookings-export.php:194 admin/class-seb-bookings-list-table.php:92 admin/class-seb-bookings-page.php:892 includes/class-seb-privacy.php:200
 msgid "Received"
 msgstr "受付日時"
 
@@ -194,11 +194,11 @@ msgstr "承認日時"
 msgid "Name"
 msgstr "名称"
 
-#: admin/class-seb-bookings-list-table.php:88 includes/class-seb-booking.php:586 includes/class-seb-booking.php:774
+#: admin/class-seb-bookings-list-table.php:88 admin/class-seb-import-page.php:738 includes/class-seb-booking.php:710 includes/class-seb-booking.php:898
 msgid "Date and time"
 msgstr "日時"
 
-#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:587 includes/class-seb-booking.php:775 templates/booking-form.php:47
+#: admin/class-seb-bookings-list-table.php:90 admin/class-seb-import-page.php:467 admin/class-seb-manual-booking.php:305 includes/class-seb-booking.php:711 includes/class-seb-booking.php:899 templates/booking-form.php:47
 msgid "Number of people"
 msgstr "人数"
 
@@ -400,7 +400,7 @@ msgstr "日時"
 msgid "Email"
 msgstr "種類"
 
-#: admin/class-seb-bookings-page.php:781 includes/class-seb-privacy.php:225
+#: admin/class-seb-bookings-page.php:781 admin/class-seb-import-page.php:736 includes/class-seb-privacy.php:225
 msgid "Result"
 msgstr "結果"
 
@@ -488,73 +488,82 @@ msgstr "メールを送信できませんでした。お電話など、ほかの
 msgid "No email was sent to the customer."
 msgstr "お客様へのメールは送っていません。"
 
-#: admin/class-seb-bookings-page.php:884
-msgid "Received through"
-msgstr "受付方法"
+#. translators: %s: number of the submission in the other plugin.
+#: admin/class-seb-bookings-page.php:878
+msgid "Imported from Appointment Hour Booking (submission #%s)"
+msgstr "Appointment Hour Booking から取り込み（申込番号 %s）"
 
-#: admin/class-seb-bookings-page.php:886
+#: admin/class-seb-bookings-page.php:880
 msgid "Booking form"
 msgstr "予約フォーム"
 
 #. translators: %s: date and user, such as "January 5, 2027 10:00 by Staff".
-#: admin/class-seb-bookings-page.php:888
+#: admin/class-seb-bookings-page.php:883
 msgid "Added manually (%s)"
 msgstr "手動追加：%s"
 
 #: admin/class-seb-bookings-page.php:893
+msgid "Received through"
+msgstr "受付方法"
+
+#: admin/class-seb-bookings-page.php:897 admin/class-seb-bookings-page.php:899
 msgid "Approved"
 msgstr "承認"
 
-#: admin/class-seb-bookings-page.php:896
+#: admin/class-seb-bookings-page.php:897
+msgid "Before the import (time and person are not known)"
+msgstr "取り込み前に確定（日時・担当者は不明）"
+
+#: admin/class-seb-bookings-page.php:902
 msgid "Details changed"
 msgstr "内容の変更"
 
-#: admin/class-seb-bookings-page.php:899 includes/class-seb-booking-query.php:39
+#: admin/class-seb-bookings-page.php:905 includes/class-seb-booking-query.php:39
 msgid "Declined"
 msgstr "お断り"
 
-#: admin/class-seb-bookings-page.php:899 includes/class-seb-booking-query.php:40
+#: admin/class-seb-bookings-page.php:905 includes/class-seb-booking-query.php:40
 msgid "Cancelled"
 msgstr "キャンセル"
 
-#: admin/class-seb-bookings-page.php:903
+#: admin/class-seb-bookings-page.php:909
 msgid "Personal data anonymized"
 msgstr "個人情報の匿名化"
 
-#: admin/class-seb-bookings-page.php:932
+#: admin/class-seb-bookings-page.php:938
 msgid "Unknown user"
 msgstr "不明なユーザー"
 
 #. translators: 1: date and time, 2: user name.
-#: admin/class-seb-bookings-page.php:935
+#: admin/class-seb-bookings-page.php:941
 msgid "%1$s by %2$s"
 msgstr "%1$s（%2$s）"
 
-#: admin/class-seb-bookings-page.php:954
+#: admin/class-seb-bookings-page.php:960
 msgid "Approve this booking"
 msgstr "この予約を承認する"
 
-#: admin/class-seb-bookings-page.php:955
+#: admin/class-seb-bookings-page.php:961
 msgid "Decline this booking"
 msgstr "この予約をお断りする"
 
-#: admin/class-seb-bookings-page.php:956
+#: admin/class-seb-bookings-page.php:962
 msgid "Cancel this booking"
 msgstr "この予約をキャンセルする"
 
-#: admin/class-seb-bookings-page.php:959
+#: admin/class-seb-bookings-page.php:965
 msgid "Approve and send the email"
 msgstr "承認してメールを送る"
 
-#: admin/class-seb-bookings-page.php:960
+#: admin/class-seb-bookings-page.php:966
 msgid "Decline and send the email"
 msgstr "お断りしてメールを送る"
 
-#: admin/class-seb-bookings-page.php:961
+#: admin/class-seb-bookings-page.php:967
 msgid "Cancel and send the email"
 msgstr "キャンセルしてメールを送る"
 
-#: admin/class-seb-bookings-page.php:967 includes/class-seb-booking.php:654 includes/class-seb-booking.php:683
+#: admin/class-seb-bookings-page.php:973 includes/class-seb-booking.php:778 includes/class-seb-booking.php:807
 msgid "This operation is not available for the current status."
 msgstr "現在の状態では、この操作はできません。"
 
@@ -1264,7 +1273,7 @@ msgstr "1行に「日付,名称」を書いたCSVファイルです（例：内�
 msgid "For every year contained in the file, the holidays of that year are replaced by the file. Other years are not changed."
 msgstr "ファイルに含まれる年の祝日は、ファイルの内容で置き換えます。それ以外の年は変更しません。"
 
-#: admin/class-seb-holidays-page.php:125
+#: admin/class-seb-holidays-page.php:125 admin/class-seb-import-page.php:581
 msgid "Import"
 msgstr "取り込む"
 
@@ -1350,6 +1359,291 @@ msgstr "名称を入力してください。"
 msgid "Sorry, you are not allowed to change holidays."
 msgstr "祝日を変更する権限がありません。"
 
+#: admin/class-seb-import-page.php:63 admin/class-seb-import-page.php:96
+msgid "Import Bookings"
+msgstr "予約の取り込み"
+
+#: admin/class-seb-import-page.php:120
+msgid "There are no bookings from today on to import."
+msgstr "今日以降の予約で、取り込めるものはありません。"
+
+#: admin/class-seb-import-page.php:124 admin/class-seb-manual-booking.php:152
+msgid "There is no event that can take bookings. Publish an event and set its capacity, limit per booking and categories of people."
+msgstr "予約を受け付けられるイベントがありません。イベントを公開し、定員・1予約の最大人数・人数区分を設定してください。"
+
+#: admin/class-seb-import-page.php:131
+msgid "Choose an event for at least one service."
+msgstr "少なくとも1つのサービスに、登録先のイベントを選んでください。"
+
+#. translators: 1: name of a form field, 2: ID of the field.
+#: admin/class-seb-import-page.php:243
+msgid "%1$s (deleted from the form, %2$s)"
+msgstr "%1$s（フォームから削除済み、%2$s）"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:298
+msgid "Cancelled or rejected: %d"
+msgstr "キャンセル・却下：%d件"
+
+#. translators: %d: number of times.
+#: admin/class-seb-import-page.php:300
+msgid "Times blocked by the administrator: %d (set them on the Closures screen)"
+msgstr "管理者がふさいだ時間：%d件（休日設定の画面で設定してください）"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:302
+msgid "Already anonymized: %d"
+msgstr "匿名化済み：%d件"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:304
+msgid "Could not be read: %d (check them in the other plugin and add them manually)"
+msgstr "読み取れない：%d件（元のプラグインで内容を確かめて、手動で追加してください）"
+
+#: admin/class-seb-import-page.php:307
+msgid "Copies the bookings of the plugin \"Appointment Hour Booking\" from today on. Its data is only read, never changed. No email is sent, to customers or to the shop."
+msgstr "プラグイン「Appointment Hour Booking」の今日以降の予約を、まとめて登録します。元のデータは読むだけで、変更しません。お客様にも店舗にもメールは送りません。"
+
+#: admin/class-seb-import-page.php:308
+msgid "Before importing, stop taking bookings in Appointment Hour Booking, and set up the events, schedules and closures of this plugin. Bookings it receives afterwards are not copied until you import again."
+msgstr "取り込む前に、Appointment Hour Booking の受付を止め、このプラグインのイベント・スケジュール・休日を設定してください。取り込んだあとに元のプラグインへ入った申込は、もう一度取り込むまで反映されません。"
+
+#: admin/class-seb-import-page.php:311
+msgid "These are not imported:"
+msgstr "次のものは取り込みません："
+
+#: admin/class-seb-import-page.php:409
+msgid "Do not import"
+msgstr "取り込まない"
+
+#: admin/class-seb-import-page.php:414
+msgid "Step 1 of 3: Events"
+msgstr "1／3　イベントを選ぶ"
+
+#: admin/class-seb-import-page.php:419
+msgid "Form"
+msgstr "フォーム"
+
+#: admin/class-seb-import-page.php:420
+msgid "Service"
+msgstr "サービス"
+
+#: admin/class-seb-import-page.php:421
+msgid "Bookings from today on"
+msgstr "今日以降の予約"
+
+#: admin/class-seb-import-page.php:422
+msgid "Import to this event"
+msgstr "登録先のイベント"
+
+#. translators: %s: names.
+#: admin/class-seb-import-page.php:432
+msgid "Older names: %s"
+msgstr "以前の名前：%s"
+
+#: admin/class-seb-import-page.php:435 admin/class-seb-import-page.php:556
+msgid "Needs checking"
+msgstr "確認が必要"
+
+#: admin/class-seb-import-page.php:436
+msgid "Several services have this name, and these submissions do not tell which one it is. Look at them in the other plugin before you choose."
+msgstr "同じ名前のサービスが複数あり、どのサービスの申込か区別できません。元のプラグインで内容を確かめてから選んでください。"
+
+#: admin/class-seb-import-page.php:446
+msgid "Next"
+msgstr "次へ"
+
+#: admin/class-seb-import-page.php:463
+msgid "Step 2 of 3: People and answers"
+msgstr "2／3　人数と入力項目を選ぶ"
+
+#: admin/class-seb-import-page.php:468
+msgid "Choose where the number of people of each category was entered. Mistakes here change the remaining seats, so compare some bookings on the next screen."
+msgstr "人数区分ごとに、人数がどこに入力されていたかを選んでください。間違えると残席がずれるので、次の画面で何件か元の予約と見比べてください。"
+
+#: admin/class-seb-import-page.php:478
+msgid "None (0 people)"
+msgstr "なし（0名）"
+
+#: admin/class-seb-import-page.php:479
+msgid "Quantity of the service"
+msgstr "サービスの数量"
+
+#. translators: %s: name of a form field.
+#: admin/class-seb-import-page.php:483
+msgid "Form field: %s"
+msgstr "フォームの項目：%s"
+
+#: admin/class-seb-import-page.php:497 admin/class-seb-import-page.php:742
+msgid "Answers"
+msgstr "入力項目"
+
+#: admin/class-seb-import-page.php:500
+msgid "None"
+msgstr "なし"
+
+#: admin/class-seb-import-page.php:501
+msgid "Address the confirmation was sent to"
+msgstr "受付メールの宛先"
+
+#: admin/class-seb-import-page.php:508 admin/class-seb-manual-booking.php:275
+msgid "(required)"
+msgstr "（必須）"
+
+#. translators: %s: name of the remarks field.
+#: admin/class-seb-import-page.php:519
+msgid "Add the answers that were not chosen above to \"%s\""
+msgstr "上で選ばなかった項目の内容を「%s」に追記する"
+
+#: admin/class-seb-import-page.php:522
+msgid "The remarks field is hidden on the booking form, so answers that were not chosen above are not copied."
+msgstr "予約フォームで備考を非表示にしているため、上で選ばなかった項目の内容は取り込まれません。"
+
+#: admin/class-seb-import-page.php:525
+msgid "Check the bookings"
+msgstr "内容を確認"
+
+#: admin/class-seb-import-page.php:526
+msgid "Start over from step 1"
+msgstr "最初からやり直す"
+
+#: admin/class-seb-import-page.php:545
+msgid "Nothing was imported now, because the bookings are no longer the same as in the list you saw (or the button was pressed twice). Check the new list and press the button again."
+msgstr "表示していた一覧から内容が変わったため（またはボタンが2回押されたため）、今回は何も取り込んでいません。最新の一覧を確かめて、もう一度ボタンを押してください。"
+
+#: admin/class-seb-import-page.php:555
+msgid "Can be imported"
+msgstr "取り込める"
+
+#: admin/class-seb-import-page.php:557
+msgid "Cannot be imported"
+msgstr "取り込めない"
+
+#: admin/class-seb-import-page.php:558
+msgid "Already imported"
+msgstr "取り込み済み"
+
+#: admin/class-seb-import-page.php:561
+msgid "Step 3 of 3: Check and import"
+msgstr "3／3　確認して取り込む"
+
+#. translators: 1: result such as "Can be imported", 2: number of bookings.
+#: admin/class-seb-import-page.php:564
+msgid "%1$s: %2$d booking"
+msgid_plural "%1$s: %2$d bookings"
+msgstr[0] "%1$s：%2$d件"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:571
+msgid "Bookings to import now: %d"
+msgstr "今回取り込む予約：%d件"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:580
+msgid "Up to %d bookings are imported at a time. Afterwards the list shows the next ones. Bookings are never imported twice."
+msgstr "1回に%d件まで取り込みます。取り込んだあと、残りの予約を次の一覧に表示します。同じ予約が二重に登録されることはありません。"
+
+#: admin/class-seb-import-page.php:587
+msgid "Back to the choices"
+msgstr "選び直す"
+
+#: admin/class-seb-import-page.php:598
+msgid "Bookings that are not imported now"
+msgstr "今回取り込まない予約"
+
+#. translators: 1: number of bookings shown, 2: number of bookings.
+#: admin/class-seb-import-page.php:601
+msgid "Showing %1$d of %2$d bookings, those with problems first."
+msgstr "%2$d件のうち%1$d件を、問題のあるものから順に表示しています。"
+
+#: admin/class-seb-import-page.php:627
+msgid "Answers for checkboxes"
+msgstr "チェックボックスの対応"
+
+#: admin/class-seb-import-page.php:628
+msgid "Choose what each old answer means. Undecided answers are never saved as \"Yes\" or \"No\"; they are added to the remarks if the booking form shows that field."
+msgstr "元の値が「はい」「いいえ」のどちらに当たるかを選んでください。「決めない」の値は「はい」にも「いいえ」にもせず、備考に残します（予約フォームで備考を表示しているとき）。"
+
+#. translators: %d: number of answers.
+#: admin/class-seb-import-page.php:635
+msgid "The chosen field has more than %d different answers, so it does not look like a checkbox. All of them are undecided. Go back and choose another field."
+msgstr "選んだ項目には%d種類を超える値があり、チェックボックスではないようです。すべて「決めない」として扱います。「選び直す」から別の項目を選んでください。"
+
+#: admin/class-seb-import-page.php:638
+msgid "(empty or not checked)"
+msgstr "（空欄・チェックなし）"
+
+#: admin/class-seb-import-page.php:640
+msgid "Undecided"
+msgstr "決めない"
+
+#: admin/class-seb-import-page.php:641 admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:743 includes/class-seb-booking.php:905
+msgid "Yes"
+msgstr "はい"
+
+#: admin/class-seb-import-page.php:642 includes/class-seb-booking.php:743 includes/class-seb-booking.php:905
+msgid "No"
+msgstr "いいえ"
+
+#: admin/class-seb-import-page.php:657
+msgid "Also import the bookings that need checking (the reason is in the list)"
+msgstr "確認が必要な予約も取り込む（理由は一覧に表示）"
+
+#: admin/class-seb-import-page.php:659
+msgid "Update the list"
+msgstr "一覧に反映"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:674
+msgid "Imported %d booking."
+msgid_plural "Imported %d bookings."
+msgstr[0] "%d件の予約を取り込みました。"
+
+#. translators: %d: number of bookings.
+#: admin/class-seb-import-page.php:677
+msgid "%d booking could not be saved. Check it below and try again."
+msgid_plural "%d bookings could not be saved. Check them below and try again."
+msgstr[0] "%d件は保存できませんでした。下の一覧で確かめて、もう一度お試しください。"
+
+#: admin/class-seb-import-page.php:684
+msgid "Show the bookings"
+msgstr "予約一覧を見る"
+
+#. translators: 1: number of the submission, 2: reason.
+#: admin/class-seb-import-page.php:690
+msgid "Submission #%1$d: %2$s"
+msgstr "申込番号 %1$d：%2$s"
+
+#. translators: 1: name of a form field, 2: answer.
+#. translators: 1: kind of email, 2: reason.
+#. translators: 1: name of a form field, 2: what is wrong.
+#. translators: 1: item such as "Full name", 2: answer.
+#: admin/class-seb-import-page.php:718 admin/class-seb-settings-page.php:476 includes/class-seb-importer.php:482 includes/class-seb-importer.php:499 includes/class-seb-importer.php:513 includes/class-seb-importer.php:541 includes/class-seb-mailer.php:349
+msgid "%1$s: %2$s"
+msgstr "%1$s：%2$s"
+
+#: admin/class-seb-import-page.php:737
+msgid "Submission"
+msgstr "申込番号"
+
+#: admin/class-seb-import-page.php:740 includes/class-seb-importer.php:539
+msgid "People"
+msgstr "人数"
+
+#: admin/class-seb-import-page.php:741 includes/class-seb-form-fields.php:45
+msgid "Full name"
+msgstr "氏名"
+
+#. translators: %s: names of form fields.
+#: admin/class-seb-import-page.php:757
+msgid "Moved to the remarks, because the format is not accepted: %s"
+msgstr "形式が合わないため備考に移す項目：%s"
+
+#. translators: %s: names of form fields.
+#: admin/class-seb-import-page.php:764
+msgid "Moved to the remarks, because it is not decided whether the answer means \"Yes\" or \"No\": %s"
+msgstr "「はい」「いいえ」が決まっていないため備考に移す項目：%s"
+
 #: admin/class-seb-manual-booking.php:146
 msgid "Add a booking"
 msgstr "予約の手動追加"
@@ -1358,10 +1652,6 @@ msgstr "予約の手動追加"
 msgid "Add a booking that you received by phone or in another way. It is saved as confirmed, and no email is sent to the customer. Only the session, the number of people and the name are required."
 msgstr "電話など、予約フォーム以外で受けた予約を登録します。確定の状態で保存し、お客様にメールは送りません。必須は、日時・人数・氏名だけです。"
 
-#: admin/class-seb-manual-booking.php:152
-msgid "There is no event that can take bookings. Publish an event and set its capacity, limit per booking and categories of people."
-msgstr "予約を受け付けられるイベントがありません。イベントを公開し、定員・1予約の最大人数・人数区分を設定してください。"
-
 #: admin/class-seb-manual-booking.php:212
 msgid "Show sessions"
 msgstr "回を表示"
@@ -1369,10 +1659,6 @@ msgstr "回を表示"
 #: admin/class-seb-manual-booking.php:255
 msgid "Save as confirmed"
 msgstr "確定として保存"
-
-#: admin/class-seb-manual-booking.php:275
-msgid "(required)"
-msgstr "（必須）"
 
 #: admin/class-seb-manual-booking.php:280 admin/class-seb-manual-booking.php:283
 msgid "Session"
@@ -1394,10 +1680,6 @@ msgstr "警告を確認しました。このまま保存する"
 #: admin/class-seb-manual-booking.php:392
 msgid "(not chosen)"
 msgstr "（未選択）"
-
-#: admin/class-seb-manual-booking.php:399 includes/class-seb-booking.php:619 includes/class-seb-booking.php:781
-msgid "Yes"
-msgstr "はい"
 
 #: admin/class-seb-schedule-meta-box.php:44
 msgid "Schedule"
@@ -1765,12 +2047,6 @@ msgstr "本文を%s文字以内で入力してください。"
 msgid "Include %s in the body, so customers know whom to call to cancel."
 msgstr "キャンセルのご連絡先がわかるよう、本文に %s を入れてください。"
 
-#. translators: 1: kind of email, 2: reason.
-#. translators: 1: item such as "Full name", 2: answer.
-#: admin/class-seb-settings-page.php:476 includes/class-seb-mailer.php:349
-msgid "%1$s: %2$s"
-msgstr "%1$s：%2$s"
-
 #: admin/class-seb-settings-page.php:503
 msgid "Sorry, you are not allowed to change the settings."
 msgstr "設定を変更する権限がありません。"
@@ -1783,104 +2059,104 @@ msgstr "仮予約"
 msgid "Confirmed"
 msgstr "確定"
 
-#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:299 includes/class-seb-rest.php:281
+#: includes/class-seb-booking.php:100 includes/class-seb-booking.php:150 includes/class-seb-booking.php:238 includes/class-seb-booking.php:423 includes/class-seb-rest.php:281
 msgid "The site is busy. Please try again in a moment."
 msgstr "ただいま混み合っています。少し待ってから、もう一度お試しください。"
 
-#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:376
+#: includes/class-seb-booking.php:156 includes/class-seb-booking.php:283 includes/class-seb-booking.php:500
 msgid "There is no session at this date and time."
 msgstr "この日時には回がありません。"
 
-#: includes/class-seb-booking.php:179
+#: includes/class-seb-booking.php:246
+msgid "This booking was already imported."
+msgstr "この予約は取り込み済みです。"
+
+#: includes/class-seb-booking.php:303
 msgid "This day is a closed day."
 msgstr "この日は休日です。"
 
-#: includes/class-seb-booking.php:181
+#: includes/class-seb-booking.php:305
 msgid "Booking for this session has closed (deadline or start time passed)."
 msgstr "この回は受付を終了しています（締切または開始時刻を過ぎています）。"
 
-#: includes/class-seb-booking.php:183
+#: includes/class-seb-booking.php:307
 msgid "This session is after the booking period, so customers cannot book it yet."
 msgstr "この回は予約期間より先のため、お客様はまだ予約できません。"
 
 #. translators: 1: seats left, 2: capacity.
-#: includes/class-seb-booking.php:188
+#: includes/class-seb-booking.php:312
 msgid "Only %1$d seat is left (capacity %2$d). Saving goes over the capacity."
 msgid_plural "Only %1$d seats are left (capacity %2$d). Saving goes over the capacity."
 msgstr[0] "残りは%1$d席です（定員%2$d名）。保存すると定員を超えます。"
 
-#: includes/class-seb-booking.php:510
+#: includes/class-seb-booking.php:634
 msgid "Someone else changed this booking first. Please check it again."
 msgstr "ほかの人が先にこの予約を変更しました。内容を確認してください。"
 
-#: includes/class-seb-booking.php:619 includes/class-seb-booking.php:781
-msgid "No"
-msgstr "いいえ"
-
-#: includes/class-seb-booking.php:658
+#: includes/class-seb-booking.php:782
 msgid "Bookings cannot be approved until the shop phone number is set in Settings."
 msgstr "「設定」で店舗の電話番号を入力するまで、予約を承認できません。"
 
 #. translators: 1: category such as "Adult", 2: number of people.
-#: includes/class-seb-booking.php:714 includes/class-seb-booking.php:1034
+#: includes/class-seb-booking.php:838 includes/class-seb-booking.php:1158 includes/class-seb-importer.php:420
 msgid "%1$s: %2$d"
 msgstr "%1$s：%2$d名"
 
-#: includes/class-seb-booking.php:800
+#: includes/class-seb-booking.php:924
 msgid "Sorry, this session is now full. Please choose another date or time."
 msgstr "申し訳ありません。この回は満席になりました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:802
+#: includes/class-seb-booking.php:926
 msgid "Booking for this session has closed. Please choose another date or time."
 msgstr "この回の受付は終了しました。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:804
+#: includes/class-seb-booking.php:928
 msgid "This session is not open for booking yet. Please choose another date or time."
 msgstr "この回はまだ予約を受け付けていません。別の日時をお選びください。"
 
-#: includes/class-seb-booking.php:806
+#: includes/class-seb-booking.php:930
 msgid "This session is not available. Please choose another date or time."
 msgstr "この回は予約できません。別の日時をお選びください。"
 
 #. translators: %s: amount in yen.
-#: includes/class-seb-booking.php:818
+#: includes/class-seb-booking.php:942
 msgid "%s yen"
 msgstr "%s円"
 
-#: includes/class-seb-booking.php:863 includes/class-seb-booking.php:884
+#: includes/class-seb-booking.php:987 includes/class-seb-booking.php:1008
 msgid "Please check the highlighted fields."
 msgstr "入力内容をご確認ください。"
 
-#: includes/class-seb-booking.php:863
+#: includes/class-seb-booking.php:987
 msgid "Choose a session."
 msgstr "日時を選んでください。"
 
-#: includes/class-seb-booking.php:925
+#: includes/class-seb-booking.php:1049
 msgid "Enter the number of people as a number."
 msgstr "人数は数字で入力してください。"
 
 #. translators: %s: categories such as "Adult".
-#: includes/class-seb-booking.php:945
+#: includes/class-seb-booking.php:1069
 msgid "Enter at least 1 person for: %s"
 msgstr "1名以上入力してください：%s"
 
 #. translators: %d: number of people.
-#: includes/class-seb-booking.php:948
+#: includes/class-seb-booking.php:1072
 msgid "Up to %d people can be booked here. Please contact us for larger groups."
 msgstr "こちらから予約できるのは%d名までです。それより多い場合はお問い合わせください。"
 
 #. translators: %s: keys of the categories such as "senior: 2".
-#: includes/class-seb-booking.php:1004
+#: includes/class-seb-booking.php:1128
 msgid "The number of people cannot be changed: this booking has people in categories the event no longer has (%s), and how many of them use seats is not known. Other details can be changed."
 msgstr "人数は変更できません。この予約には今はない人数区分の人数（%s）があり、そのうち定員に数える人数が分からないためです。人数以外は変更できます。"
 
 #. translators: %d: number of seats.
-#: includes/class-seb-booking.php:1068
+#: includes/class-seb-booking.php:1192
 msgid "Only %d seat is left for this session."
 msgid_plural "Only %d seats are left for this session."
 msgstr[0] "この回の残りは%d席です。"
 
-#: includes/class-seb-booking.php:1136 includes/class-seb-rest.php:226
+#: includes/class-seb-booking.php:1262 includes/class-seb-rest.php:226
 msgid "Your booking could not be saved. Please try again."
 msgstr "予約を保存できませんでした。もう一度お試しください。"
 
@@ -1932,10 +2208,6 @@ msgstr "イベントが見つかりません。"
 msgid "No events found in Trash."
 msgstr "ゴミ箱にイベントはありません。"
 
-#: includes/class-seb-form-fields.php:45
-msgid "Full name"
-msgstr "氏名"
-
 #: includes/class-seb-form-fields.php:46
 msgid "Name (furigana)"
 msgstr "フリガナ"
@@ -1972,6 +2244,53 @@ msgstr "正しい電話番号を入力してください。"
 #: includes/class-seb-form-fields.php:285
 msgid "Please choose from the list."
 msgstr "選択肢から選んでください。"
+
+#. translators: %s: name of a calendar on the form.
+#: includes/class-seb-importer.php:157
+msgid "calendar: %s"
+msgstr "予約欄：%s"
+
+#. translators: %s: ID.
+#: includes/class-seb-importer.php:161
+msgid "service ID: %s"
+msgstr "サービスID：%s"
+
+#. translators: %d: position in the list of services.
+#: includes/class-seb-importer.php:164
+msgid "position %d, no service ID"
+msgstr "%d番目、サービスIDなし"
+
+#: includes/class-seb-importer.php:166
+msgid "no service ID"
+msgstr "サービスIDなし"
+
+#. translators: 1: name of a service, 2: details.
+#: includes/class-seb-importer.php:170
+msgid "%1$s (%2$s)"
+msgstr "%1$s（%2$s）"
+
+#: includes/class-seb-importer.php:322
+msgid "Error while writing to the database. Nothing of this booking was saved, so it can be imported again."
+msgstr "データベースに書き込めませんでした。この予約は保存されていないので、もう一度取り込めます。"
+
+#: includes/class-seb-importer.php:369
+msgid "The start time could not be read."
+msgstr "開始時刻を読み取れません。"
+
+#. translators: %s: name of a service.
+#: includes/class-seb-importer.php:377
+msgid "Several services are called \"%s\", and the submission does not tell which one it is. Check the event."
+msgstr "「%s」という名前のサービスが複数あり、どれの申込か区別できません。イベントが合っているか確かめてください。"
+
+#. translators: %s: answer such as "two adults".
+#: includes/class-seb-importer.php:408
+msgid "The number of people could not be read from \"%s\"."
+msgstr "「%s」から人数を読み取れません。"
+
+#. translators: %s: names of form fields.
+#: includes/class-seb-importer.php:489
+msgid "These answers will be lost, because it is not decided whether they mean \"Yes\" or \"No\" and the remarks field is hidden: %s"
+msgstr "「はい」「いいえ」が決まっておらず、備考も非表示のため、次の回答は取り込まれません：%s"
 
 #: includes/class-seb-install.php:62
 msgctxt "User role"
