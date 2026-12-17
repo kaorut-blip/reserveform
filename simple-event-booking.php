@@ -50,6 +50,7 @@ define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-data-registry.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-i18n.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-install.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-db.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-event-type.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-schedule.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rules.php';

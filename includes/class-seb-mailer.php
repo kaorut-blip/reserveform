@@ -486,19 +486,17 @@ final class SEB_Mailer {
 	private static function log( int $booking_id, string $type, string $recipient, bool $sent, string $error, string $message ) {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
-		$wpdb->insert(
-			SEB_Install::table_name( 'mail_log' ),
-			array(
-				'booking_id'    => $booking_id,
-				'mail_type'     => $type,
-				'recipient'     => $recipient,
-				'result'        => $sent ? 'sent' : 'failed',
-				'error_message' => $sent ? null : ( '' !== $error ? $error : __( 'The email could not be sent.', 'simple-event-booking' ) ),
-				'message'       => '' !== trim( $message ) ? $message : null,
-				'sent_at'       => ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' ),
-			)
+		$row = array(
+			'booking_id'    => $booking_id,
+			'mail_type'     => $type,
+			'recipient'     => $recipient,
+			'result'        => $sent ? 'sent' : 'failed',
+			'error_message' => $sent ? null : ( '' !== $error ? $error : __( 'The email could not be sent.', 'simple-event-booking' ) ),
+			'message'       => '' !== trim( $message ) ? $message : null,
+			'sent_at'       => ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d H:i:s' ),
 		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Custom table.
+		SEB_DB::run_private( static fn() => $wpdb->insert( SEB_Install::table_name( 'mail_log' ), $row ), 'mail_log_insert', $booking_id );
 	}
 
 	/**
