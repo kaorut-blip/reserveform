@@ -43,7 +43,7 @@ if ( array() !== $seb_conflicts ) {
 }
 
 define( 'SEB_VERSION', '0.1.4' );
-define( 'SEB_DB_VERSION', '1.6.0' );
+define( 'SEB_DB_VERSION', '1.7.0' );
 define( 'SEB_PLUGIN_FILE', __FILE__ );
 define( 'SEB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -62,6 +62,8 @@ require_once SEB_PLUGIN_DIR . 'includes/class-seb-transients.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-settings.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-mailer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-booking-query.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-ahb-source.php';
+require_once SEB_PLUGIN_DIR . 'includes/class-seb-importer.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-rest.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-privacy.php';
 require_once SEB_PLUGIN_DIR . 'includes/class-seb-cron.php';
@@ -78,6 +80,7 @@ require_once SEB_PLUGIN_DIR . 'admin/class-seb-manual-booking.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-booking-edit.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-bookings-export.php';
 require_once SEB_PLUGIN_DIR . 'admin/class-seb-calendar-page.php';
+require_once SEB_PLUGIN_DIR . 'admin/class-seb-import-page.php';
 
 register_activation_hook( __FILE__, array( 'SEB_Install', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'SEB_Cron', 'unschedule' ) );
@@ -101,5 +104,6 @@ SEB_Settings_Page::init();
 SEB_Bookings_Page::init();
 SEB_Bookings_Export::init();
 SEB_Calendar_Page::init();
+SEB_Import_Page::init();
 
 add_action( 'init', array( 'SEB_Install', 'maybe_upgrade' ), 5 );
