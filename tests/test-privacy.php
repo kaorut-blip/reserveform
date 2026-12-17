@@ -675,7 +675,7 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 		$id    = $this->add_booking( '2026-12-01' );
 		$other = $this->add_booking( '2026-12-02' );
 
-		$result = $this->with_customer_changed_before( $id, '/^UPDATE .* SET name/', static fn() => SEB_Privacy::erase( 'GUEST@example.com', 1 ) );
+		$result = $this->with_customer_changed_before( $id, '/^UPDATE .* LEFT JOIN/', static fn() => SEB_Privacy::erase( 'GUEST@example.com', 1 ) );
 		$this->assertSame(
 			array(
 				'items_removed'  => true,
@@ -701,7 +701,7 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 	public function test_erase_of_a_booking_deleted_meanwhile() {
 		$id     = $this->add_booking( '2026-12-01' );
 		$delete = static function ( $query ) use ( $id, &$delete ) {
-			if ( str_starts_with( $query, 'UPDATE `' . SEB_Install::table_name( 'bookings' ) . '` SET name' ) ) {
+			if ( str_starts_with( $query, 'UPDATE `' . SEB_Install::table_name( 'bookings' ) . '`' ) ) {
 				remove_filter( 'query', $delete );
 				SEB_Booking::delete( $id );
 			}
@@ -716,14 +716,57 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A failed write is reported, and the booking is kept as it is.
+	 * If a booking cannot be anonymized, neither it nor its mail log changes, also not the emails to
+	 * another address. The other bookings are erased. Running it again erases the rest.
 	 */
 	public function test_erase_when_a_write_fails() {
-		$id     = $this->add_booking( '2026-12-01' );
-		$result = $this->with_failing_query( 'UPDATE `{bookings}` SET name', static fn() => SEB_Privacy::erase( 'guest@example.com', 1 ) );
+		$id    = $this->add_booking( '2026-12-01' );
+		$other = $this->add_booking( '2026-12-02' );
+		$this->add_mail( $id, 'old@example.com' );
+		$before = SEB_Booking::get( $id );
+		$count  = count( $this->log_rows( $id ) );
+		$erase  = static fn() => SEB_Privacy::erase( 'guest@example.com', 1 );
 
-		$this->assertTrue( $result['items_retained'] );
-		$this->assertCount( 1, $result['messages'] );
-		$this->assertFalse( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+		// Only the first update fails: the column of the condition is missing.
+		$break = static function ( $query ) use ( &$break ) {
+			if ( ! str_starts_with( $query, 'UPDATE' ) ) {
+				return $query;
+			}
+			remove_filter( 'query', $break );
+			return str_replace( 'WHERE b.id', 'WHERE b.no_such_column', $query );
+		};
+		add_filter( 'query', $break );
+		global $wpdb;
+		$suppressed = $wpdb->suppress_errors( true );
+		$result     = $erase();
+		$wpdb->suppress_errors( $suppressed );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'seb_erase_failed', $result->get_error_code() );
+		$this->assertSame( array( "The personal data of booking {$id} could not be removed. Please try again." ), $result->get_error_messages() );
+		$this->assertSame( $before, SEB_Booking::get( $id ) );
+		$this->assertContains( 'old@example.com', array_column( $this->log_rows( $id ), 'recipient' ) );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $other ) ) );
+
+		$again = $erase();
+		$this->assertTrue( $again['items_removed'] );
+		$this->assertTrue( $again['done'] );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+		$this->assertSame( array_fill( 0, $count, '' ), array_column( $this->log_rows( $id ), 'recipient' ) );
+		$this->assertSame( array_fill( 0, $count, null ), array_column( $this->log_rows( $id ), 'message' ) );
+	}
+
+	/**
+	 * A booking without any email in its mail log is anonymized too.
+	 */
+	public function test_booking_without_mail_log() {
+		global $wpdb;
+
+		$id = $this->add_booking( '2026-12-01' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data.
+		$wpdb->delete( SEB_Install::table_name( 'mail_log' ), array( 'booking_id' => $id ) );
+
+		$this->assertTrue( SEB_Privacy::erase( 'guest@example.com', 1 )['items_removed'] );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
 	}
 }

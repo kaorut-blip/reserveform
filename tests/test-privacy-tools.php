@@ -165,10 +165,22 @@ class SEB_Privacy_Tools_Test extends WP_Ajax_UnitTestCase {
 	 * @return array<string, mixed> Response.
 	 */
 	private function while_the_search_fails( callable $send ): array {
+		return $this->while_a_query_fails( 'SELECT * FROM', 'bookings', $send );
+	}
+
+	/**
+	 * Sends a request while the queries of a kind fail in MySQL (the table is missing).
+	 *
+	 * @param string   $verb  Start of the queries, up to the table.
+	 * @param string   $table Name of the table, such as bookings.
+	 * @param callable $send  Sends the request.
+	 * @return array<string, mixed> Response.
+	 */
+	private function while_a_query_fails( string $verb, string $table, callable $send ): array {
 		global $wpdb;
 
-		$table = SEB_Install::table_name( 'bookings' );
-		$break = static fn( $query ) => str_starts_with( $query, "SELECT * FROM `{$table}` WHERE email" ) ? str_replace( $table, 'seb_no_such_table', $query ) : $query;
+		$table = SEB_Install::table_name( $table );
+		$break = static fn( $query ) => str_starts_with( $query, "{$verb} `{$table}`" ) ? str_replace( $table, 'seb_no_such_table', $query ) : $query;
 
 		$suppressed = $wpdb->suppress_errors( true );
 		add_filter( 'query', $break );
@@ -252,6 +264,48 @@ class SEB_Privacy_Tools_Test extends WP_Ajax_UnitTestCase {
 			$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
 			$this->assertSame( array( '' ), $this->recipients( $id ) );
 		}
+	}
+
+	/**
+	 * A request is not completed either if a write fails. The same request erases the rest.
+	 *
+	 * @dataProvider data_writes
+	 * @param string $table      Table of the update that fails.
+	 * @param bool   $anonymized Whether the booking is anonymized by then.
+	 */
+	public function test_erasure_whose_write_fails( string $table, bool $anonymized ) {
+		$id = $this->add_booking();
+		// An email to this address about a booking that now has another address.
+		$moved = $this->add_booking();
+		$this->assertSame( 1, $GLOBALS['wpdb']->update( SEB_Install::table_name( 'bookings' ), array( 'email' => 'new@example.com' ), array( 'id' => $moved ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test data.
+		$request_id = $this->request( 'remove_personal_data' );
+
+		$response = $this->while_a_query_fails( 'UPDATE', $table, fn() => $this->send( 'erase', $request_id ) );
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( array( 'seb_erase_failed' ), array_column( $response['data'], 'code' ) );
+		$this->assertStringNotContainsString( self::EMAIL, $this->_last_response );
+		$this->assertStringNotContainsString( 'UPDATE', $this->_last_response );
+		$this->assert_open( $request_id );
+		$this->assertSame( $anonymized, SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+
+		$this->assertTrue( $this->send( 'erase', $request_id )['success'] );
+		$this->assert_completed( $request_id );
+		$this->assertTrue( SEB_Privacy::is_anonymized( SEB_Booking::get( $id ) ) );
+		$this->assertSame( array( '' ), $this->recipients( $id ) );
+		$this->assertSame( array( '' ), $this->recipients( $moved ) );
+		$this->assertSame( 'new@example.com', SEB_Booking::get( $moved )['email'] );
+	}
+
+	/**
+	 * The updates of the eraser.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public function data_writes(): array {
+		return array(
+			'booking'                    => array( 'bookings', false ),
+			'emails sent to the address' => array( 'mail_log', true ),
+		);
 	}
 
 	/**
