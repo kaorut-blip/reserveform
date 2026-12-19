@@ -158,8 +158,7 @@ final class SEB_Manual_Booking {
 
 		$sessions = SEB_Schedule::get_sessions( $event_id, $date, $date )[ $date ] ?? array();
 		if ( array() === $sessions ) {
-			echo '<p class="seb-add-no-session">' . esc_html__( 'There are no sessions on this day. Choose another date.', 'simple-event-booking' ) . '</p>';
-			return;
+			echo '<p class="seb-add-no-session">' . esc_html__( 'There are no sessions on this day. You can still save a booking at a time that is not in the schedule.', 'simple-event-booking' ) . '</p>';
 		}
 
 		self::render_form( $event_id, $date, $sessions );
@@ -261,10 +260,13 @@ final class SEB_Manual_Booking {
 	/**
 	 * Renders the table of the session, the people and the answers.
 	 *
+	 * The last choice is a time that is not in the schedule, typed in (`seb_time` is "other").
+	 *
 	 * @param int                              $event_id   Event.
 	 * @param array<int, array<string, mixed>> $sessions   Sessions to choose from. A session may have a
 	 *                                                     `note` shown after it.
-	 * @param string                           $time       Chosen start time.
+	 * @param string                           $time       Chosen start time; one that is not in $sessions
+	 *                                                     is shown as the time not in the schedule.
 	 * @param array<mixed>                     $quantities People keyed by category key.
 	 * @param array<mixed>                     $answers    Answers keyed by field key.
 	 * @param array<string, string>            $errors     Errors keyed by field key.
@@ -273,6 +275,7 @@ final class SEB_Manual_Booking {
 	public static function render_fields( int $event_id, array $sessions, string $time, array $quantities, array $answers, array $errors ) {
 		$labels   = SEB_Calendar_Page::status_labels();
 		$required = ' <span class="seb-required">' . esc_html__( '(required)', 'simple-event-booking' ) . '</span>';
+		$other    = '' !== $time && ! in_array( $time, array_column( $sessions, 'time' ), true ) ? $time : '';
 		?>
 		<table class="form-table" role="presentation">
 			<tbody>
@@ -297,6 +300,12 @@ final class SEB_Manual_Booking {
 									<?php endif; ?>
 								</label><br>
 							<?php endforeach; ?>
+							<label class="seb-add-session seb-add-other-time">
+								<input type="radio" name="seb_time" value="other" id="seb-add-other-time-choice" <?php checked( '' !== $other || array() === $sessions ); ?>>
+								<strong><?php esc_html_e( 'Time not in the schedule', 'simple-event-booking' ); ?></strong>
+							</label>
+							<input type="time" name="seb_other_time" value="<?php echo esc_attr( $other ); ?>" aria-label="<?php esc_attr_e( 'Time not in the schedule', 'simple-event-booking' ); ?>" data-seb-other-time>
+							<br><span class="description"><?php esc_html_e( 'Only the booking is saved. No session is made, so customers cannot book this time.', 'simple-event-booking' ); ?></span>
 						</fieldset>
 						<?php self::render_field_error( $errors, 'time' ); ?>
 					</td>
@@ -363,10 +372,15 @@ final class SEB_Manual_Booking {
 	 * @return array<string, mixed> Input for SEB_Booking.
 	 */
 	public static function read_input( array $post ): array {
+		$time = sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' );
+		if ( 'other' === $time ) {
+			$time = sanitize_text_field( is_scalar( $post['seb_other_time'] ?? '' ) ? (string) ( $post['seb_other_time'] ?? '' ) : '' );
+		}
+
 		return array(
 			'event'      => absint( $post['seb_event'] ?? 0 ),
 			'date'       => sanitize_text_field( is_scalar( $post['seb_date'] ?? '' ) ? (string) ( $post['seb_date'] ?? '' ) : '' ),
-			'time'       => sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' ),
+			'time'       => $time,
 			// Numbers are checked by SEB_Booking, answers are sanitized by SEB_Form_Fields::validate().
 			'quantities' => is_array( $post['seb_quantities'] ?? null ) ? $post['seb_quantities'] : array(),
 			'fields'     => is_array( $post['seb_fields'] ?? null ) ? $post['seb_fields'] : array(),

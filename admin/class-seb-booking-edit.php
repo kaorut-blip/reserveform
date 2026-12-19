@@ -294,8 +294,7 @@ final class SEB_Booking_Edit {
 		$is_current = (int) $current['event_id'] === $event_id && (string) $current['event_date'] === $date;
 		$sessions   = self::sessions( $current, $event_id, $date, $is_current );
 		if ( array() === $sessions ) {
-			echo '<p class="seb-add-no-session">' . esc_html__( 'There are no sessions on this day. Choose another date.', 'simple-event-booking' ) . '</p>';
-			return;
+			echo '<p class="seb-add-no-session">' . esc_html__( 'There are no sessions on this day. You can still save a booking at a time that is not in the schedule.', 'simple-event-booking' ) . '</p>';
 		}
 
 		self::render_form( $current, $event_id, $date, $sessions, $is_current );

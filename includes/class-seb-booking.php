@@ -127,7 +127,8 @@ final class SEB_Booking {
 	 * Only the session, the people and the name are required. No email is sent. A closed day, a
 	 * passed deadline or too few seats only stop the saving until the staff member confirms it
 	 * ($confirmed); this is checked again while the session is locked. The limit per booking does
-	 * not apply.
+	 * not apply. A time without a session can be saved the same way: only the booking is saved, and no
+	 * session is made (see unscheduled_warning()).
 	 *
 	 * @param array<string, mixed>   $input     Input (see class description).
 	 * @param int                    $user_id   Staff member who adds the booking.
@@ -152,12 +153,8 @@ final class SEB_Booking {
 
 		try {
 			$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
-			if ( null === $session ) {
-				$saved = self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
-			} else {
-				$warning = self::manual_warning( $session, $booking['counted_people'] );
-				$saved   = '' !== $warning && ! $confirmed ? self::error( 'warning', $warning, 409 ) : self::insert( $booking, $now, $user_id );
-			}
+			$warning = null === $session ? self::unscheduled_warning( $booking, $now ) : self::manual_warning( $session, $booking['counted_people'] );
+			$saved   = '' !== $warning && ! $confirmed ? self::error( 'warning', $warning, 409 ) : self::insert( $booking, $now, $user_id );
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
@@ -323,6 +320,37 @@ final class SEB_Booking {
 			'added'    => $added,
 			'capacity' => (int) $session['capacity'],
 		);
+	}
+
+	/**
+	 * Why staff should think twice before saving a booking at a time without a session. Such a booking
+	 * is saved alone: no session is made, so customers cannot book the time and the seats are not
+	 * counted against a capacity. A closed day and a passed deadline are told as for a session.
+	 *
+	 * @param array<string, mixed>   $booking Validated booking.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return string Never empty.
+	 */
+	private static function unscheduled_warning( array $booking, ?DateTimeImmutable $now ): string {
+		$warnings = array( __( 'This time is not in the schedule. Only the booking is saved, and no session is made (it is not shown on the booking calendar for customers, and the capacity is not checked).', 'simple-event-booking' ) );
+		if ( SEB_Schedule::is_stopped( $booking['event_id'], $booking['event_date'], $booking['start_time'] ) ) {
+			$warnings[] = __( 'The session at this time is stopped (on the Closures screen or by an override of the event).', 'simple-event-booking' );
+		}
+
+		$status = SEB_Schedule::get_unscheduled_status( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
+		if ( in_array( $status, array( SEB_Schedule::STATUS_CLOSED, SEB_Schedule::STATUS_DEADLINE ), true ) ) {
+			// Only the status matters here: there are no seats to count.
+			$warnings[] = self::manual_warning(
+				array(
+					'status'    => $status,
+					'remaining' => PHP_INT_MAX,
+					'capacity'  => 0,
+				),
+				0
+			);
+		}
+
+		return implode( ' ', $warnings );
 	}
 
 	/**
@@ -531,13 +559,11 @@ final class SEB_Booking {
 			|| (string) $current['start_time'] !== $booking['start_time'];
 
 		if ( $rescheduled ) {
-			if ( null === $session ) {
-				return self::error( 'unavailable', __( 'There is no session at this date and time.', 'simple-event-booking' ), 409 );
-			}
-			$warning = self::manual_warning( $session, $booking['counted_people'] );
+			$warning = null === $session ? self::unscheduled_warning( $booking, $now ) : self::manual_warning( $session, $booking['counted_people'] );
 		} elseif ( null !== $session && $booking['counted_people'] > (int) $current['counted_people'] ) {
-			// The seats of this booking are free for itself.
-			$session['remaining'] += (int) $current['counted_people'];
+			// The seats of this booking are free for itself. The remaining seats of the session are
+			// never below 0, so they are counted again without this booking (it may be over the capacity).
+			$session['remaining'] = max( 0, (int) $session['capacity'] - ( (int) $session['booked'] - (int) $current['counted_people'] ) );
 
 			$warning = self::manual_warning( $session, $booking['counted_people'] );
 		}

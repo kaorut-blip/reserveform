@@ -254,8 +254,16 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		$this->assertSame( 8, $this->remaining( '2027-01-20' ) );
 		$this->assertSame( 5, $this->remaining( '2027-01-21', '14:00' ) );
 
+		$result = $this->update( $id, array( 'time' => '12:00' ) );
+		$this->assertSame( 'seb_warning', $result->get_error_code() );
+		$this->assertStringStartsWith( 'This time is not in the schedule.', $result->get_error_message() );
+		$this->assertSame( '14:00', SEB_Booking::get( $id )['start_time'] );
+
 		$result = $this->update( $id, array( 'time' => '12:00' ), true );
-		$this->assertSame( 'seb_unavailable', $result->get_error_code(), 'No session at 12:00, even when confirmed.' );
+		$this->assertTrue( $result['rescheduled'] );
+		$this->assertSame( '12:00', SEB_Booking::get( $id )['start_time'] );
+		$this->assertSame( 8, $this->remaining( '2027-01-21', '14:00' ) );
+		$this->assertIsArray( $this->update( $id, array( 'fields' => array( 'phone' => '090-2222-3333' ) ) ), 'Other details change without a warning.' );
 
 		$result = $this->update( $id, array( 'fields' => array( 'name' => ' ' ) ), true );
 		$this->assertSame( 'seb_invalid', $result->get_error_code() );
@@ -282,6 +290,17 @@ class SEB_Booking_Edit_Test extends WP_UnitTestCase {
 		$this->assertSame( 2, SEB_Booking::get( $id )['counted_people'] );
 
 		$this->assertIsArray( $this->update( $id, array( 'quantities' => array( 'adult' => 1 ) ) ), 'Fewer people.' );
+
+		// Staff can go over the capacity and the limit per booking (4), and do so again.
+		$alone  = $this->book_online( '2027-01-22', 2 );
+		$result = $this->update( $alone, array( 'quantities' => array( 'adult' => 12 ) ) );
+		$this->assertStringContainsString( 'Only 8 seats are left (capacity 8)', $result->get_error_message() );
+		$this->assertIsArray( $this->update( $alone, array( 'quantities' => array( 'adult' => 12 ) ), true ) );
+		$this->assertSame( 12, SEB_Booking::get( $alone )['counted_people'] );
+		$result = $this->update( $alone, array( 'quantities' => array( 'adult' => 15 ) ) );
+		$this->assertStringContainsString( 'Only 8 seats are left (capacity 8)', $result->get_error_message(), 'Not the seats of the booking added to 0.' );
+		$this->assertIsArray( $this->update( $alone, array( 'quantities' => array( 'adult' => 15 ) ), true ) );
+		$this->assertSame( 15, SEB_Booking::get( $alone )['counted_people'] );
 
 		$result = $this->update( $id, array( 'date' => '2027-01-07' ) );
 		$this->assertSame( 'seb_warning', $result->get_error_code(), 'The deadline (3 days before) has passed.' );

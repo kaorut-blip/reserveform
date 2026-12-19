@@ -189,6 +189,39 @@ final class SEB_Schedule {
 			return null;
 		}
 
+		return self::virtual_session( $event_id, $date, $time, $now );
+	}
+
+	/**
+	 * Status that a time without a session would have as a session (closed day, deadline and so on),
+	 * for a booking that staff save outside the schedule. A "stop" at this time is not considered.
+	 *
+	 * @param int                    $event_id Event post ID.
+	 * @param string                 $date     Date, Y-m-d.
+	 * @param string                 $time     Start time, H:i or H:i:s.
+	 * @param DateTimeImmutable|null $now      Current time (for tests).
+	 * @return string|null One of the STATUS_* constants; null if the event cannot take bookings.
+	 */
+	public static function get_unscheduled_status( int $event_id, string $date, string $time, ?DateTimeImmutable $now = null ): ?string {
+		$time = self::normalize_time( $time );
+		if ( null === $time || ! self::parse_date( $date ) ) {
+			return null;
+		}
+		$session = self::virtual_session( $event_id, $date, $time, $now );
+
+		return null === $session ? null : (string) $session['status'];
+	}
+
+	/**
+	 * The session at this time with an "add" override without a capacity applied after the saved ones.
+	 *
+	 * @param int                    $event_id Event post ID.
+	 * @param string                 $date     Date, Y-m-d.
+	 * @param string                 $time     Start time, H:i.
+	 * @param DateTimeImmutable|null $now      Current time.
+	 * @return array<string, mixed>|null
+	 */
+	private static function virtual_session( int $event_id, string $date, string $time, ?DateTimeImmutable $now ): ?array {
 		$added = array(
 			'event_date' => $date,
 			'start_time' => $time,

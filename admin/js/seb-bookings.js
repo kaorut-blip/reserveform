@@ -2,7 +2,8 @@
  * Bookings list: asks before approving bookings in bulk, because emails are sent at once, and
  * before deleting bookings, which cannot be undone.
  * Booking details: asks before deleting the booking.
- * "Add a booking": shows the sessions of the day as soon as the event or the date is changed.
+ * "Add a booking": shows the sessions of the day as soon as the event or the date is changed, and
+ * chooses "Time not in the schedule" when a time is typed in.
  */
 ( function () {
 	'use strict';
@@ -13,6 +14,17 @@
 				// An unfinished date (typed digit by digit) is empty until it is complete.
 				if ( '' !== field.value ) {
 					form.submit();
+				}
+			} );
+		} );
+	} );
+
+	document.querySelectorAll( '[data-seb-other-time]' ).forEach( ( field ) => {
+		const choice = document.getElementById( 'seb-add-other-time-choice' );
+		[ 'focus', 'input' ].forEach( ( type ) => {
+			field.addEventListener( type, () => {
+				if ( choice ) {
+					choice.checked = true;
 				}
 			} );
 		} );
