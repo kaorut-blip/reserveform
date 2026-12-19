@@ -230,9 +230,6 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$result = SEB_Booking::create_manual( $this->input( array( 'time' => '' ) ), $this->staff_id, true, $this->now() );
 		$this->assertSame( array( 'time' ), array_keys( $result->get_error_data()['fields'] ) );
 
-		$result = SEB_Booking::create_manual( $this->input( array( 'time' => '12:00' ) ), $this->staff_id, true, $this->now() );
-		$this->assertSame( 'seb_unavailable', $result->get_error_code(), 'No session at 12:00, even when confirmed.' );
-
 		$draft  = self::factory()->post->create(
 			array(
 				'post_type'   => SEB_Event_Type::POST_TYPE,
@@ -267,6 +264,138 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->assertSame( 'seb_warning', $result->get_error_code() );
 		$this->assertStringContainsString( 'closed day', $result->get_error_message() );
 		$this->assertIsArray( SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, true, $this->now() ) );
+
+		$large  = $this->input(
+			array(
+				'date'       => '2027-01-22',
+				'quantities' => array( 'adult' => 12 ),
+			)
+		);
+		$result = SEB_Booking::create_manual( $large, $this->staff_id, false, $this->now() );
+		$this->assertStringContainsString( 'Only 8 seats are left (capacity 8). Saving goes over the capacity.', $result->get_error_message() );
+		$result = SEB_Booking::create_manual( $large, $this->staff_id, true, $this->now() );
+		$this->assertSame( 12, SEB_Booking::get( $result['id'] )['counted_people'], 'More than the capacity.' );
+		$this->assertSame( 0, SEB_Schedule::get_session( $this->event_id, '2027-01-22', '11:00', $this->now() )['remaining'] );
+	}
+
+	/**
+	 * A time that is not in the schedule is saved alone after a warning: no session is made, so it is
+	 * not offered to customers, and the seats are not checked. The status calendar lists it as not in
+	 * the schedule.
+	 */
+	public function test_time_not_in_the_schedule() {
+		global $wpdb;
+
+		$input  = $this->input(
+			array(
+				'time'       => '12:30',
+				'quantities' => array( 'adult' => 20 ),
+			)
+		);
+		$result = SEB_Booking::create_manual( $input, $this->staff_id, false, $this->now() );
+		$this->assertSame( 'seb_warning', $result->get_error_code() );
+		$this->assertSame( 'This time is not in the schedule. Only the booking is saved, and no session is made (it is not shown on the booking calendar for customers, and the capacity is not checked).', $result->get_error_message() );
+		$this->assertSame( array(), $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', SEB_Install::table_name( 'bookings' ) ) ) );
+
+		$result = SEB_Booking::create_manual( $input, $this->staff_id, true, $this->now() );
+		$this->assertIsArray( $result );
+		$booking = SEB_Booking::get( $result['id'] );
+		$this->assertSame( '12:30', $booking['start_time'] );
+		$this->assertSame( 'approved', $booking['status'] );
+		$this->assertSame( 20, (int) $booking['counted_people'] );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', SEB_Install::table_name( 'overrides' ) ) ), 'The schedule is not changed.' );
+		$this->assertNull( SEB_Schedule::get_session( $this->event_id, '2027-01-20', '12:30', $this->now() ), 'Customers cannot book it.' );
+		$this->assertSame( 8, SEB_Schedule::get_session( $this->event_id, '2027-01-20', '11:00', $this->now() )['remaining'] );
+
+		$listed = wp_list_filter( SEB_Calendar_Page::get_sessions( new DateTimeImmutable( '2027-01-01', wp_timezone() ), $this->event_id, $this->now() )['2027-01-20'], array( 'time' => '12:30' ) );
+		$this->assertSame( SEB_Calendar_Page::STATUS_UNSCHEDULED, reset( $listed )['status'] );
+	}
+
+	/**
+	 * Outside the schedule, a stopped session, a closed day and a passed deadline are told too. A typed
+	 * time of a session is a normal session.
+	 */
+	public function test_warnings_for_a_time_not_in_the_schedule() {
+		SEB_Rules::save_session_stops( $this->event_id, '2027-01-25', array( '11:00' ), array( '11:00' ) );
+		SEB_Closures::add( '2027-01-25', null );
+
+		$result = SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, false, $this->now() );
+		$this->assertSame( 'seb_warning', $result->get_error_code() );
+		$this->assertStringStartsWith( 'This time is not in the schedule.', $result->get_error_message() );
+		$this->assertStringContainsString( 'The session at this time is stopped', $result->get_error_message() );
+		$this->assertStringContainsString( 'This day is a closed day.', $result->get_error_message() );
+
+		$result = SEB_Booking::create_manual(
+			$this->input(
+				array(
+					'date' => '2027-01-06',
+					'time' => '18:00',
+				)
+			),
+			$this->staff_id,
+			false,
+			$this->now()
+		);
+		$this->assertStringContainsString( 'has closed', $result->get_error_message(), 'The deadline (3 days before) has passed.' );
+		$this->assertStringNotContainsString( 'stopped', $result->get_error_message() );
+
+		$input = SEB_Manual_Booking::read_input(
+			array(
+				'seb_event'      => (string) $this->event_id,
+				'seb_date'       => '2027-01-20',
+				'seb_time'       => 'other',
+				'seb_other_time' => '11:00',
+				'seb_quantities' => array( 'adult' => '2' ),
+				'seb_fields'     => array( 'name' => 'Phone Customer' ),
+			)
+		);
+		$this->assertSame( '11:00', $input['time'] );
+		$this->assertIsArray( SEB_Booking::create_manual( $input, $this->staff_id, false, $this->now() ), 'A session with seats needs no confirmation.' );
+		$this->assertSame( 6, SEB_Schedule::get_session( $this->event_id, '2027-01-20', '11:00', $this->now() )['remaining'] );
+	}
+
+	/**
+	 * A day without sessions still has the form, with the time not in the schedule chosen. After a
+	 * warning the typed time is shown again.
+	 */
+	public function test_screen_for_a_time_not_in_the_schedule() {
+		SEB_Rules::save_session_stops( $this->event_id, '2030-01-10', array( '11:00' ), array( '11:00' ) );
+		$_GET = array(
+			'event' => (string) $this->event_id,
+			'date'  => '2030-01-10',
+		);
+		ob_start();
+		SEB_Manual_Booking::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'There are no sessions on this day. You can still save', $html );
+		$this->assertStringContainsString( 'name="seb_time" value="other" id="seb-add-other-time-choice"  checked=\'checked\'', $html );
+		$this->assertStringContainsString( 'name="seb_quantities[adult]"', $html );
+
+		$post = array(
+			'seb_event'      => (string) $this->event_id,
+			'seb_date'       => '2030-01-10',
+			'seb_time'       => 'other',
+			'seb_other_time' => '16:45',
+			'seb_quantities' => array( 'adult' => '2' ),
+			'seb_fields'     => array( 'name' => 'Phone Customer' ),
+		);
+		$this->assertNull( SEB_Manual_Booking::process( $post ) );
+		ob_start();
+		SEB_Manual_Booking::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'This time is not in the schedule.', $html );
+		$this->assertStringContainsString( 'name="seb_other_time" value="16:45"', $html );
+		$this->assertStringContainsString( 'name="seb_confirm_warning"', $html );
+
+		SEB_Manual_Booking::reset();
+		$args = SEB_Manual_Booking::process( $post + array( 'seb_confirm_warning' => '1' ) );
+		$this->assertSame( '16:45', SEB_Booking::get( $args['id'] )['start_time'] );
+
+		SEB_Manual_Booking::reset();
+		$this->assertNull( SEB_Manual_Booking::process( array( 'seb_other_time' => '' ) + $post ) );
+		ob_start();
+		SEB_Manual_Booking::render();
+		$this->assertStringContainsString( 'Choose a session.', (string) ob_get_clean(), 'A time must be typed in.' );
 	}
 
 	/**
@@ -298,6 +427,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-seb-auto-submit', $html );
 		$this->assertStringContainsString( 'value="2030-01-10"', $html );
 		$this->assertStringContainsString( 'name="seb_time" value="11:00"  checked=\'checked\'', $html );
+		$this->assertStringContainsString( 'name="seb_time" value="other" id="seb-add-other-time-choice" >', $html, 'Offered, not chosen.' );
 		$this->assertStringContainsString( '8 of 8 seats left', $html );
 		$this->assertStringContainsString( 'name="seb_quantities[adult]"', $html );
 		$this->assertStringContainsString( 'name="seb_quantities[infant]"', $html );
