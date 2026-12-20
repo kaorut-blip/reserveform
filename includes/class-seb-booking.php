@@ -126,17 +126,21 @@ final class SEB_Booking {
 	 *
 	 * Only the session, the people and the name are required. No email is sent. A closed day, a
 	 * passed deadline or too few seats only stop the saving until the staff member confirms it
-	 * ($confirmed); this is checked again while the session is locked. The limit per booking does
+	 * ($confirmed: the key of the warning they saw, see warning_key()); this is checked again while
+	 * the session is locked, and a warning that differs from the confirmed one is shown again. The
+	 * limit per booking does
 	 * not apply. A time without a session can be saved the same way: only the booking is saved, and no
 	 * session is made (see unscheduled_warning()).
 	 *
 	 * @param array<string, mixed>   $input     Input (see class description).
 	 * @param int                    $user_id   Staff member who adds the booking.
-	 * @param bool                   $confirmed Whether the staff member confirmed the warning.
+	 * @param string                 $confirmed Key of the warning that the staff member confirmed
+	 *                                          (`confirm` of the warning error); empty if none.
 	 * @param DateTimeImmutable|null $now       Current time (for tests).
-	 * @return array{id: int, number: string}|WP_Error The error `seb_warning` asks for the confirmation.
+	 * @return array{id: int, number: string}|WP_Error The error `seb_warning` asks for the confirmation;
+	 *                                                 its data has the key to confirm it (`confirm`).
 	 */
-	public static function create_manual( array $input, int $user_id, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
+	public static function create_manual( array $input, int $user_id, string $confirmed = '', ?DateTimeImmutable $now = null ) {
 		global $wpdb;
 
 		$booking = self::validate( $input, true );
@@ -154,7 +158,8 @@ final class SEB_Booking {
 		try {
 			$session = SEB_Schedule::get_session( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
 			$warning = null === $session ? self::unscheduled_warning( $booking, $now ) : self::manual_warning( $session, $booking['counted_people'] );
-			$saved   = '' !== $warning && ! $confirmed ? self::error( 'warning', $warning, 409 ) : self::insert( $booking, $now, $user_id );
+			$key     = self::warning_key( 'add', $booking, $warning );
+			$saved   = '' !== $warning && ! hash_equals( $key, $confirmed ) ? self::error( 'warning', $warning, 409, array( 'confirm' => $key ) ) : self::insert( $booking, $now, $user_id );
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Database lock.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
@@ -337,20 +342,64 @@ final class SEB_Booking {
 			$warnings[] = __( 'The session at this time is stopped (on the Closures screen or by an override of the event).', 'simple-event-booking' );
 		}
 
+		$warnings[] = self::unscheduled_status_warning( $booking, $now );
+
+		return implode( ' ', array_filter( $warnings ) );
+	}
+
+	/**
+	 * Closed day or passed deadline (start time included) at a time without a session, as for a
+	 * session. There is no capacity, so the seats are not told.
+	 *
+	 * @param array<string, mixed>   $booking Validated booking.
+	 * @param DateTimeImmutable|null $now     Current time.
+	 * @return string Empty if neither.
+	 */
+	private static function unscheduled_status_warning( array $booking, ?DateTimeImmutable $now ): string {
 		$status = SEB_Schedule::get_unscheduled_status( $booking['event_id'], $booking['event_date'], $booking['start_time'], $now );
-		if ( in_array( $status, array( SEB_Schedule::STATUS_CLOSED, SEB_Schedule::STATUS_DEADLINE ), true ) ) {
-			// Only the status matters here: there are no seats to count.
-			$warnings[] = self::manual_warning(
-				array(
-					'status'    => $status,
-					'remaining' => PHP_INT_MAX,
-					'capacity'  => 0,
-				),
-				0
-			);
+		if ( ! in_array( $status, array( SEB_Schedule::STATUS_CLOSED, SEB_Schedule::STATUS_DEADLINE ), true ) ) {
+			return '';
 		}
 
-		return implode( ' ', $warnings );
+		return self::manual_warning(
+			array(
+				'status'    => $status,
+				'remaining' => PHP_INT_MAX,
+				'capacity'  => 0,
+			),
+			0
+		);
+	}
+
+	/**
+	 * Key that ties the confirmation of a warning to what the staff member saw: the action (with the
+	 * booking and its version when it is changed), the event, the date, the start time, the people
+	 * and the warning itself. Saving checks it again while locked, so a confirmation never covers
+	 * another session, other people or a warning that changed in the meantime.
+	 *
+	 * @param string               $action  "add", or "edit:<booking ID>:<version>".
+	 * @param array<string, mixed> $booking Validated booking.
+	 * @param string               $warning Warning.
+	 * @return string Empty when there is no warning.
+	 */
+	private static function warning_key( string $action, array $booking, string $warning ): string {
+		if ( '' === $warning ) {
+			return '';
+		}
+
+		return wp_hash(
+			(string) wp_json_encode(
+				array(
+					$action,
+					(int) $booking['event_id'],
+					(string) $booking['event_date'],
+					(string) $booking['start_time'],
+					$booking['quantities'],
+					$warning,
+				)
+			),
+			'nonce'
+		);
 	}
 
 	/**
@@ -442,13 +491,14 @@ final class SEB_Booking {
 	 * @param array<string, mixed>   $input     Input (see class description).
 	 * @param string                 $version   version() of the booking when the screen was opened.
 	 * @param int                    $user_id   Staff member who changes the booking.
-	 * @param bool                   $confirmed Whether the staff member confirmed the warning.
+	 * @param string                 $confirmed Key of the warning that the staff member confirmed
+	 *                                          (`confirm` of the warning error or of prepare_edit()).
 	 * @param DateTimeImmutable|null $now       Current time (for tests).
 	 * @return array{rescheduled: bool, booking: array<string, mixed>}|WP_Error The booking as saved, for the
 	 *                                           notice to the customer. The error `seb_warning` asks for
 	 *                                           the confirmation; `seb_changed` means someone else changed it first.
 	 */
-	public static function update( int $id, array $input, string $version, int $user_id, bool $confirmed = false, ?DateTimeImmutable $now = null ) {
+	public static function update( int $id, array $input, string $version, int $user_id, string $confirmed = '', ?DateTimeImmutable $now = null ) {
 		global $wpdb;
 
 		$current = self::get( $id );
@@ -488,8 +538,8 @@ final class SEB_Booking {
 				// Read again while the booking and the session are locked: the seats are counted from here on.
 				$current = self::get( $id );
 				$checked = null === $current || self::version( $current ) !== $version ? self::conflict() : self::check_edit( $current, $booking, $now );
-				if ( ! is_wp_error( $checked ) && '' !== $checked['warning'] && ! $confirmed ) {
-					$checked = self::error( 'warning', $checked['warning'], 409 );
+				if ( ! is_wp_error( $checked ) && '' !== $checked['warning'] && ! hash_equals( $checked['confirm'], $confirmed ) ) {
+					$checked = self::error( 'warning', $checked['warning'], 409, array( 'confirm' => $checked['confirm'] ) );
 				}
 				if ( ! is_wp_error( $checked ) ) {
 					$checked = self::save_edit( $current, $checked, $user_id, $now );
@@ -560,6 +610,9 @@ final class SEB_Booking {
 
 		if ( $rescheduled ) {
 			$warning = null === $session ? self::unscheduled_warning( $booking, $now ) : self::manual_warning( $session, $booking['counted_people'] );
+		} elseif ( null === $session && $booking['counted_people'] > (int) $current['counted_people'] ) {
+			// Not in the schedule: there is no capacity, but a closed day or a passed deadline is told.
+			$warning = self::unscheduled_status_warning( $booking, $now );
 		} elseif ( null !== $session && $booking['counted_people'] > (int) $current['counted_people'] ) {
 			// The seats of this booking are free for itself. The remaining seats of the session are
 			// never below 0, so they are counted again without this booking (it may be over the capacity).
@@ -571,6 +624,7 @@ final class SEB_Booking {
 		return array(
 			'after'       => self::apply_edit( $current, $booking ),
 			'warning'     => $warning,
+			'confirm'     => self::warning_key( 'edit:' . (int) $current['id'] . ':' . self::version( $current ), $booking, $warning ),
 			'rescheduled' => $rescheduled,
 		);
 	}

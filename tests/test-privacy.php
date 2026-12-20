@@ -287,7 +287,7 @@ class SEB_Privacy_Test extends WP_UnitTestCase {
 				'phone' => '090-0000-3333',
 			),
 		);
-		$result = SEB_Booking::update( $id, $input, SEB_Booking::version( SEB_Booking::get( $id ) ), $staff, true );
+		$result = seb_test_update( $id, $input, SEB_Booking::version( SEB_Booking::get( $id ) ), $staff, true );
 		$this->assertWPError( $result );
 		$this->assertSame( 'seb_anonymized', $result->get_error_code() );
 		$this->assertSame( '', SEB_Booking::get( $id )['name'] );

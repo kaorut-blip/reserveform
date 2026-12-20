@@ -100,7 +100,7 @@ final class SEB_Manual_Booking {
 	 */
 	public static function process( array $post ): ?array {
 		$input  = self::read_input( $post );
-		$result = SEB_Booking::create_manual( $input, get_current_user_id(), ! empty( $post['seb_confirm_warning'] ) );
+		$result = SEB_Booking::create_manual( $input, get_current_user_id(), self::confirmed_key( $post ) );
 		if ( is_wp_error( $result ) ) {
 			self::$error = $result;
 			self::$input = $input;
@@ -224,7 +224,8 @@ final class SEB_Manual_Booking {
 	private static function render_form( int $event_id, string $date, array $sessions ) {
 		$errors = self::$error ? (array) ( self::$error->get_error_data()['fields'] ?? array() ) : array();
 		$time   = (string) ( self::$input['time'] ?? '' );
-		if ( '' === $time ) {
+		if ( array() === self::$input ) {
+			// Only when the form is first shown; after a submission the submitted choice is shown.
 			$open = wp_list_filter( $sessions, array( 'status' => SEB_Schedule::STATUS_AVAILABLE ) );
 			$time = (string) ( array() === $open ? '' : reset( $open )['time'] );
 		}
@@ -246,10 +247,11 @@ final class SEB_Manual_Booking {
 				$time,
 				(array) ( self::$input['quantities'] ?? array() ),
 				(array) ( self::$input['fields'] ?? array() ),
-				$errors
+				$errors,
+				! empty( self::$input['other'] )
 			);
 			if ( null !== self::$error && 'seb_warning' === self::$error->get_error_code() ) {
-				self::render_warning( self::$error->get_error_message() );
+				self::render_warning( self::$error->get_error_message(), (string) ( self::$error->get_error_data()['confirm'] ?? '' ) );
 			}
 			submit_button( __( 'Save as confirmed', 'simple-event-booking' ) );
 			?>
@@ -270,12 +272,18 @@ final class SEB_Manual_Booking {
 	 * @param array<mixed>                     $quantities People keyed by category key.
 	 * @param array<mixed>                     $answers    Answers keyed by field key.
 	 * @param array<string, string>            $errors     Errors keyed by field key.
+	 * @param bool                             $other      Whether the time not in the schedule was chosen
+	 *                                                     (when a submitted form is shown again; $time is
+	 *                                                     then the typed time, maybe empty).
 	 * @return void
 	 */
-	public static function render_fields( int $event_id, array $sessions, string $time, array $quantities, array $answers, array $errors ) {
+	public static function render_fields( int $event_id, array $sessions, string $time, array $quantities, array $answers, array $errors, bool $other = false ) {
 		$labels   = SEB_Calendar_Page::status_labels();
 		$required = ' <span class="seb-required">' . esc_html__( '(required)', 'simple-event-booking' ) . '</span>';
-		$other    = '' !== $time && ! in_array( $time, array_column( $sessions, 'time' ), true ) ? $time : '';
+		$other    = $other || ( '' !== $time && ! in_array( $time, array_column( $sessions, 'time' ), true ) ) || array() === $sessions;
+		if ( $other && isset( $errors['time'] ) ) {
+			$errors['time'] = __( 'Enter the time (for example, 16:30).', 'simple-event-booking' );
+		}
 		?>
 		<table class="form-table" role="presentation">
 			<tbody>
@@ -286,7 +294,7 @@ final class SEB_Manual_Booking {
 							<legend class="screen-reader-text"><?php esc_html_e( 'Session', 'simple-event-booking' ); ?></legend>
 							<?php foreach ( $sessions as $session ) : ?>
 								<label class="seb-add-session">
-									<input type="radio" name="seb_time" value="<?php echo esc_attr( $session['time'] ); ?>" <?php checked( $session['time'], $time ); ?>>
+									<input type="radio" name="seb_time" value="<?php echo esc_attr( $session['time'] ); ?>" <?php checked( ! $other && $session['time'] === $time ); ?>>
 									<strong><?php echo esc_html( $session['time'] ); ?></strong>
 									<?php if ( isset( $session['capacity'] ) ) : ?>
 										<?php
@@ -301,10 +309,10 @@ final class SEB_Manual_Booking {
 								</label><br>
 							<?php endforeach; ?>
 							<label class="seb-add-session seb-add-other-time">
-								<input type="radio" name="seb_time" value="other" id="seb-add-other-time-choice" <?php checked( '' !== $other || array() === $sessions ); ?>>
+								<input type="radio" name="seb_time" value="other" id="seb-add-other-time-choice" <?php checked( $other ); ?>>
 								<strong><?php esc_html_e( 'Time not in the schedule', 'simple-event-booking' ); ?></strong>
 							</label>
-							<input type="time" name="seb_other_time" value="<?php echo esc_attr( $other ); ?>" aria-label="<?php esc_attr_e( 'Time not in the schedule', 'simple-event-booking' ); ?>" data-seb-other-time>
+							<input type="time" name="seb_other_time" value="<?php echo esc_attr( $other ? $time : '' ); ?>" aria-label="<?php esc_attr_e( 'Time not in the schedule', 'simple-event-booking' ); ?>" data-seb-other-time>
 							<br><span class="description"><?php esc_html_e( 'Only the booking is saved. No session is made, so customers cannot book this time.', 'simple-event-booking' ); ?></span>
 						</fieldset>
 						<?php self::render_field_error( $errors, 'time' ); ?>
@@ -351,29 +359,48 @@ final class SEB_Manual_Booking {
 	}
 
 	/**
-	 * Renders a warning with the checkbox that confirms it.
+	 * Renders a warning with the checkbox that confirms it. The key ties the confirmation to this
+	 * warning (see SEB_Booking::create_manual()); it is sent only with the checkbox (confirmed_key()).
 	 *
 	 * @param string $message Warning.
+	 * @param string $key     Key of the warning.
 	 * @return void
 	 */
-	public static function render_warning( string $message ) {
+	public static function render_warning( string $message, string $key ) {
 		?>
 		<div class="notice notice-warning inline seb-add-warning">
 			<p><?php echo esc_html( $message ); ?></p>
+			<input type="hidden" name="seb_warning_key" value="<?php echo esc_attr( $key ); ?>">
 			<p><label><input type="checkbox" name="seb_confirm_warning" value="1"> <?php esc_html_e( 'I checked the warning. Save the booking anyway.', 'simple-event-booking' ); ?></label></p>
 		</div>
 		<?php
 	}
 
 	/**
+	 * Key of the warning that was confirmed with the checkbox; empty without the checkbox.
+	 *
+	 * @param array<mixed> $post Unslashed form data.
+	 * @return string
+	 */
+	public static function confirmed_key( array $post ): string {
+		if ( empty( $post['seb_confirm_warning'] ) || ! is_scalar( $post['seb_warning_key'] ?? null ) ) {
+			return '';
+		}
+
+		return sanitize_text_field( (string) $post['seb_warning_key'] );
+	}
+
+	/**
 	 * Reads the session, people and answers from the submitted form.
 	 *
 	 * @param array<mixed> $post Unslashed form data.
-	 * @return array<string, mixed> Input for SEB_Booking.
+	 * @return array<string, mixed> Input for SEB_Booking. `other` tells that the time not in the schedule
+	 *                              was chosen; `time` is then the typed time (maybe empty).
 	 */
 	public static function read_input( array $post ): array {
-		$time = sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' );
-		if ( 'other' === $time ) {
+		$time  = sanitize_text_field( is_scalar( $post['seb_time'] ?? '' ) ? (string) ( $post['seb_time'] ?? '' ) : '' );
+		$other = 'other' === $time;
+		if ( $other ) {
 			$time = sanitize_text_field( is_scalar( $post['seb_other_time'] ?? '' ) ? (string) ( $post['seb_other_time'] ?? '' ) : '' );
 		}
 
@@ -381,6 +408,7 @@ final class SEB_Manual_Booking {
 			'event'      => absint( $post['seb_event'] ?? 0 ),
 			'date'       => sanitize_text_field( is_scalar( $post['seb_date'] ?? '' ) ? (string) ( $post['seb_date'] ?? '' ) : '' ),
 			'time'       => $time,
+			'other'      => $other,
 			// Numbers are checked by SEB_Booking, answers are sanitized by SEB_Form_Fields::validate().
 			'quantities' => is_array( $post['seb_quantities'] ?? null ) ? $post['seb_quantities'] : array(),
 			'fields'     => is_array( $post['seb_fields'] ?? null ) ? $post['seb_fields'] : array(),

@@ -109,7 +109,7 @@ class SEB_DB_Test extends WP_UnitTestCase {
 	 * @return int
 	 */
 	private function book(): int {
-		$saved = SEB_Booking::create_manual( $this->input(), 1, true, $this->now() );
+		$saved = seb_test_create_manual( $this->input(), 1, true, $this->now() );
 		$this->assertIsArray( $saved );
 
 		return $saved['id'];
@@ -184,7 +184,7 @@ class SEB_DB_Test extends WP_UnitTestCase {
 	 * A booking added by staff.
 	 */
 	public function test_manual_booking() {
-		$result = $this->watch( fn() => SEB_Booking::create_manual( $this->input(), 1, true, $this->now() ), array( '1146 (booking_insert)' ), 'INSERT INTO', self::EMAIL );
+		$result = $this->watch( fn() => seb_test_create_manual( $this->input(), 1, true, $this->now() ), array( '1146 (booking_insert)' ), 'INSERT INTO', self::EMAIL );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'seb_not_saved', $result->get_error_code() );
@@ -197,7 +197,7 @@ class SEB_DB_Test extends WP_UnitTestCase {
 		$id      = $this->book();
 		$before  = SEB_Booking::get( $id );
 		$version = SEB_Booking::version( $before );
-		$update  = fn() => SEB_Booking::update( $id, $this->input( 'Hanako Changed' ), $version, 1, true, $this->now() );
+		$update  = fn() => seb_test_update( $id, $this->input( 'Hanako Changed' ), $version, 1, true, $this->now() );
 		$result  = $this->watch( $update, array( "1146 (booking_update, booking {$id})" ), 'UPDATE', 'Hanako Changed' );
 
 		$this->assertWPError( $result );
@@ -291,7 +291,7 @@ class SEB_DB_Test extends WP_UnitTestCase {
 
 		$id      = (int) SEB_Booking_Query::find( SEB_Booking_Query::sanitize_filters( array( 's' => $number ) ) )['items'][0]['id'];
 		$version = SEB_Booking::version( SEB_Booking::get( $id ) );
-		$result  = $this->watch( fn() => SEB_Booking::update( $id, $this->input( 'Hanako Changed' ), $version, 1, true, $this->now() ), array() );
+		$result  = $this->watch( fn() => seb_test_update( $id, $this->input( 'Hanako Changed' ), $version, 1, true, $this->now() ), array() );
 		$this->assertIsArray( $result );
 		$this->assertSame( 'Hanako Changed', SEB_Booking::get( $id )['name'] );
 	}

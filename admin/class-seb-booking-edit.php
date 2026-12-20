@@ -37,7 +37,7 @@ final class SEB_Booking_Edit {
 	private static $input = array();
 
 	/**
-	 * Result of "Update the preview": `changes`, `warning` and `mail` (null if none is sent).
+	 * Result of "Update the preview": `changes`, `warning`, `confirm` (key of the warning) and `mail` (null if none is sent).
 	 *
 	 * @var array<string, mixed>|null
 	 */
@@ -118,7 +118,7 @@ final class SEB_Booking_Edit {
 			return null;
 		}
 
-		$result = SEB_Booking::update( $id, $input, $input['version'], get_current_user_id(), ! empty( $post['seb_confirm_warning'] ) );
+		$result = SEB_Booking::update( $id, $input, $input['version'], get_current_user_id(), SEB_Manual_Booking::confirmed_key( $post ) );
 		if ( is_wp_error( $result ) ) {
 			self::$error = $result;
 			$current     = SEB_Booking::get( $id );
@@ -182,6 +182,7 @@ final class SEB_Booking_Edit {
 		self::$preview = array(
 			'changes' => SEB_Booking::changes( $current, $checked['after'] ),
 			'warning' => $checked['warning'],
+			'confirm' => $checked['confirm'],
 			'mail'    => $input['send'] && is_email( (string) $checked['after']['email'] ) ? SEB_Mailer::compose( $checked['after'], 'changed', $input['message'] ) : null,
 		);
 	}
@@ -400,15 +401,18 @@ final class SEB_Booking_Edit {
 		$submitted = array() !== self::$input;
 		$errors    = self::$error ? (array) ( self::$error->get_error_data()['fields'] ?? array() ) : array();
 		$time      = (string) ( self::$input['time'] ?? '' );
-		if ( '' === $time && $is_current ) {
+		// Only when the form is first shown; after a submission the submitted choice is shown.
+		if ( ! $submitted && $is_current ) {
 			$time = (string) $current['start_time'];
-		} elseif ( '' === $time ) {
+		} elseif ( ! $submitted ) {
 			$open = wp_list_filter( $sessions, array( 'status' => SEB_Schedule::STATUS_AVAILABLE ) );
 			$time = (string) ( array() === $open ? '' : reset( $open )['time'] );
 		}
 		$send    = $submitted ? ! empty( self::$input['send'] ) : (bool) is_email( (string) $current['email'] );
 		$message = (string) ( self::$input['message'] ?? '' );
-		$warning = null !== self::$error && 'seb_warning' === self::$error->get_error_code() ? self::$error->get_error_message() : (string) ( self::$preview['warning'] ?? '' );
+		$warned  = null !== self::$error && 'seb_warning' === self::$error->get_error_code();
+		$warning = $warned ? self::$error->get_error_message() : (string) ( self::$preview['warning'] ?? '' );
+		$key     = $warned ? (string) ( self::$error->get_error_data()['confirm'] ?? '' ) : (string) ( self::$preview['confirm'] ?? '' );
 		$action  = self::url(
 			(int) $current['id'],
 			array(
@@ -429,7 +433,8 @@ final class SEB_Booking_Edit {
 				$time,
 				$submitted ? (array) self::$input['quantities'] : $current['quantities'],
 				$submitted ? (array) self::$input['fields'] : self::answers( $current ),
-				$errors
+				$errors,
+				$submitted && ! empty( self::$input['other'] )
 			);
 			$removed = (int) $current['event_id'] === $event_id ? SEB_Booking::removed_people( $current ) : array();
 			if ( array() !== $removed ) {
@@ -467,7 +472,7 @@ final class SEB_Booking_Edit {
 				self::render_preview( self::$preview, $send );
 			}
 			if ( '' !== $warning ) {
-				SEB_Manual_Booking::render_warning( $warning );
+				SEB_Manual_Booking::render_warning( $warning, $key );
 			}
 			?>
 			<p class="submit">
