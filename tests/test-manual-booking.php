@@ -163,7 +163,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 			'infant' => 1,
 		);
 
-		$result = SEB_Booking::create_manual( $this->input( array( 'quantities' => $people ) ), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'quantities' => $people ) ), $this->staff_id, false, $this->now() );
 
 		$this->assertIsArray( $result );
 		$booking = SEB_Booking::get( $result['id'] );
@@ -196,12 +196,12 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 			'phone' => '０９０−１２３４−５６７８',
 			'note'  => "Line 1\nLine 2",
 		);
-		$result = SEB_Booking::create_manual( $this->input( array( 'fields' => $fields ) ), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'fields' => $fields ) ), $this->staff_id, false, $this->now() );
 		$this->assertWPError( $result );
 		$this->assertSame( array( 'email' ), array_keys( $result->get_error_data()['fields'] ) );
 
 		$fields['email'] = 'phone@example.com';
-		$result          = SEB_Booking::create_manual( $this->input( array( 'fields' => $fields ) ), $this->staff_id, false, $this->now() );
+		$result          = seb_test_create_manual( $this->input( array( 'fields' => $fields ) ), $this->staff_id, false, $this->now() );
 		$booking         = SEB_Booking::get( $result['id'] );
 		$this->assertSame( 'phone@example.com', $booking['email'] );
 		$this->assertSame( '090-1234-5678', $booking['phone'] );
@@ -213,7 +213,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 	 * The name, at least one counted person and a session are required.
 	 */
 	public function test_required_values() {
-		$result = SEB_Booking::create_manual(
+		$result = seb_test_create_manual(
 			$this->input(
 				array(
 					'fields'     => array( 'name' => ' ' ),
@@ -227,7 +227,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->assertSame( 'seb_invalid', $result->get_error_code() );
 		$this->assertEqualSets( array( 'name', 'quantities' ), array_keys( $result->get_error_data()['fields'] ) );
 
-		$result = SEB_Booking::create_manual( $this->input( array( 'time' => '' ) ), $this->staff_id, true, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'time' => '' ) ), $this->staff_id, true, $this->now() );
 		$this->assertSame( array( 'time' ), array_keys( $result->get_error_data()['fields'] ) );
 
 		$draft  = self::factory()->post->create(
@@ -236,7 +236,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 				'post_status' => 'draft',
 			)
 		);
-		$result = SEB_Booking::create_manual( $this->input( array( 'event' => $draft ) ), $this->staff_id, true, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'event' => $draft ) ), $this->staff_id, true, $this->now() );
 		$this->assertSame( 'seb_unavailable', $result->get_error_code() );
 	}
 
@@ -247,23 +247,23 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->book_online( '2027-01-20', 4 );
 		$this->book_online( '2027-01-20', 3 );
 
-		$result = SEB_Booking::create_manual( $this->input(), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input(), $this->staff_id, false, $this->now() );
 		$this->assertSame( 'seb_warning', $result->get_error_code() );
 		$this->assertStringContainsString( 'Only 1 seat is left (capacity 8)', $result->get_error_message() );
 
-		$result = SEB_Booking::create_manual( $this->input(), $this->staff_id, true, $this->now() );
+		$result = seb_test_create_manual( $this->input(), $this->staff_id, true, $this->now() );
 		$this->assertIsArray( $result );
 		$this->assertSame( 0, SEB_Schedule::get_session( $this->event_id, '2027-01-20', '11:00', $this->now() )['remaining'] );
 
-		$result = SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-07' ) ), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'date' => '2027-01-07' ) ), $this->staff_id, false, $this->now() );
 		$this->assertSame( 'seb_warning', $result->get_error_code(), 'The deadline (3 days before) has passed.' );
 		$this->assertStringContainsString( 'has closed', $result->get_error_message() );
 
 		SEB_Closures::add( '2027-01-25', null );
-		$result = SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, false, $this->now() );
 		$this->assertSame( 'seb_warning', $result->get_error_code() );
 		$this->assertStringContainsString( 'closed day', $result->get_error_message() );
-		$this->assertIsArray( SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, true, $this->now() ) );
+		$this->assertIsArray( seb_test_create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, true, $this->now() ) );
 
 		$large  = $this->input(
 			array(
@@ -271,9 +271,9 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 				'quantities' => array( 'adult' => 12 ),
 			)
 		);
-		$result = SEB_Booking::create_manual( $large, $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $large, $this->staff_id, false, $this->now() );
 		$this->assertStringContainsString( 'Only 8 seats are left (capacity 8). Saving goes over the capacity.', $result->get_error_message() );
-		$result = SEB_Booking::create_manual( $large, $this->staff_id, true, $this->now() );
+		$result = seb_test_create_manual( $large, $this->staff_id, true, $this->now() );
 		$this->assertSame( 12, SEB_Booking::get( $result['id'] )['counted_people'], 'More than the capacity.' );
 		$this->assertSame( 0, SEB_Schedule::get_session( $this->event_id, '2027-01-22', '11:00', $this->now() )['remaining'] );
 	}
@@ -292,12 +292,12 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 				'quantities' => array( 'adult' => 20 ),
 			)
 		);
-		$result = SEB_Booking::create_manual( $input, $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $input, $this->staff_id, false, $this->now() );
 		$this->assertSame( 'seb_warning', $result->get_error_code() );
 		$this->assertSame( 'This time is not in the schedule. Only the booking is saved, and no session is made (it is not shown on the booking calendar for customers, and the capacity is not checked).', $result->get_error_message() );
 		$this->assertSame( array(), $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', SEB_Install::table_name( 'bookings' ) ) ) );
 
-		$result = SEB_Booking::create_manual( $input, $this->staff_id, true, $this->now() );
+		$result = seb_test_create_manual( $input, $this->staff_id, true, $this->now() );
 		$this->assertIsArray( $result );
 		$booking = SEB_Booking::get( $result['id'] );
 		$this->assertSame( '12:30', $booking['start_time'] );
@@ -319,13 +319,13 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		SEB_Rules::save_session_stops( $this->event_id, '2027-01-25', array( '11:00' ), array( '11:00' ) );
 		SEB_Closures::add( '2027-01-25', null );
 
-		$result = SEB_Booking::create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input( array( 'date' => '2027-01-25' ) ), $this->staff_id, false, $this->now() );
 		$this->assertSame( 'seb_warning', $result->get_error_code() );
 		$this->assertStringStartsWith( 'This time is not in the schedule.', $result->get_error_message() );
 		$this->assertStringContainsString( 'The session at this time is stopped', $result->get_error_message() );
 		$this->assertStringContainsString( 'This day is a closed day.', $result->get_error_message() );
 
-		$result = SEB_Booking::create_manual(
+		$result = seb_test_create_manual(
 			$this->input(
 				array(
 					'date' => '2027-01-06',
@@ -350,7 +350,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( '11:00', $input['time'] );
-		$this->assertIsArray( SEB_Booking::create_manual( $input, $this->staff_id, false, $this->now() ), 'A session with seats needs no confirmation.' );
+		$this->assertIsArray( seb_test_create_manual( $input, $this->staff_id, false, $this->now() ), 'A session with seats needs no confirmation.' );
 		$this->assertSame( 6, SEB_Schedule::get_session( $this->event_id, '2027-01-20', '11:00', $this->now() )['remaining'] );
 	}
 
@@ -388,14 +388,171 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'name="seb_confirm_warning"', $html );
 
 		SEB_Manual_Booking::reset();
-		$args = SEB_Manual_Booking::process( $post + array( 'seb_confirm_warning' => '1' ) );
-		$this->assertSame( '16:45', SEB_Booking::get( $args['id'] )['start_time'] );
+		$this->assertNull( SEB_Manual_Booking::process( $post + array( 'seb_confirm_warning' => '1' ) ), 'The checkbox alone does not confirm.' );
 
 		SEB_Manual_Booking::reset();
-		$this->assertNull( SEB_Manual_Booking::process( array( 'seb_other_time' => '' ) + $post ) );
+		$args = SEB_Manual_Booking::process( $post + $this->confirmation( $html ) );
+		$this->assertSame( '16:45', SEB_Booking::get( $args['id'] )['start_time'] );
+	}
+
+	/**
+	 * A time not in the schedule that is left empty or is wrong stays chosen after the error, with the
+	 * other input, on a day with sessions and on a day without. Nothing is saved until a time is typed.
+	 */
+	public function test_empty_time_not_in_the_schedule_stays_chosen() {
+		global $wpdb;
+
+		SEB_Rules::save_session_stops( $this->event_id, '2030-01-11', array( '11:00' ), array( '11:00' ) );
+		foreach ( array( '2030-01-10', '2030-01-11' ) as $date ) {
+			$post = array(
+				'seb_event'      => (string) $this->event_id,
+				'seb_date'       => $date,
+				'seb_time'       => 'other',
+				'seb_other_time' => '',
+				'seb_quantities' => array( 'adult' => '3' ),
+				'seb_fields'     => array( 'name' => 'Phone Customer' ),
+			);
+			foreach ( array( '', '25:99' ) as $typed ) {
+				SEB_Manual_Booking::reset();
+				$this->assertNull( SEB_Manual_Booking::process( array( 'seb_other_time' => $typed ) + $post ) );
+				$_GET = array(
+					'event' => (string) $this->event_id,
+					'date'  => $date,
+				);
+				ob_start();
+				SEB_Manual_Booking::render();
+				$html = (string) ob_get_clean();
+				$this->assertStringContainsString( 'name="seb_time" value="other" id="seb-add-other-time-choice"  checked=\'checked\'', $html, $date );
+				$this->assertStringNotContainsString( 'name="seb_time" value="11:00"  checked', $html, $date );
+				$this->assertStringContainsString( 'Enter the time (for example, 16:30).', $html );
+				$this->assertStringContainsString( 'name="seb_other_time" value="' . $typed . '"', $html, 'Not the time of a session.' );
+				$this->assertStringContainsString( 'name="seb_quantities[adult]" value="3"', $html );
+				$this->assertStringContainsString( 'value="Phone Customer"', $html );
+			}
+		}
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', SEB_Install::table_name( 'bookings' ) ) ) );
+
+		SEB_Manual_Booking::reset();
+		$post['seb_other_time'] = '16:45';
+		$this->assertNull( SEB_Manual_Booking::process( $post ) );
 		ob_start();
 		SEB_Manual_Booking::render();
-		$this->assertStringContainsString( 'Choose a session.', (string) ob_get_clean(), 'A time must be typed in.' );
+		$html = (string) ob_get_clean();
+		SEB_Manual_Booking::reset();
+		$args = SEB_Manual_Booking::process( $post + $this->confirmation( $html ) );
+		$this->assertSame( '16:45', SEB_Booking::get( $args['id'] )['start_time'] );
+	}
+
+	/**
+	 * A confirmation covers only the warning that was shown, for that session and those people. A new
+	 * or changed warning must be confirmed again; the same one sent again saves.
+	 */
+	public function test_confirmation_is_tied_to_the_warning() {
+		$this->book_online( '2027-01-20', 4 );
+		$this->book_online( '2027-01-20', 4 );
+		$other = $this->input( array( 'time' => '12:30' ) );
+		$key   = SEB_Booking::create_manual( $other, $this->staff_id, '', $this->now() )->get_error_data()['confirm'];
+		$this->assertNotSame( '', $key );
+
+		// The full session at 11:00 with the key of the warning for 12:30.
+		$full   = $this->input();
+		$result = SEB_Booking::create_manual( $full, $this->staff_id, $key, $this->now() );
+		$this->assertSame( 'seb_warning', $result->get_error_code() );
+		$this->assertStringContainsString( 'Only 0 seats are left (capacity 8)', $result->get_error_message() );
+		$this->assertSame( 8, SEB_Schedule::get_session( $this->event_id, '2027-01-20', '11:00', $this->now() )['booked'] );
+		$this->assertIsArray( SEB_Booking::create_manual( $full, $this->staff_id, $result->get_error_data()['confirm'], $this->now() ), 'The same warning confirmed.' );
+
+		// More people than confirmed.
+		$more = $this->input(
+			array(
+				'time'       => '12:30',
+				'quantities' => array( 'adult' => 3 ),
+			)
+		);
+		$this->assertSame( 'seb_warning', SEB_Booking::create_manual( $more, $this->staff_id, $key, $this->now() )->get_error_code() );
+
+		// A session added at the time: its seats are now told.
+		$large = $this->input(
+			array(
+				'time'       => '12:30',
+				'quantities' => array( 'adult' => 20 ),
+			)
+		);
+		$key   = SEB_Booking::create_manual( $large, $this->staff_id, '', $this->now() )->get_error_data()['confirm'];
+		SEB_Rules::add_session( $this->event_id, '2027-01-20', '12:30' );
+		$result = SEB_Booking::create_manual( $large, $this->staff_id, $key, $this->now() );
+		$this->assertSame( 'seb_warning', $result->get_error_code() );
+		$this->assertStringContainsString( 'Only 8 seats are left (capacity 8)', $result->get_error_message() );
+
+		// Another booking takes seats after the warning.
+		$key = SEB_Booking::create_manual(
+			$this->input(
+				array(
+					'date'       => '2027-01-21',
+					'quantities' => array( 'adult' => 9 ),
+				)
+			),
+			$this->staff_id,
+			'',
+			$this->now()
+		)->get_error_data()['confirm'];
+		$this->book_online( '2027-01-21', 2 );
+		$result = SEB_Booking::create_manual(
+			$this->input(
+				array(
+					'date'       => '2027-01-21',
+					'quantities' => array( 'adult' => 9 ),
+				)
+			),
+			$this->staff_id,
+			$key,
+			$this->now()
+		);
+		$this->assertStringContainsString( 'Only 6 seats are left', $result->get_error_message() );
+		$this->assertIsArray(
+			SEB_Booking::create_manual(
+				$this->input(
+					array(
+						'date'       => '2027-01-21',
+						'quantities' => array( 'adult' => 9 ),
+					)
+				),
+				$this->staff_id,
+				$result->get_error_data()['confirm'],
+				$this->now()
+			)
+		);
+
+		$this->assertSame(
+			'seb_warning',
+			SEB_Booking::create_manual(
+				$this->input(
+					array(
+						'date'       => '2027-01-22',
+						'quantities' => array( 'adult' => 9 ),
+					)
+				),
+				$this->staff_id,
+				'not a key',
+				$this->now()
+			)->get_error_code()
+		);
+	}
+
+	/**
+	 * Fields that confirm the warning shown on the screen: the checkbox and the key of the warning.
+	 *
+	 * @param string $html Screen.
+	 * @return array<string, string>
+	 */
+	private function confirmation( string $html ): array {
+		$this->assertMatchesRegularExpression( '/name="seb_warning_key" value="([^"]+)"/', $html );
+		preg_match( '/name="seb_warning_key" value="([^"]+)"/', $html, $matches );
+
+		return array(
+			'seb_confirm_warning' => '1',
+			'seb_warning_key'     => $matches[1],
+		);
 	}
 
 	/**
@@ -471,7 +628,21 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( '0 of 8 seats left', $html );
 
 		SEB_Manual_Booking::reset();
-		$args = SEB_Manual_Booking::process( $post + array( 'seb_confirm_warning' => '1' ) );
+		$this->assertNull(
+			SEB_Manual_Booking::process(
+				array(
+					'seb_time'       => 'other',
+					'seb_other_time' => '12:30',
+				) + $post + $this->confirmation( $html )
+			),
+			'Another time after the confirmation.'
+		);
+		ob_start();
+		SEB_Manual_Booking::render();
+		$this->assertStringContainsString( 'This time is not in the schedule.', (string) ob_get_clean() );
+
+		SEB_Manual_Booking::reset();
+		$args = SEB_Manual_Booking::process( $post + $this->confirmation( $html ) );
 		$this->assertSame( 'booking', $args['view'] );
 		$this->assertSame( 'added', $args['seb_result'] );
 		$booking = SEB_Booking::get( $args['id'] );
@@ -518,7 +689,7 @@ class SEB_Manual_Booking_Test extends WP_UnitTestCase {
 	public function test_list_button_and_details() {
 		$this->assertStringContainsString( 'view=add', SEB_Manual_Booking::url() );
 
-		$result = SEB_Booking::create_manual( $this->input(), $this->staff_id, false, $this->now() );
+		$result = seb_test_create_manual( $this->input(), $this->staff_id, false, $this->now() );
 		$_GET   = array(
 			'view'       => 'booking',
 			'id'         => (string) $result['id'],

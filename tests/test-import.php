@@ -663,7 +663,7 @@ class SEB_Import_Test extends WP_UnitTestCase {
 		$old = $this->plan();
 		$this->assertSame( 'ready', $old[0]['result'] );
 
-		SEB_Booking::create_manual(
+		seb_test_create_manual(
 			array(
 				'event'      => $this->event_id,
 				'date'       => '2027-01-20',
